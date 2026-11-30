@@ -7,7 +7,8 @@ Read `README.md` first for layout, commands and controls. The user knows Python 
   have numpy/pytest; the rig tools (`tools/rig_art/`, need numpy, Pillow, scipy, pytest) run with base Anaconda:
   `~/anaconda3/bin/python tools/rig_art/cut.py ...`.
   `conda run` does **not** forward stdin, so write scripts to files instead of piping heredocs to it.
-- Godot **4.7.2** binary is `godot` (~/.local/bin). Export templates are **not** installed yet.
+- Godot **4.7.2** binary was `godot` (~/.local/bin). As of 2026-11-30 it is **missing** on this machine (only
+  ~/Pictures/temp/n/Godot_v4.6.2-stable_linux.x86_64.zip exists); ask the user before installing. Export templates are not installed.
 - A display is available (X/Wayland), so real screenshots work:
   `godot --path godot -- --autoplay --seed=4 --screenshot=/abs/path.png --shot-frame=300`
   (`--mode=0` = VS CPU with the touch UI if `--touch`; headless runs can't screenshot).

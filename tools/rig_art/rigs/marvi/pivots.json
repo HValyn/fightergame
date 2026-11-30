@@ -125,7 +125,8 @@
      46.4
     ]
    ],
-   "parent": "pelvis"
+   "parent": "pelvis",
+   "scale": 1.6
   },
   "ghagra_back": {
    "piece": 12,
@@ -135,7 +136,8 @@
      51.3
     ]
    ],
-   "parent": "pelvis"
+   "parent": "pelvis",
+   "scale": 1.6
   },
   "chunri_shawl_tail": {
    "piece": 13,

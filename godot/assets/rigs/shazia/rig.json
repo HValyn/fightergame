@@ -1,0 +1,330 @@
+{
+ "id": "shazia",
+ "name": "Shazia",
+ "moveset": "",
+ "scale": 0.5,
+ "height": 120.0,
+ "far_tint": 0.7,
+ "bones": [
+  {
+   "name": "pelvis",
+   "parent": "",
+   "position": [
+    0.0,
+    -155.88
+   ],
+   "length": 28.61,
+   "offset": [
+    -16.66,
+    -3.54
+   ],
+   "tint": 1.0,
+   "z": 10,
+   "texture": "parts/pelvis.png"
+  },
+  {
+   "name": "chest",
+   "parent": "pelvis",
+   "position": [
+    0,
+    0
+   ],
+   "length": 34.86,
+   "offset": [
+    -18.12,
+    -49.85
+   ],
+   "tint": 1.0,
+   "z": 20,
+   "texture": "parts/chest.png"
+  },
+  {
+   "name": "head",
+   "parent": "chest",
+   "position": [
+    -3.12,
+    -45.88
+   ],
+   "length": 0.0,
+   "offset": [
+    -19.3,
+    -37.79
+   ],
+   "tint": 1.0,
+   "z": 30,
+   "texture": "parts/head.png"
+  },
+  {
+   "name": "near_upper_arm",
+   "parent": "chest",
+   "position": [
+    -11.12,
+    -33.03
+   ],
+   "length": 40.67,
+   "offset": [
+    -13.72,
+    -4.82
+   ],
+   "tint": 1.0,
+   "z": 27,
+   "texture": "parts/upper_arm.png"
+  },
+  {
+   "name": "near_forearm",
+   "parent": "near_upper_arm",
+   "position": [
+    0.0,
+    40.67
+   ],
+   "length": 41.96,
+   "offset": [
+    -11.96,
+    -12.3
+   ],
+   "tint": 1.0,
+   "z": 26,
+   "texture": "parts/forearm.png"
+  },
+  {
+   "name": "near_hand",
+   "parent": "near_forearm",
+   "position": [
+    0.0,
+    41.96
+   ],
+   "length": 15.31,
+   "offset": [
+    -6.46,
+    -1.64
+   ],
+   "tint": 1.0,
+   "z": 25,
+   "texture": "parts/hand.png"
+  },
+  {
+   "name": "near_thigh",
+   "parent": "pelvis",
+   "position": [
+    -1.25,
+    28.59
+   ],
+   "length": 63.93,
+   "offset": [
+    -10.0,
+    -2.42
+   ],
+   "tint": 1.0,
+   "z": 14,
+   "texture": "parts/thigh.png"
+  },
+  {
+   "name": "near_shin",
+   "parent": "near_thigh",
+   "position": [
+    -0.0,
+    63.93
+   ],
+   "length": 46.67,
+   "offset": [
+    -9.79,
+    -3.59
+   ],
+   "tint": 1.0,
+   "z": 13,
+   "texture": "parts/shin.png"
+  },
+  {
+   "name": "near_foot",
+   "parent": "near_shin",
+   "position": [
+    0.0,
+    46.67
+   ],
+   "length": 20.06,
+   "offset": [
+    -6.86,
+    -2.31
+   ],
+   "tint": 1.0,
+   "z": 12,
+   "texture": "parts/foot.png"
+  },
+  {
+   "name": "far_upper_arm",
+   "parent": "chest",
+   "position": [
+    -11.12,
+    -33.03
+   ],
+   "length": 40.67,
+   "offset": [
+    -13.72,
+    -4.82
+   ],
+   "tint": 0.7,
+   "z": 3,
+   "texture": "parts/upper_arm.png"
+  },
+  {
+   "name": "far_forearm",
+   "parent": "far_upper_arm",
+   "position": [
+    0.0,
+    40.67
+   ],
+   "length": 41.96,
+   "offset": [
+    -11.96,
+    -12.3
+   ],
+   "tint": 0.7,
+   "z": 2,
+   "texture": "parts/forearm.png"
+  },
+  {
+   "name": "far_hand",
+   "parent": "far_forearm",
+   "position": [
+    0.0,
+    41.96
+   ],
+   "length": 15.31,
+   "offset": [
+    -6.46,
+    -1.64
+   ],
+   "tint": 0.7,
+   "z": 1,
+   "texture": "parts/hand.png"
+  },
+  {
+   "name": "far_thigh",
+   "parent": "pelvis",
+   "position": [
+    -1.25,
+    28.59
+   ],
+   "length": 63.93,
+   "offset": [
+    -10.0,
+    -2.42
+   ],
+   "tint": 0.7,
+   "z": 6,
+   "texture": "parts/thigh.png"
+  },
+  {
+   "name": "far_shin",
+   "parent": "far_thigh",
+   "position": [
+    -0.0,
+    63.93
+   ],
+   "length": 46.67,
+   "offset": [
+    -9.79,
+    -3.59
+   ],
+   "tint": 0.7,
+   "z": 5,
+   "texture": "parts/shin.png"
+  },
+  {
+   "name": "far_foot",
+   "parent": "far_shin",
+   "position": [
+    0.0,
+    46.67
+   ],
+   "length": 20.06,
+   "offset": [
+    -6.86,
+    -2.31
+   ],
+   "tint": 0.7,
+   "z": 4,
+   "texture": "parts/foot.png"
+  },
+  {
+   "name": "braid_front",
+   "parent": "head",
+   "position": [
+    -10.3,
+    -17.39
+   ],
+   "length": 0.0,
+   "offset": [
+    -4.93,
+    -3.09
+   ],
+   "tint": 1.0,
+   "z": 31,
+   "texture": "parts/braid_front.png"
+  },
+  {
+   "name": "braid_back",
+   "parent": "head",
+   "position": [
+    -10.3,
+    -17.39
+   ],
+   "length": 0.0,
+   "offset": [
+    -3.11,
+    -3.43
+   ],
+   "tint": 1.0,
+   "z": 0,
+   "texture": "parts/braid_back.png"
+  },
+  {
+   "name": "frock_kameez_skirt",
+   "parent": "pelvis",
+   "position": [
+    0.0,
+    0.0
+   ],
+   "length": 0.0,
+   "offset": [
+    -28.67,
+    -3.23
+   ],
+   "tint": 1.0,
+   "z": 16,
+   "texture": "parts/frock_kameez_skirt.png"
+  },
+  {
+   "name": "chadar_end_front",
+   "parent": "chest",
+   "position": [
+    -3.12,
+    -45.88
+   ],
+   "length": 0.0,
+   "offset": [
+    -9.39,
+    -1.83
+   ],
+   "tint": 1.0,
+   "z": 22,
+   "texture": "parts/chadar_end_front.png"
+  },
+  {
+   "name": "chadar_end_back",
+   "parent": "chest",
+   "position": [
+    -11.12,
+    -33.03
+   ],
+   "length": 0.0,
+   "offset": [
+    -2.87,
+    -2.52
+   ],
+   "tint": 1.0,
+   "z": 0,
+   "texture": "parts/chadar_end_back.png"
+  }
+ ]
+}

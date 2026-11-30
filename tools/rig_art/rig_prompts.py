@@ -276,12 +276,26 @@ def cmd_agent(roster: dict) -> None:
     print(f"wrote {AGENT_OUT.relative_to(ROOT)} (one prompt, {len(roster['fighters'])} fighters)")
 
 
+def pipeline_stage(f: Fighter) -> str:
+    """How far the rig pipeline got: cut -> labelled -> pivoted -> built (docs/RIG_PLAN.md steps 1-3)."""
+    rig = HERE / "rigs" / f.id
+    if (ROOT / "godot" / "assets" / "rigs" / f.id / "rig.json").exists():
+        return "built"
+    if (rig / "pivots.json").exists():
+        return "pivoted"
+    if (rig / "labels.toml").exists() and "= 0" not in (rig / "labels.toml").read_text():
+        return "labelled"
+    if (rig / "_pieces").exists():
+        return "cut"
+    return "-"
+
+
 def cmd_status(roster: dict) -> None:
     for f in roster["fighters"]:
         have = [i for i in IMAGES if raw_file(f, i).exists()]
         missing = [i for i in IMAGES if i not in have]
-        mark = "done" if not missing else f"missing {', '.join(missing)}"
-        print(f"  {f.id:<10} {f.province:<19} {f.setting:<5} {f.gender:<6} {f.rig:<6} {mark}")
+        mark = "images ok" if not missing else f"missing {', '.join(missing)}"
+        print(f"  {f.id:<10} {f.province:<19} {f.setting:<5} {f.gender:<6} {f.rig:<6} {mark:<12} {pipeline_stage(f)}")
 
 
 def main(argv=None) -> None:

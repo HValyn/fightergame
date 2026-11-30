@@ -1,0 +1,282 @@
+{
+ "id": "bashir",
+ "name": "Bashir Pehlwan",
+ "moveset": "titan",
+ "scale": 0.5,
+ "height": 130.0,
+ "far_tint": 0.7,
+ "bones": [
+  {
+   "name": "pelvis",
+   "parent": "",
+   "position": [
+    0.0,
+    -165.58
+   ],
+   "length": 47.11,
+   "offset": [
+    -22.84,
+    -5.6
+   ],
+   "tint": 1.0,
+   "z": 10,
+   "texture": "parts/pelvis.png"
+  },
+  {
+   "name": "chest",
+   "parent": "pelvis",
+   "position": [
+    0,
+    0
+   ],
+   "length": 37.91,
+   "offset": [
+    -24.18,
+    -60.11
+   ],
+   "tint": 1.0,
+   "z": 20,
+   "texture": "parts/chest.png"
+  },
+  {
+   "name": "head",
+   "parent": "chest",
+   "position": [
+    -2.36,
+    -56.79
+   ],
+   "length": 0.0,
+   "offset": [
+    -13.49,
+    -37.77
+   ],
+   "tint": 1.0,
+   "z": 30,
+   "texture": "parts/head.png"
+  },
+  {
+   "name": "near_upper_arm",
+   "parent": "chest",
+   "position": [
+    -10.13,
+    -36.53
+   ],
+   "length": 46.17,
+   "offset": [
+    -14.79,
+    -2.11
+   ],
+   "tint": 1.0,
+   "z": 27,
+   "texture": "parts/upper_arm.png"
+  },
+  {
+   "name": "near_forearm",
+   "parent": "near_upper_arm",
+   "position": [
+    -0.0,
+    46.17
+   ],
+   "length": 48.35,
+   "offset": [
+    -15.12,
+    -3.76
+   ],
+   "tint": 1.0,
+   "z": 26,
+   "texture": "parts/forearm.png"
+  },
+  {
+   "name": "near_hand",
+   "parent": "near_forearm",
+   "position": [
+    -0.0,
+    48.35
+   ],
+   "length": 17.02,
+   "offset": [
+    -8.73,
+    -2.05
+   ],
+   "tint": 1.0,
+   "z": 25,
+   "texture": "parts/hand.png"
+  },
+  {
+   "name": "near_thigh",
+   "parent": "pelvis",
+   "position": [
+    -4.55,
+    46.89
+   ],
+   "length": 55.11,
+   "offset": [
+    -18.14,
+    -3.79
+   ],
+   "tint": 1.0,
+   "z": 14,
+   "texture": "parts/thigh.png"
+  },
+  {
+   "name": "near_shin",
+   "parent": "near_thigh",
+   "position": [
+    0.0,
+    55.11
+   ],
+   "length": 45.34,
+   "offset": [
+    -14.18,
+    -5.4
+   ],
+   "tint": 1.0,
+   "z": 13,
+   "texture": "parts/shin.png"
+  },
+  {
+   "name": "near_foot",
+   "parent": "near_shin",
+   "position": [
+    0.0,
+    45.34
+   ],
+   "length": 25.78,
+   "offset": [
+    -8.65,
+    -4.76
+   ],
+   "tint": 1.0,
+   "z": 12,
+   "texture": "parts/foot.png"
+  },
+  {
+   "name": "far_upper_arm",
+   "parent": "chest",
+   "position": [
+    -10.13,
+    -36.53
+   ],
+   "length": 46.17,
+   "offset": [
+    -14.79,
+    -2.11
+   ],
+   "tint": 0.7,
+   "z": 3,
+   "texture": "parts/upper_arm.png"
+  },
+  {
+   "name": "far_forearm",
+   "parent": "far_upper_arm",
+   "position": [
+    -0.0,
+    46.17
+   ],
+   "length": 48.35,
+   "offset": [
+    -15.12,
+    -3.76
+   ],
+   "tint": 0.7,
+   "z": 2,
+   "texture": "parts/forearm.png"
+  },
+  {
+   "name": "far_hand",
+   "parent": "far_forearm",
+   "position": [
+    -0.0,
+    48.35
+   ],
+   "length": 17.02,
+   "offset": [
+    -8.73,
+    -2.05
+   ],
+   "tint": 0.7,
+   "z": 1,
+   "texture": "parts/hand.png"
+  },
+  {
+   "name": "far_thigh",
+   "parent": "pelvis",
+   "position": [
+    -4.55,
+    46.89
+   ],
+   "length": 55.11,
+   "offset": [
+    -18.14,
+    -3.79
+   ],
+   "tint": 0.7,
+   "z": 6,
+   "texture": "parts/thigh.png"
+  },
+  {
+   "name": "far_shin",
+   "parent": "far_thigh",
+   "position": [
+    0.0,
+    55.11
+   ],
+   "length": 45.34,
+   "offset": [
+    -14.18,
+    -5.4
+   ],
+   "tint": 0.7,
+   "z": 5,
+   "texture": "parts/shin.png"
+  },
+  {
+   "name": "far_foot",
+   "parent": "far_shin",
+   "position": [
+    0.0,
+    45.34
+   ],
+   "length": 25.78,
+   "offset": [
+    -8.65,
+    -4.76
+   ],
+   "tint": 0.7,
+   "z": 4,
+   "texture": "parts/foot.png"
+  },
+  {
+   "name": "tehmat_hem",
+   "parent": "pelvis",
+   "position": [
+    0.0,
+    0.0
+   ],
+   "length": 0.0,
+   "offset": [
+    -18.32,
+    -4.69
+   ],
+   "tint": 1.0,
+   "z": 16,
+   "texture": "parts/tehmat_hem.png"
+  },
+  {
+   "name": "mugdar_club_on_back",
+   "parent": "chest",
+   "position": [
+    -10.13,
+    -36.53
+   ],
+   "length": 0.0,
+   "offset": [
+    -23.06,
+    -41.37
+   ],
+   "tint": 1.0,
+   "z": 0,
+   "texture": "parts/mugdar_club_on_back.png"
+  }
+ ]
+}

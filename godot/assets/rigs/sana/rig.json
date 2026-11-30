@@ -1,0 +1,282 @@
+{
+ "id": "sana",
+ "name": "Sana",
+ "moveset": "",
+ "scale": 0.5,
+ "height": 120.0,
+ "far_tint": 0.7,
+ "bones": [
+  {
+   "name": "pelvis",
+   "parent": "",
+   "position": [
+    0.0,
+    -129.29
+   ],
+   "length": 21.64,
+   "offset": [
+    -15.3,
+    -5.08
+   ],
+   "tint": 1.0,
+   "z": 10,
+   "texture": "parts/pelvis.png"
+  },
+  {
+   "name": "chest",
+   "parent": "pelvis",
+   "position": [
+    0,
+    0
+   ],
+   "length": 44.22,
+   "offset": [
+    -17.6,
+    -64.69
+   ],
+   "tint": 1.0,
+   "z": 20,
+   "texture": "parts/chest.png"
+  },
+  {
+   "name": "head",
+   "parent": "chest",
+   "position": [
+    -0.47,
+    -60.4
+   ],
+   "length": 0.0,
+   "offset": [
+    -18.05,
+    -51.09
+   ],
+   "tint": 1.0,
+   "z": 30,
+   "texture": "parts/head.png"
+  },
+  {
+   "name": "near_upper_arm",
+   "parent": "chest",
+   "position": [
+    -8.01,
+    -43.49
+   ],
+   "length": 35.89,
+   "offset": [
+    -11.53,
+    -4.59
+   ],
+   "tint": 1.0,
+   "z": 27,
+   "texture": "parts/upper_arm.png"
+  },
+  {
+   "name": "near_forearm",
+   "parent": "near_upper_arm",
+   "position": [
+    0.0,
+    35.89
+   ],
+   "length": 38.21,
+   "offset": [
+    -10.59,
+    -6.36
+   ],
+   "tint": 1.0,
+   "z": 26,
+   "texture": "parts/forearm.png"
+  },
+  {
+   "name": "near_hand",
+   "parent": "near_forearm",
+   "position": [
+    -0.0,
+    38.21
+   ],
+   "length": 14.98,
+   "offset": [
+    -6.71,
+    -2.7
+   ],
+   "tint": 1.0,
+   "z": 25,
+   "texture": "parts/hand.png"
+  },
+  {
+   "name": "near_thigh",
+   "parent": "pelvis",
+   "position": [
+    -1.21,
+    21.6
+   ],
+   "length": 48.57,
+   "offset": [
+    -15.02,
+    -4.68
+   ],
+   "tint": 1.0,
+   "z": 14,
+   "texture": "parts/thigh.png"
+  },
+  {
+   "name": "near_shin",
+   "parent": "near_thigh",
+   "position": [
+    -0.0,
+    48.57
+   ],
+   "length": 39.21,
+   "offset": [
+    -10.26,
+    -2.58
+   ],
+   "tint": 1.0,
+   "z": 13,
+   "texture": "parts/shin.png"
+  },
+  {
+   "name": "near_foot",
+   "parent": "near_shin",
+   "position": [
+    0.0,
+    39.21
+   ],
+   "length": 25.77,
+   "offset": [
+    -7.8,
+    -4.09
+   ],
+   "tint": 1.0,
+   "z": 12,
+   "texture": "parts/foot.png"
+  },
+  {
+   "name": "far_upper_arm",
+   "parent": "chest",
+   "position": [
+    -8.01,
+    -43.49
+   ],
+   "length": 35.89,
+   "offset": [
+    -11.53,
+    -4.59
+   ],
+   "tint": 0.7,
+   "z": 3,
+   "texture": "parts/upper_arm.png"
+  },
+  {
+   "name": "far_forearm",
+   "parent": "far_upper_arm",
+   "position": [
+    0.0,
+    35.89
+   ],
+   "length": 38.21,
+   "offset": [
+    -10.59,
+    -6.36
+   ],
+   "tint": 0.7,
+   "z": 2,
+   "texture": "parts/forearm.png"
+  },
+  {
+   "name": "far_hand",
+   "parent": "far_forearm",
+   "position": [
+    -0.0,
+    38.21
+   ],
+   "length": 14.98,
+   "offset": [
+    -6.71,
+    -2.7
+   ],
+   "tint": 0.7,
+   "z": 1,
+   "texture": "parts/hand.png"
+  },
+  {
+   "name": "far_thigh",
+   "parent": "pelvis",
+   "position": [
+    -1.21,
+    21.6
+   ],
+   "length": 48.57,
+   "offset": [
+    -15.02,
+    -4.68
+   ],
+   "tint": 0.7,
+   "z": 6,
+   "texture": "parts/thigh.png"
+  },
+  {
+   "name": "far_shin",
+   "parent": "far_thigh",
+   "position": [
+    -0.0,
+    48.57
+   ],
+   "length": 39.21,
+   "offset": [
+    -10.26,
+    -2.58
+   ],
+   "tint": 0.7,
+   "z": 5,
+   "texture": "parts/shin.png"
+  },
+  {
+   "name": "far_foot",
+   "parent": "far_shin",
+   "position": [
+    0.0,
+    39.21
+   ],
+   "length": 25.77,
+   "offset": [
+    -7.8,
+    -4.09
+   ],
+   "tint": 0.7,
+   "z": 4,
+   "texture": "parts/foot.png"
+  },
+  {
+   "name": "kurti_hem",
+   "parent": "pelvis",
+   "position": [
+    0.0,
+    0.0
+   ],
+   "length": 0.0,
+   "offset": [
+    -29.66,
+    -11.01
+   ],
+   "tint": 1.0,
+   "z": 16,
+   "texture": "parts/kurti_hem.png"
+  },
+  {
+   "name": "helmet_on_hip",
+   "parent": "pelvis",
+   "position": [
+    0.0,
+    0.0
+   ],
+   "length": 0.0,
+   "offset": [
+    -32.6,
+    -13.01
+   ],
+   "tint": 1.0,
+   "z": 16,
+   "texture": "parts/helmet_on_hip.png"
+  }
+ ]
+}

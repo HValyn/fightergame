@@ -1,0 +1,298 @@
+{
+ "id": "zarghun",
+ "name": "Zarghun",
+ "moveset": "",
+ "scale": 0.5,
+ "height": 120.0,
+ "far_tint": 0.7,
+ "bones": [
+  {
+   "name": "pelvis",
+   "parent": "",
+   "position": [
+    0.0,
+    -134.56
+   ],
+   "length": 25.61,
+   "offset": [
+    -18.56,
+    -4.59
+   ],
+   "tint": 1.0,
+   "z": 10,
+   "texture": "parts/pelvis.png"
+  },
+  {
+   "name": "chest",
+   "parent": "pelvis",
+   "position": [
+    0,
+    0
+   ],
+   "length": 45.0,
+   "offset": [
+    -22.47,
+    -69.1
+   ],
+   "tint": 1.0,
+   "z": 20,
+   "texture": "parts/chest.png"
+  },
+  {
+   "name": "head",
+   "parent": "chest",
+   "position": [
+    -2.54,
+    -61.03
+   ],
+   "length": 0.0,
+   "offset": [
+    -13.75,
+    -43.41
+   ],
+   "tint": 1.0,
+   "z": 30,
+   "texture": "parts/head.png"
+  },
+  {
+   "name": "near_upper_arm",
+   "parent": "chest",
+   "position": [
+    -10.07,
+    -43.86
+   ],
+   "length": 33.2,
+   "offset": [
+    -11.11,
+    -3.46
+   ],
+   "tint": 1.0,
+   "z": 27,
+   "texture": "parts/upper_arm.png"
+  },
+  {
+   "name": "near_forearm",
+   "parent": "near_upper_arm",
+   "position": [
+    0.0,
+    33.2
+   ],
+   "length": 50.79,
+   "offset": [
+    -13.9,
+    -4.97
+   ],
+   "tint": 1.0,
+   "z": 26,
+   "texture": "parts/forearm.png"
+  },
+  {
+   "name": "near_hand",
+   "parent": "near_forearm",
+   "position": [
+    0.0,
+    50.79
+   ],
+   "length": 26.18,
+   "offset": [
+    -7.6,
+    -2.56
+   ],
+   "tint": 1.0,
+   "z": 25,
+   "texture": "parts/hand.png"
+  },
+  {
+   "name": "near_thigh",
+   "parent": "pelvis",
+   "position": [
+    -1.54,
+    25.56
+   ],
+   "length": 35.59,
+   "offset": [
+    -16.61,
+    -2.49
+   ],
+   "tint": 1.0,
+   "z": 14,
+   "texture": "parts/thigh.png"
+  },
+  {
+   "name": "near_shin",
+   "parent": "near_thigh",
+   "position": [
+    0.0,
+    35.59
+   ],
+   "length": 49.9,
+   "offset": [
+    -15.0,
+    -10.43
+   ],
+   "tint": 1.0,
+   "z": 13,
+   "texture": "parts/shin.png"
+  },
+  {
+   "name": "near_foot",
+   "parent": "near_shin",
+   "position": [
+    0.0,
+    49.9
+   ],
+   "length": 29.59,
+   "offset": [
+    -7.98,
+    -1.49
+   ],
+   "tint": 1.0,
+   "z": 12,
+   "texture": "parts/foot.png"
+  },
+  {
+   "name": "far_upper_arm",
+   "parent": "chest",
+   "position": [
+    -10.07,
+    -43.86
+   ],
+   "length": 33.2,
+   "offset": [
+    -11.11,
+    -3.46
+   ],
+   "tint": 0.7,
+   "z": 3,
+   "texture": "parts/upper_arm.png"
+  },
+  {
+   "name": "far_forearm",
+   "parent": "far_upper_arm",
+   "position": [
+    0.0,
+    33.2
+   ],
+   "length": 50.79,
+   "offset": [
+    -13.9,
+    -4.97
+   ],
+   "tint": 0.7,
+   "z": 2,
+   "texture": "parts/forearm.png"
+  },
+  {
+   "name": "far_hand",
+   "parent": "far_forearm",
+   "position": [
+    0.0,
+    50.79
+   ],
+   "length": 26.18,
+   "offset": [
+    -7.6,
+    -2.56
+   ],
+   "tint": 0.7,
+   "z": 1,
+   "texture": "parts/hand.png"
+  },
+  {
+   "name": "far_thigh",
+   "parent": "pelvis",
+   "position": [
+    -1.54,
+    25.56
+   ],
+   "length": 35.59,
+   "offset": [
+    -16.61,
+    -2.49
+   ],
+   "tint": 0.7,
+   "z": 6,
+   "texture": "parts/thigh.png"
+  },
+  {
+   "name": "far_shin",
+   "parent": "far_thigh",
+   "position": [
+    0.0,
+    35.59
+   ],
+   "length": 49.9,
+   "offset": [
+    -15.0,
+    -10.43
+   ],
+   "tint": 0.7,
+   "z": 5,
+   "texture": "parts/shin.png"
+  },
+  {
+   "name": "far_foot",
+   "parent": "far_shin",
+   "position": [
+    0.0,
+    49.9
+   ],
+   "length": 29.59,
+   "offset": [
+    -7.98,
+    -1.49
+   ],
+   "tint": 0.7,
+   "z": 4,
+   "texture": "parts/foot.png"
+  },
+  {
+   "name": "patu_shawl_back_drape",
+   "parent": "chest",
+   "position": [
+    -10.07,
+    -43.86
+   ],
+   "length": 0.0,
+   "offset": [
+    -47.07,
+    -8.15
+   ],
+   "tint": 1.0,
+   "z": 0,
+   "texture": "parts/patu_shawl_back_drape.png"
+  },
+  {
+   "name": "patu_shawl_hanging_end",
+   "parent": "chest",
+   "position": [
+    -2.54,
+    -61.03
+   ],
+   "length": 0.0,
+   "offset": [
+    -13.72,
+    -3.72
+   ],
+   "tint": 1.0,
+   "z": 22,
+   "texture": "parts/patu_shawl_hanging_end.png"
+  },
+  {
+   "name": "kameez_hem",
+   "parent": "pelvis",
+   "position": [
+    0.0,
+    0.0
+   ],
+   "length": 0.0,
+   "offset": [
+    -21.49,
+    -2.79
+   ],
+   "tint": 1.0,
+   "z": 16,
+   "texture": "parts/kameez_hem.png"
+  }
+ ]
+}

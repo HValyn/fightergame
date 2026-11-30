@@ -1,0 +1,250 @@
+{
+ "id": "ali",
+ "name": "Ali Changezi",
+ "moveset": "ryokan",
+ "scale": 0.5,
+ "height": 120.0,
+ "far_tint": 0.7,
+ "bones": [
+  {
+   "name": "pelvis",
+   "parent": "",
+   "position": [
+    0.0,
+    -147.67
+   ],
+   "length": 38.68,
+   "offset": [
+    -28.51,
+    -1.79
+   ],
+   "tint": 1.0,
+   "z": 10,
+   "texture": "parts/pelvis.png"
+  },
+  {
+   "name": "chest",
+   "parent": "pelvis",
+   "position": [
+    0,
+    0
+   ],
+   "length": 36.98,
+   "offset": [
+    -25.92,
+    -54.95
+   ],
+   "tint": 1.0,
+   "z": 20,
+   "texture": "parts/chest.png"
+  },
+  {
+   "name": "head",
+   "parent": "chest",
+   "position": [
+    -5.01,
+    -50.39
+   ],
+   "length": 0.0,
+   "offset": [
+    -11.21,
+    -40.74
+   ],
+   "tint": 1.0,
+   "z": 30,
+   "texture": "parts/head.png"
+  },
+  {
+   "name": "near_upper_arm",
+   "parent": "chest",
+   "position": [
+    -14.04,
+    -34.21
+   ],
+   "length": 30.42,
+   "offset": [
+    -14.44,
+    -1.51
+   ],
+   "tint": 1.0,
+   "z": 27,
+   "texture": "parts/upper_arm.png"
+  },
+  {
+   "name": "near_forearm",
+   "parent": "near_upper_arm",
+   "position": [
+    0.0,
+    30.42
+   ],
+   "length": 29.52,
+   "offset": [
+    -7.37,
+    -5.76
+   ],
+   "tint": 1.0,
+   "z": 26,
+   "texture": "parts/forearm.png"
+  },
+  {
+   "name": "near_hand",
+   "parent": "near_forearm",
+   "position": [
+    0.0,
+    29.52
+   ],
+   "length": 14.25,
+   "offset": [
+    -6.26,
+    -1.26
+   ],
+   "tint": 1.0,
+   "z": 25,
+   "texture": "parts/hand.png"
+  },
+  {
+   "name": "near_thigh",
+   "parent": "pelvis",
+   "position": [
+    6.36,
+    38.15
+   ],
+   "length": 52.92,
+   "offset": [
+    -15.21,
+    -2.14
+   ],
+   "tint": 1.0,
+   "z": 14,
+   "texture": "parts/thigh.png"
+  },
+  {
+   "name": "near_shin",
+   "parent": "near_thigh",
+   "position": [
+    0.0,
+    52.92
+   ],
+   "length": 40.95,
+   "offset": [
+    -11.57,
+    -0.99
+   ],
+   "tint": 1.0,
+   "z": 13,
+   "texture": "parts/shin.png"
+  },
+  {
+   "name": "near_foot",
+   "parent": "near_shin",
+   "position": [
+    0.0,
+    40.95
+   ],
+   "length": 19.66,
+   "offset": [
+    -6.12,
+    -1.35
+   ],
+   "tint": 1.0,
+   "z": 12,
+   "texture": "parts/foot.png"
+  },
+  {
+   "name": "far_upper_arm",
+   "parent": "chest",
+   "position": [
+    -14.04,
+    -34.21
+   ],
+   "length": 30.42,
+   "offset": [
+    -14.44,
+    -1.51
+   ],
+   "tint": 0.7,
+   "z": 3,
+   "texture": "parts/upper_arm.png"
+  },
+  {
+   "name": "far_forearm",
+   "parent": "far_upper_arm",
+   "position": [
+    0.0,
+    30.42
+   ],
+   "length": 29.52,
+   "offset": [
+    -7.37,
+    -5.76
+   ],
+   "tint": 0.7,
+   "z": 2,
+   "texture": "parts/forearm.png"
+  },
+  {
+   "name": "far_hand",
+   "parent": "far_forearm",
+   "position": [
+    0.0,
+    29.52
+   ],
+   "length": 14.25,
+   "offset": [
+    -6.26,
+    -1.26
+   ],
+   "tint": 0.7,
+   "z": 1,
+   "texture": "parts/hand.png"
+  },
+  {
+   "name": "far_thigh",
+   "parent": "pelvis",
+   "position": [
+    6.36,
+    38.15
+   ],
+   "length": 52.92,
+   "offset": [
+    -15.21,
+    -2.14
+   ],
+   "tint": 0.7,
+   "z": 6,
+   "texture": "parts/thigh.png"
+  },
+  {
+   "name": "far_shin",
+   "parent": "far_thigh",
+   "position": [
+    0.0,
+    52.92
+   ],
+   "length": 40.95,
+   "offset": [
+    -11.57,
+    -0.99
+   ],
+   "tint": 0.7,
+   "z": 5,
+   "texture": "parts/shin.png"
+  },
+  {
+   "name": "far_foot",
+   "parent": "far_shin",
+   "position": [
+    0.0,
+    40.95
+   ],
+   "length": 19.66,
+   "offset": [
+    -6.12,
+    -1.35
+   ],
+   "tint": 0.7,
+   "z": 4,
+   "texture": "parts/foot.png"
+  }
+ ]
+}

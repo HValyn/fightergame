@@ -105,7 +105,17 @@ the limbs exist as `near_*` and `far_*` bones) plus each fighter's `cloth` and `
   build_rig must multiply a part's scale into its sprite and bone length. Fine because sheets are 2x supersampled.
 - Cloth/props `parent` defaults come from `default_parent()` keywords; `*_back` panels hang from the pelvis.
 
-### 3. `tools/rig_art/build_rig.py <id>`
+### 3. `tools/rig_art/build_rig.py <id>` (done 2026-11-30, all 16 built)
+- Built as planned, with these choices: limb textures (upper_arm, forearm, hand, thigh, shin) are **pre-rotated** so
+  every bone points straight down in the rest pose and all rest angles are 0 (poses = angle offsets). Head, chest,
+  pelvis and foot stay as drawn. One texture per part; far limbs reuse it with `tint` 0.7.
+- Cloth/props hang from a named spot on the parent (`parent_anchor`): pelvis = waist, chest = neck (things on the
+  back: shoulder), hand = mid-hand grip, head = back of the head. Draw order: `Z` + `default_z()`; `"z"` in
+  pivots.json overrides. Braids/tails behind the body, `*_front` items over the head.
+- Fighters with no moveset yet use height 120. Per-part `"scale"` fixes Flow's size mistakes: Chakar/Shazia sleeves
+  1.85 (not the hands), Shahzaib legs 0.85, Marvi ghagra 1.6.
+- Known, left for the poses: held props (Palwasha's racquet, staffs) point the way they were drawn.
+- Godot import not run: Godot is not installed on this machine any more (only a 4.6.2 zip in ~/Pictures/temp).
 - From pieces + labels + pivots: bone lengths = distance between a part's first and last pivot; rest pose =
   standing upright, bones pointing down the body (head up).
 - Scale all parts uniformly so the assembled standing height = `stats.height` of the moveset's character JSON
