@@ -22,7 +22,8 @@ var current_round := 1
 var p1_score := 0
 var p2_score := 0
 var round_winner := 0                 # 0 none/draw, 1 or 2
-var match_winner := 0
+var match_winner := 0                 # 0 = drawn match (only meaningful once match_over)
+var match_over := false
 var round_end_reason := ""            # "ko" / "time" / "draw"
 var timer_enabled := true
 
@@ -73,7 +74,7 @@ func step(i1: InputFrame = null, i2: InputFrame = null) -> void:
 			_resolve_pushboxes()
 			phase_timer -= 1
 			if phase_timer <= 0:
-				if match_winner:
+				if match_over:
 					phase = Phase.MATCH_OVER
 				else:
 					next_round()
@@ -170,13 +171,19 @@ func _check_round_end() -> void:
 		_end_round(0 if is_equal_approx(r1, r2) else (1 if r1 > r2 else 2))
 
 
+## A drawn round (equal health at time-out, or a double KO) counts as a round for BOTH players, so a match
+## always ends within 3 rounds. If both reach ROUNDS_TO_WIN together, the match is a draw (match_winner 0).
 func _end_round(winner: int) -> void:
 	round_winner = winner
 	if winner == 1: p1_score += 1
 	elif winner == 2: p2_score += 1
-	else: round_end_reason = "draw" if round_end_reason == "time" else round_end_reason
+	else:
+		round_end_reason = "draw" if round_end_reason == "time" else round_end_reason
+		p1_score += 1
+		p2_score += 1
 	if p1_score >= FT.ROUNDS_TO_WIN or p2_score >= FT.ROUNDS_TO_WIN:
-		match_winner = 1 if p1_score > p2_score else 2
+		match_over = true
+		match_winner = 0 if p1_score == p2_score else (1 if p1_score > p2_score else 2)
 	phase = Phase.OUTRO
 	phase_timer = FT.ROUND_OUTRO_FRAMES
 

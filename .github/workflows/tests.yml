@@ -79,11 +79,10 @@ jobs:
 
       - name: Frame-data audit
         if: always() && github.event_name != 'schedule'
-        # --allow-infinites: the corner infinites are known issues until the chain/throw rules are decided
-        # (docs/TESTING.md). Remove the flag once they're fixed so new infinites fail the build.
+        # Fails on any infinite combo, a startup that differs from the JSON, or an unreachable move.
         run: |
           status=0
-          ~/godot-bin/godot --headless --path godot -s res://tools/frame_audit.gd -- --allow-infinites --out=$PWD/frame_audit.md > /dev/null || status=$?
+          ~/godot-bin/godot --headless --path godot -s res://tools/frame_audit.gd -- --out=$PWD/frame_audit.md > /dev/null || status=$?
           cat frame_audit.md >> "$GITHUB_STEP_SUMMARY"
           exit $status
 
