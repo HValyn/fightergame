@@ -1,0 +1,98 @@
+# Tests on every push and pull request; a long soak every night. See docs/TESTING.md.
+name: tests
+
+on:
+  push:
+    branches: [main, "version*"]
+  pull_request:
+  schedule:
+    - cron: "17 22 * * *"          # nightly, 03:17 Pakistan time
+  workflow_dispatch:
+    inputs:
+      soak_matches:
+        description: "Matches for the soak"
+        default: "2000"
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  python:
+    name: Python (prototype + art pipelines)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    env:
+      SDL_VIDEODRIVER: dummy
+      SDL_AUDIODRIVER: dummy
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/workflows/tests.yml
+      - run: pip install pygame pytest pillow numpy scipy matplotlib
+      - name: Prototype tests
+        working-directory: prototype
+        run: python -m pytest -q
+      - name: Sprite pipeline tests
+        run: python -m pytest -q tools/sprite_pipeline/tests
+      - name: Rig art tests
+        run: python -m pytest -q tools/rig_art/tests
+
+  godot:
+    name: Godot (sim tests, soak, frame-data audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot-bin
+          key: godot-${{ env.GODOT_VERSION }}
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot-bin && cd ~/godot-bin
+          curl -sSL -o g.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q g.zip && rm g.zip
+          mv Godot_v${GODOT_VERSION}-stable_linux.x86_64 godot
+      - name: Import project (class cache)
+        run: ~/godot-bin/godot --headless --path godot --import || true
+
+      - name: Simulation tests
+        if: github.event_name != 'schedule'
+        run: GODOT=~/godot-bin/godot scripts/run_godot_tests.sh
+
+      - name: Soak (invariants + rollback check)
+        run: |
+          MATCHES=50
+          if [ "${{ github.event_name }}" = "schedule" ]; then MATCHES=2000; fi
+          if [ -n "${{ github.event.inputs.soak_matches }}" ]; then MATCHES=${{ github.event.inputs.soak_matches }}; fi
+          SEED=$(( ${{ github.run_number }} * 10000 ))      # new matches every run; failures print their seed
+          ~/godot-bin/godot --headless --path godot -s res://tools/soak.gd -- --matches=$MATCHES --seed=$SEED 2>&1 | tee soak.txt
+          { echo '## Soak'; echo '```'; grep -v '^Godot Engine' soak.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          ! grep -q '^FAIL' soak.txt
+
+      - name: Frame-data audit
+        if: always() && github.event_name != 'schedule'
+        # --allow-infinites: the corner infinites are known issues until the chain/throw rules are decided
+        # (docs/TESTING.md). Remove the flag once they're fixed so new infinites fail the build.
+        run: |
+          status=0
+          ~/godot-bin/godot --headless --path godot -s res://tools/frame_audit.gd -- --allow-infinites --out=$PWD/frame_audit.md > /dev/null || status=$?
+          cat frame_audit.md >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: |
+            soak.txt
+            frame_audit.md
+          if-no-files-found: ignore

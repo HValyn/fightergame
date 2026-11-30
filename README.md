@@ -57,14 +57,20 @@ Matches are best of 3, 99-second rounds; on time-out the fighter with more healt
 ## Tests
 
 ```bash
-scripts/run_godot_tests.sh                                       # 49 simulation tests (Godot, headless)
+scripts/run_godot_tests.sh                                       # 65 simulation tests (Godot, headless)
 scripts/run_godot_tests.sh test_blocking                         # filter by file / test name
+godot --headless --path godot -s res://tools/soak.gd -- --matches=200        # invariant + rollback soak
+godot --headless --path godot -s res://tools/frame_audit.gd -- --allow-infinites   # frame-data audit report
 cd prototype && conda run -n pygame python -m pytest -q          # 43 prototype tests
-conda run -n pygame python -m pytest -q tools/sprite_pipeline/tests   # 7 pipeline tests
+conda run -n pygame python -m pytest -q tools/sprite_pipeline/tests tools/rig_art/tests   # art pipeline tests
 ```
 
+All of this runs on GitHub Actions on every push and pull request, plus a 2,000-match soak every night.
+**See [docs/TESTING.md](docs/TESTING.md)** for what each check does and the known issues it has found.
+
 The Godot suite is a port of the prototype's pytest suite (same scenarios, same expectations) plus tests for
-projectiles, armor, invincibility, teleport, the round/timer flow, and CPU-vs-CPU determinism for every matchup.
+projectiles, armor, invincibility, teleport, the round/timer flow, CPU-vs-CPU determinism for every matchup,
+a short soak, and the frame-data audit's hard checks.
 
 ## Art pipeline (Google Flow → sprites)
 

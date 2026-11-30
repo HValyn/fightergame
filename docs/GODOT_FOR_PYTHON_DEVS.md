@@ -116,6 +116,11 @@ re-run `pipeline.py prompts` so the art checklist includes it.
 It shows up on the select screen automatically. Add a `[characters.<id>]` look description to
 `tools/sprite_pipeline/art_spec.toml` for its art.
 
+**Bigger checks** (each is a Godot script run with `-s`, the Godot equivalent of `python some_tool.py`):
+`godot --headless --path godot -s res://tools/soak.gd -- --matches=200` plays random matches and checks the
+game never breaks; `-s res://tools/frame_audit.gd -- --allow-infinites` prints a frame-data report. Both also run on
+GitHub on every push; see `docs/TESTING.md`.
+
 **Write a test**: add a method `func test_something() -> void:` in any `godot/tests/test_*.gd` file.
 Use `check(condition, "message")` and `eq(a, b)`. `sim()` gives you two fighters to step with inputs,
 e.g. `s.feed(1, [I("down"), I("down+right"), I("right+punch")])`.

@@ -61,7 +61,10 @@ var last_frame_advantage := 0
 var frame_adv_timer := 0
 var hit_flash := 0
 var block_flash := 0
-var events: Array[Dictionary] = []   # per-frame events for the view (hit, block, armor...)
+## Per-frame events for the view (hit, block, armor...). Written onto the DEFENDER while the attacker updates,
+## so they must not be cleared in update() (P2 updates after P1 and would wipe P1's hits). MatchSim.step()
+## clears them once at the start of each frame; call clear_events() yourself if you step fighters directly.
+var events: Array[Dictionary] = []
 
 # movement
 var coyote_time_remaining := 0
@@ -122,7 +125,6 @@ var in_attack: bool:
 # main update
 # ---------------------------------------------------------------------------
 func update(opponent: FighterSim, frame: int, inp: InputFrame) -> void:
-	events.clear()
 	pending_projectile = null
 	if hit_flash > 0: hit_flash -= 1
 	if block_flash > 0: block_flash -= 1
@@ -630,6 +632,10 @@ func calculate_attack_hitbox() -> Box:
 # ---------------------------------------------------------------------------
 # utility
 # ---------------------------------------------------------------------------
+func clear_events() -> void:
+	events.clear()
+
+
 func _set_state(s: int) -> void:
 	if s != state:
 		state = s
