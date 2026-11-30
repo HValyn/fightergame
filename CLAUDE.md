@@ -3,12 +3,11 @@
 Read `README.md` first for layout, commands and controls. The user knows Python well but is new to Godot: explain Godot-specific steps, and keep `docs/GODOT_FOR_PYTHON_DEVS.md` current when workflows change. This file holds the things that aren't obvious from the code.
 
 ## Environment
-- Python: conda env **`pygame`** (`conda run -n pygame ...`) for the game prototype. As of 2026-11-30 it does **not**
-  have numpy/pytest; the rig tools (`tools/rig_art/`, need numpy, Pillow, scipy, pytest) run with base Anaconda:
-  `~/anaconda3/bin/python tools/rig_art/cut.py ...`.
+- Python: conda env **`pygame`** (`conda run -n pygame ...`). It has pygame, pytest, Pillow, numpy, scipy, matplotlib
+  (numpy/scipy/matplotlib added 2026-11-30 for `tools/rig_art/`; pivots.py needs a display for its click window).
   `conda run` does **not** forward stdin, so write scripts to files instead of piping heredocs to it.
-- Godot **4.7.2** binary was `godot` (~/.local/bin). As of 2026-11-30 it is **missing** on this machine (only
-  ~/Pictures/temp/n/Godot_v4.6.2-stable_linux.x86_64.zip exists); ask the user before installing. Export templates are not installed.
+- Godot **4.7.2** binary is `godot` (~/.local/bin; reinstalled 2026-11-30 from the official release). Export templates
+  are **not** installed yet.
 - A display is available (X/Wayland), so real screenshots work:
   `godot --path godot -- --autoplay --seed=4 --screenshot=/abs/path.png --shot-frame=300`
   (`--mode=0` = VS CPU with the touch UI if `--touch`; headless runs can't screenshot).

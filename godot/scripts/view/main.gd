@@ -8,6 +8,7 @@
 ##   --seed=N              fixed AI seed
 ##   --screenshot=PATH     save a PNG at frame --shot-frame=N (default 240) and quit
 ##   --quit-after=N        quit after N physics frames
+##   --hitboxes            start with the F1 hitbox overlay on
 extends Node2D
 
 enum Screen { SELECT, FIGHT, PAUSED, RESULTS }
@@ -63,6 +64,7 @@ func _ready() -> void:
 	touch.set_meta("enabled", want_touch)
 	touch.visible = false
 
+	debug_overlay = args.has("hitboxes")
 	if args.has("autoplay"):
 		sel["mode"] = int(args.get("mode", "2"))
 		sel["cpu"] = 2
@@ -308,6 +310,14 @@ func _draw_background() -> void:
 
 
 func _draw_fighter(f: FighterSim, rx: float) -> void:
+	# art fallback order: cutout rig -> generated sprites -> procedural placeholder
+	var rig := FighterRig.for_character(f.character.id)
+	if rig:
+		draw_set_transform(Vector2(rx, FT.GROUND_Y + 2), 0, Vector2(1, 0.25))
+		draw_circle(Vector2.ZERO, f.character.width * 0.7, Color(0, 0, 0, 0.35))
+		draw_set_transform(Vector2.ZERO)
+		rig.draw(self, f, rx)
+		return
 	var sprites := SpriteSet.for_character(f.character.id)
 	var tex: Texture2D = sprites.pick(f, tick) if sprites else null
 	if tex == null:

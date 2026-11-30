@@ -115,7 +115,7 @@ the limbs exist as `near_*` and `far_*` bones) plus each fighter's `cloth` and `
 - Fighters with no moveset yet use height 120. Per-part `"scale"` fixes Flow's size mistakes: Chakar/Shazia sleeves
   1.85 (not the hands), Shahzaib legs 0.85, Marvi ghagra 1.6.
 - Known, left for the poses: held props (Palwasha's racquet, staffs) point the way they were drawn.
-- Godot import not run: Godot is not installed on this machine any more (only a 4.6.2 zip in ~/Pictures/temp).
+- Imported into Godot 4.7.2 (reinstalled 2026-11-30).
 - From pieces + labels + pivots: bone lengths = distance between a part's first and last pivot; rest pose =
   standing upright, bones pointing down the body (head up).
 - Scale all parts uniformly so the assembled standing height = `stats.height` of the moveset's character JSON
@@ -128,7 +128,15 @@ the limbs exist as `near_*` and `far_*` bones) plus each fighter's `cloth` and `
   at a glance. Add a `rig_prompts.py status` column for cut / labelled / pivoted / built.
 - Re-import Godot afterwards (`godot --headless --path godot --import`), like the sprite pipeline does.
 
-### 4. Godot: `FighterRig` (`godot/scripts/view/fighter_rig.gd`)
+### 4. Godot: `FighterRig` (`godot/scripts/view/fighter_rig.gd`) (done 2026-11-30)
+- **Deviation from the plan below:** no Skeleton2D/Bone2D nodes. `main.gd` draws everything in one immediate-mode
+  `_draw()`, and child nodes would render above it (over the HUD). FighterRig does the forward kinematics itself
+  (Transform2D chain) and draws with `draw_texture`. Mesh cloth later can use `draw_polygon` with UVs.
+- Rig chosen when a `rig.json` has `moveset` == the character id: shadow -> hamza, titan -> bashir, ryokan -> ali.
+- Pose angle convention: degrees relative to the parent, positive = tip moves forward; `UP_BONES` (chest, head)
+  flip the sign internally. Feet are levelled automatically and planted (lowest ankle at rest height) unless the
+  pose says `plant: none|body`.
+- `--placeholder` rigs skipped: real art existed before this step.
 - Built at runtime from `rig.json`: `Skeleton2D` → `Bone2D` chain → `Sprite2D` per part. No hand-made `.tscn`, so
   all 16 fighters work the same way. Use Skeleton2D/Bone2D (not plain Node2D) so cloth can later become
   `Polygon2D` meshes weighted to bones. Turn off Bone2D auto length/angle and set them from `rig.json`.
@@ -140,7 +148,12 @@ the limbs exist as `near_*` and `far_*` bones) plus each fighter's `cloth` and `
 - Until real art exists, `build_rig.py --placeholder <moveset>` writes a rig made of flat coloured rectangles in
   the character JSON's `colors`, so the rig and poses can be built and tuned with no art at all.
 
-### 5. Poses (`godot/data/poses/`)
+### 5. Poses (`godot/data/poses/`) (first pass done 2026-11-30)
+- `poses.json` (format in its `_doc`), `rig_poses.gd` picks/blends by state; per-rig overrides in `<rig>.json`
+  (`ali.json` leans his crouching jab in: his arms are short). Tools: `godot/tools/pose_gallery.gd` (all poses to a
+  PNG) and `godot/tools/hitbox_check.gd` (limb tip vs hitbox; `tests/test_rig.gd` fails above 10 px).
+- Not yet: victory/intro poses, per-special poses (`attack:<id>` keys are supported), prop angles (racquet, staffs),
+  cloth spring. Art notes: Hamza's hands are open palms; Ali's knees show a seam when bent.
 - A pose = bone name → angle in degrees, plus optional root offset and per-part z swaps.
 - Loops (idle, walk, walk back, crouch, jump, block, hit, knockdown, dash, victory) = list of key poses with frame
   counts, sampled by `state_timer`.

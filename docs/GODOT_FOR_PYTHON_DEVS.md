@@ -63,10 +63,12 @@ godot/
   project.godot            project settings (window size, main scene, 60 ticks/s). Edit via editor or text
   scenes/main.tscn         the only scene: a Node2D running scripts/view/main.gd
   data/characters/*.json   ALL move data / stats. Change balance here, no code needed
+  data/poses/poses.json    rig poses (bone angles) shared by all cutout fighters; <rig>.json = per-fighter tweaks
   scripts/sim/             the game rules: pure logic, like the prototype's fighter.py but cleaner
   scripts/view/            what you see and touch: menus, HUD, drawing, input
   tests/                   tests (test_*.gd, methods named test_*)
-  assets/                  generated sprites and stages (from the art pipeline)
+  assets/                  generated sprites, stages, and cutout rigs (assets/rigs/<id>/rig.json + parts/)
+  tools/                   dev-only scripts: pose_gallery.gd, hitbox_check.gd (run with `godot -s`, see below)
 ```
 
 The important rule: **`sim/` never draws, and `view/` never changes game rules.** Same as keeping game logic
@@ -83,6 +85,7 @@ out of `renderer.py` in the prototype.
 | `input_handler.py` | `scripts/sim/input_buffer.gd` + `scripts/view/game_input.gd` |
 | `character_defs.py` | `data/characters/*.json` + `scripts/sim/character_data.gd` |
 | `animator.py` / `renderer.py` | `scripts/view/fighter_drawer.gd` / `sprite_set.gd` / `main.gd` |
+| (new) cutout animation | `scripts/view/fighter_rig.gd` + `scripts/view/rig_poses.gd` |
 
 ## 4. Your first session
 
@@ -96,7 +99,7 @@ out of `renderer.py` in the prototype.
 5. **Make a code change**: in `scripts/view/main.gd`, find `"FIGHTERGAME"` in `_draw_select()` and change
    the title text. Press F5.
 6. **Run the tests** from a terminal in the repo root: `scripts/run_godot_tests.sh`.
-   Expected: `49 passed, 0 failed`.
+   Expected: `57 passed, 0 failed`.
 7. **See hitboxes**: during a fight press **F1**: blue = hurtboxes, red = active hitbox, green = pushbox,
    with state names and frame advantage.
 
@@ -116,6 +119,24 @@ It shows up on the select screen automatically. Add a `[characters.<id>]` look d
 **Write a test**: add a method `func test_something() -> void:` in any `godot/tests/test_*.gd` file.
 Use `check(condition, "message")` and `eq(a, b)`. `sim()` gives you two fighters to step with inputs,
 e.g. `s.feed(1, [I("down"), I("down+right"), I("right+punch")])`.
+
+**Tweak an animation pose** (cutout fighters: Hamza, Bashir, Ali): poses are plain numbers in
+`data/poses/poses.json`, documented at the top of that file. Each is "bone → angle in degrees", relative to the
+parent bone, positive = the tip moves toward the opponent. Render every pose of one fighter to a PNG and look:
+`godot --path godot -s res://tools/pose_gallery.gd -- --rig=bashir --out=/tmp/poses.png`. To change one fighter
+only, put the changed bones in `data/poses/<rig>.json` (see `ali.json`). After changing attack poses run
+`godot --headless --path godot -s res://tools/hitbox_check.gd`: it prints how far each move's fist/foot is from
+its hitbox (the tests fail above 10 px).
+
+*How the rig is drawn (the Godot bit):* Godot has `Skeleton2D`/`Bone2D` nodes for this, but nodes added to the
+scene would be drawn on top of `main.gd`'s `_draw()` (and so over the HUD). So `fighter_rig.gd` does the same maths
+itself: every frame it walks the bone list, multiplies `Transform2D`s down the tree (parent × local, like matrix
+`@` in numpy), and calls `draw_set_transform_matrix()` + `draw_texture()` for each part, sorted by `z`. The pose is
+a pure function of the sim state (`rig_poses.gd`), so hitstop, replays and frame-data changes just work.
+
+**Add a cutout fighter from the 16-fighter roster**: art goes through `tools/rig_art/` (see `docs/RIG_PLAN.md`);
+`build_rig.py` writes `assets/rigs/<id>/`. The game uses a rig when its `rig.json` `moveset` matches a
+character id in `data/characters/`.
 
 **Change controls**: `scripts/view/game_input.gd`, at the `KEYS` and `PAD_BUTTONS` tables at the top.
 

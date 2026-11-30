@@ -1,0 +1,149 @@
+## Chooses a rig pose from simulation state (docs/RIG_PLAN.md step 5). Read-only on FighterSim:
+## the pose is a pure function of the sim, so hitstop freezes it, replays reproduce it, and changing a
+## move's frame data retimes its animation. Pose data: res://data/poses/poses.json (format documented there).
+class_name RigPoses
+extends RefCounted
+
+const DIR := "res://data/poses"
+const PATH := DIR + "/poses.json"
+
+static var _libs: Dictionary = {}    # rig id ("" = shared) -> library
+
+
+## The shared library, merged with res://data/poses/<rig_id>.json when that exists. An override file has the
+## same layout; each pose in it replaces single bone angles of the shared pose (or adds a new pose).
+static func library(rig_id := "") -> Dictionary:
+	if _libs.has(rig_id):
+		return _libs[rig_id]
+	var lib: Dictionary
+	if rig_id == "":
+		var d = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+		lib = d if d is Dictionary else {"poses": {}, "loops": {}, "attacks": {}}
+	else:
+		lib = library("").duplicate(true)
+		var path := "%s/%s.json" % [DIR, rig_id]
+		if FileAccess.file_exists(path):
+			var o = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if o is Dictionary:
+				for section in ["poses", "loops", "attacks"]:
+					var add: Dictionary = o.get(section, {})
+					for k in add:
+						if section == "poses" and lib["poses"].has(k):
+							lib["poses"][k].merge(add[k], true)
+						else:
+							lib[section][k] = add[k]
+	_libs[rig_id] = lib
+	return lib
+
+
+static func clear_cache() -> void:
+	_libs.clear()
+
+
+static func named(name: String, rig_id := "") -> Dictionary:
+	var poses: Dictionary = library(rig_id)["poses"]
+	return poses.get(name, poses.get("guard", {}))
+
+
+## Blend two poses. Angles lerp; "plant" comes from whichever side dominates.
+static func blend(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
+	var out := {}
+	for k in a:
+		if k != "plant":
+			out[k] = a[k]
+	for k in b:
+		if k == "plant":
+			continue
+		out[k] = lerpf(float(a.get(k, 0.0)), float(b[k]), t)
+	for k in a:
+		if k != "plant" and not b.has(k):
+			out[k] = lerpf(float(a[k]), 0.0, t)
+	var pa: String = a.get("plant", "feet")
+	var pb: String = b.get("plant", "feet")
+	out["plant"] = pb if t >= 0.5 else pa
+	return out
+
+
+static func smooth(t: float) -> float:
+	t = clampf(t, 0.0, 1.0)
+	return t * t * (3.0 - 2.0 * t)
+
+
+## Cycle through a loop's key poses; `t` in sim frames.
+static func loop(name: String, t: int, rig_id := "") -> Dictionary:
+	var loops: Dictionary = library(rig_id)["loops"]
+	if not loops.has(name):
+		return named("guard", rig_id)
+	var spec: Dictionary = loops[name]
+	var keys: Array = spec["keys"]
+	var frames := maxi(1, int(spec.get("frames", 40)))
+	var per := float(frames) / keys.size()
+	var pos := fmod(float(t), float(frames)) / per
+	var i := int(pos)
+	var a := named(str(keys[i % keys.size()]), rig_id)
+	var b := named(str(keys[(i + 1) % keys.size()]), rig_id)
+	return blend(a, b, smooth(pos - i))
+
+
+static func _attack_spec(a: AttackData, rig_id: String) -> Dictionary:
+	var attacks: Dictionary = library(rig_id)["attacks"]
+	var h: String = ["high", "mid", "low", "overhead"][a.height]
+	var button := a.button if a.button == "kick" else "punch"
+	for key in ["attack:" + a.id, "%s_%s" % [button, h], "%s_mid" % button, "punch_mid"]:
+		if attacks.has(key):
+			return attacks[key]
+	return {}
+
+
+## The pose for this fighter on this sim frame.
+static func pose_for(f: FighterSim, rig_id := "") -> Dictionary:
+	var S := FT.State
+	var airborne := not f.is_grounded
+	var p: Dictionary
+	if f.in_attack and f.current_attack:
+		p = _attack_pose(f, rig_id)
+	else:
+		match f.state:
+			S.WALK_FORWARD:
+				p = loop("walk_forward", f.state_timer, rig_id)
+			S.WALK_BACKWARD:
+				p = named("block_stand", rig_id) if f.is_blocking else loop("walk_backward", f.state_timer, rig_id)
+			S.JUMP:
+				p = blend(named("jump_up", rig_id), named("jump_fall", rig_id), smooth(clampf((f.vel_y + 6.0) / 12.0, 0.0, 1.0)))
+			S.CROUCH:
+				p = named("block_crouch", rig_id) if f.is_blocking else named("crouch", rig_id)
+			S.BLOCKSTUN:
+				p = named("block_crouch", rig_id) if f.block_crouching else named("block_stand", rig_id)
+			S.HITSTUN:
+				p = blend(named("guard", rig_id), named("hit", rig_id), smooth(f.state_timer / 4.0))
+			S.KNOCKDOWN:
+				p = named("knockdown", rig_id) if f.is_grounded else blend(named("hit", rig_id), named("knockdown", rig_id), 0.4)
+			S.DASH_FORWARD:
+				p = named("dash_forward", rig_id)
+			S.DASH_BACKWARD:
+				p = named("dash_backward", rig_id)
+			_:
+				p = named("block_stand", rig_id) if f.is_blocking else loop("idle", f.state_timer, rig_id)
+	if airborne and p.get("plant", "feet") != "body":
+		p["plant"] = "none"
+	return p
+
+
+static func _attack_pose(f: FighterSim, rig_id: String) -> Dictionary:
+	var a := f.current_attack
+	var spec := _attack_spec(a, rig_id)
+	var base_name: String = spec.get("base", "guard")
+	if not f.is_grounded:
+		base_name = "jump_fall"
+	var base := named(base_name, rig_id)
+	var startup := named(str(spec.get("startup", "punch_startup")), rig_id)
+	var active := named(str(spec.get("active", "punch_active")), rig_id)
+	var S := FT.State
+	match f.state:
+		S.ATTACK_STARTUP:
+			return blend(base, startup, smooth(float(f.attack_frame + 1) / maxi(1, a.startup)))
+		S.ATTACK_ACTIVE:
+			return active.duplicate()       # impact frames hold, they don't tween
+		_:
+			var into := f.attack_frame - a.startup - a.active
+			return blend(active, base, smooth(float(into + 1) / maxi(1, a.recovery)))

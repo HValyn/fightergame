@@ -1,0 +1,6 @@
+{
+ "_doc": "Ali's overrides of the shared poses.json (same layout; listed bones replace the shared angles). His arms are short, so the crouching jab leans in hard to reach ryokan_lp_low's hitbox (tools/hitbox_check.gd).",
+ "poses": {
+  "punch_low_active": {"chest": 55, "head": -30, "near_upper_arm": 75, "near_forearm": 0}
+ }
+}

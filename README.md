@@ -35,7 +35,7 @@ scripts/run_godot_tests.sh headless test runner
 ```bash
 godot --path godot                      # play (or open godot/project.godot in the editor and press F5)
 godot --path godot -- --touch           # desktop with the on-screen touch controls (mouse = finger)
-godot --path godot -- --autoplay        # CPU vs CPU demo; add --mode=0 for VS CPU, --seed=N to fix the AI
+godot --path godot -- --autoplay        # CPU vs CPU demo; add --mode=0 for VS CPU, --seed=N to fix the AI, --hitboxes
 ```
 
 **Controls** (player 1): arrows move/jump/crouch · **A** punch · **S** kick · **D** special · **Shift** heavy ·
