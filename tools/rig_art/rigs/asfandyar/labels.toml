@@ -1,0 +1,24 @@
+# Asfandyar (asfandyar): piece numbers from _preview.png.
+# Write the number after each part. 0 = not on the sheet. Pieces you leave out are ignored.
+# Cloth/prop names may be renamed or split (e.g. ghagra_front = 5, ghagra_back = 6).
+# A fused limb may share one piece (thigh = 7, shin = 7): step 2 trims each part to its joints.
+# pelvis = "none" when a hem covers the hips and there is no pelvis piece.
+
+# no pelvis piece; the kameez covers the hips
+# check: 4 = thigh (long shalwar), 8 = shin (shalwar with knee)
+# 10 (whole shalwar, both legs) ignored
+
+head = 1
+chest = 5
+pelvis = "none"
+upper_arm = 3
+forearm = 6
+hand = 9
+thigh = 4
+shin = 8
+foot = 12
+
+# cloth and props
+chadar = 2
+kameez_hem_front = 7
+kameez_hem_back = 11

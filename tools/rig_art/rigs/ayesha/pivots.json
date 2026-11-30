@@ -1,0 +1,171 @@
+{
+ "parts": {
+  "head": {
+   "piece": 1,
+   "points": [
+    [
+     221.1,
+     406.8
+    ]
+   ]
+  },
+  "chest": {
+   "piece": 3,
+   "points": [
+    [
+     331.5,
+     459.9
+    ],
+    [
+     309.6,
+     89.4
+    ],
+    [
+     77.2,
+     210.8
+    ]
+   ]
+  },
+  "pelvis": {
+   "piece": 5,
+   "points": [
+    [
+     245.9,
+     61.4
+    ],
+    [
+     244.0,
+     283.4
+    ]
+   ]
+  },
+  "upper_arm": {
+   "piece": 4,
+   "points": [
+    [
+     91.2,
+     30.8
+    ],
+    [
+     64.1,
+     358.1
+    ]
+   ]
+  },
+  "forearm": {
+   "piece": 6,
+   "points": [
+    [
+     41.4,
+     34.9
+    ],
+    [
+     269.7,
+     209.0
+    ]
+   ]
+  },
+  "hand": {
+   "piece": 7,
+   "points": [
+    [
+     26.6,
+     72.9
+    ],
+    [
+     168.5,
+     91.7
+    ]
+   ]
+  },
+  "thigh": {
+   "piece": 10,
+   "points": [
+    [
+     117.3,
+     72.1
+    ],
+    [
+     149.1,
+     502.7
+    ]
+   ]
+  },
+  "shin": {
+   "piece": 10,
+   "points": [
+    [
+     149.1,
+     502.7
+    ],
+    [
+     104.5,
+     956.2
+    ]
+   ]
+  },
+  "foot": {
+   "piece": 14,
+   "points": [
+    [
+     82.6,
+     28.5
+    ],
+    [
+     246.5,
+     164.2
+    ]
+   ]
+  },
+  "ponytail": {
+   "piece": 2,
+   "points": [
+    [
+     159.8,
+     53.0
+    ]
+   ],
+   "parent": "head"
+  },
+  "dupatta_sash_end_front": {
+   "piece": 8,
+   "points": [
+    [
+     217.1,
+     41.7
+    ]
+   ],
+   "parent": "pelvis"
+  },
+  "dupatta_sash_end_back": {
+   "piece": 9,
+   "points": [
+    [
+     112.4,
+     43.5
+    ]
+   ],
+   "parent": "pelvis"
+  },
+  "kurti_panel_front": {
+   "piece": 12,
+   "points": [
+    [
+     158.4,
+     47.0
+    ]
+   ],
+   "parent": "pelvis"
+  },
+  "kurti_panel_back": {
+   "piece": 13,
+   "points": [
+    [
+     136.9,
+     51.1
+    ]
+   ],
+   "parent": "pelvis"
+  }
+ }
+}

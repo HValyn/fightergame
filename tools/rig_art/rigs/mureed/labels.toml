@@ -1,0 +1,18 @@
+# Mureed (mureed): piece numbers from _preview.png.
+# Write the number after each part. 0 = not on the sheet. Pieces you leave out are ignored.
+# Cloth/prop names may be renamed or split (e.g. ghagra_front = 5, ghagra_back = 6).
+# A fused limb may share one piece (thigh = 7, shin = 7): step 2 trims each part to its joints.
+# pelvis = "none" when a hem covers the hips and there is no pelvis piece.
+
+# 10 is the whole leg (thigh+shin+foot)
+# 6 (second pelvis), 8 (hanging white panel), 9 (balloon shalwar leg) ignored
+
+head = 1
+chest = 2
+pelvis = 5
+upper_arm = 3
+forearm = 4
+hand = 7
+thigh = 10
+shin = 10
+foot = 10

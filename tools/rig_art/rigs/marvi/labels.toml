@@ -1,0 +1,23 @@
+# Marvi (marvi): piece numbers from _preview.png.
+# Write the number after each part. 0 = not on the sheet. Pieces you leave out are ignored.
+# Cloth/prop names may be renamed or split (e.g. ghagra_front = 5, ghagra_back = 6).
+# A fused limb may share one piece (thigh = 7, shin = 7): step 2 trims each part to its joints.
+# pelvis = "none" when a hem covers the hips and there is no pelvis piece.
+
+# check: 5 is a bent arm (upper arm + forearm with bangles); used as forearm, trimmed at the elbow
+
+head = 1
+chest = 2
+pelvis = 3
+upper_arm = 4
+forearm = 5
+hand = 6
+thigh = 8
+shin = 9
+foot = 10
+
+# cloth and props
+ghagra_front = 11
+ghagra_back = 12
+chunri_shawl_tail = 13
+shepherds_staff = 7

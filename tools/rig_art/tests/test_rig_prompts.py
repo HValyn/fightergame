@@ -54,3 +54,16 @@ def test_markdown_lists_every_image(roster, tmp_path):
     assert "- [x] `rig_raw/bashir/reference.png`" in R.render_markdown(roster, raw_root=tmp_path)
     (tmp_path / "bashir" / "parts.jpg").write_bytes(b"")
     assert R.raw_file(roster["fighters"][2], "parts", tmp_path).suffix == ".jpg"
+
+
+def test_agent_prompt_covers_every_fighter_once(roster):
+    text = R.build_agent_prompt(roster)
+    order = R.agent_order(roster["fighters"])
+    assert [f.id for f in order[:3]] == list(R.FIRST_FIGHTERS)
+    assert sorted(f.id for f in order) == sorted(f.id for f in roster["fighters"])
+    for f in roster["fighters"]:
+        assert f.look in text
+        assert f"id: {f.id} |" in text
+        assert f.key.upper() in text
+        assert all(x in text for x in f.cloth + f.props)
+    assert "facing to the RIGHT" in text

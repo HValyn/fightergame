@@ -1,0 +1,24 @@
+# Shazia (shazia): piece numbers from _preview.png.
+# Write the number after each part. 0 = not on the sheet. Pieces you leave out are ignored.
+# Cloth/prop names may be renamed or split (e.g. ghagra_front = 5, ghagra_back = 6).
+# A fused limb may share one piece (thigh = 7, shin = 7): step 2 trims each part to its joints.
+# pelvis = "none" when a hem covers the hips and there is no pelvis piece.
+
+# check: 9 and 10 are both whole sleeves; 9 as upper arm, 10 (with wrist) as forearm
+
+head = 1
+chest = 4
+pelvis = 5
+upper_arm = 9
+forearm = 10
+hand = 11
+thigh = 12
+shin = 13
+foot = 14
+
+# cloth and props
+braid_front = 2
+braid_back = 3
+frock_kameez_skirt = 6
+chadar_end_front = 7
+chadar_end_back = 8

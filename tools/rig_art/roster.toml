@@ -4,7 +4,7 @@
 #   python tools/rig_art/rig_prompts.py status    # what's in rig_raw/ and what's missing
 #
 # 4 provinces x (urban, rural) x (male, female) = 16 fighters.
-# Each fighter needs only 4 images (reference, parts sheet, far-side parts sheet, portrait);
+# Each fighter needs only 3 images (reference, parts sheet, portrait);
 # the animation comes from the Godot rig, not from generated frames.
 #
 # Fields

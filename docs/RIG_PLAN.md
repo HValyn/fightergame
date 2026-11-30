@@ -48,7 +48,17 @@ the limbs exist as `near_*` and `far_*` bones) plus each fighter's `cloth` and `
 
 ## Steps
 
-### 1. `tools/rig_art/cut.py <id>`
+### 1. `tools/rig_art/cut.py <id>` (done 2026-11-30)
+- Built: `cut.py <id>... | --all`. Pieces are numbered in reading order. Despill caps the key's strong channels on a
+  3 px edge band. Thin details (racquet strings) are lost to the morphological opening; acceptable so far.
+  All 16 sheets cut with no warnings, all 16 labelled (Claude filled them from the previews; `# check:` comments mark
+  guesses for the user to verify).
+- **Fused limbs are normal**: on ~9 sheets Flow drew a whole arm or thigh+shin as one piece. Re-rolling doesn't fix it
+  reliably, so labels may give parts of one limb the same piece (`thigh = 10`, `shin = 10`). Step 2/3 must then trim
+  every limb part to the span between its own first and last pivot, keeping a round cap (radius ~ half the limb width,
+  pixels taken from the piece) at each joint so bends don't show a notch. Do this for every limb part, shared or not:
+  some single pieces also carry extra (e.g. Marvi's forearm includes a bit of upper arm).
+- `pelvis = "none"`: bone with no art, when a hem covers the hips (Asfandyar).
 - Load `rig_raw/<id>/parts.*`. Key the background: median border colour as the key (like `remove_background`
   in `tools/sprite_pipeline/pipeline.py`, reuse it or move it to a shared module), soft alpha edge, despill edges only.
 - Connected components on alpha ≥ 128 after a small morphological opening; drop pieces under ~0.2% of the image.
@@ -61,7 +71,13 @@ the limbs exist as `near_*` and `far_*` bones) plus each fighter's `cloth` and `
 - Tests on synthetic sheets: N separated shapes → N pieces; a translucent full-body ghost → warning; JPEG noise
   on the key doesn't create extra pieces.
 
-### 2. `tools/rig_art/pivots.py <id>`
+### 2. `tools/rig_art/pivots.py <id>` (built 2026-11-30, waiting for the user's clicks)
+- Built: one window per piece; a fused piece asks its shared joints once (thigh+shin on one piece = hip, knee,
+  ankle). Hand and foot take two points (wrist + fingertips, ankle + toe) so their direction is known.
+  `trim_limb()` cuts each limb part to its joint span with round caps and a sideways limit (for bent fused pieces);
+  `_pivots_preview.png` shows every trimmed part with its points. Cloth/props get a default parent by keyword
+  (`default_parent`), editable in pivots.json. matplotlib's `ginput` ignores a closed window; we stop the loop on
+  `close_event` ourselves.
 - matplotlib window (`plt.ginput`), one labelled piece at a time, with instructions in the title:
 
   | part | points to click, in order |
@@ -79,6 +95,15 @@ the limbs exist as `near_*` and `far_*` bones) plus each fighter's `cloth` and `
 
 - Save `pivots.json` (part-local pixel coordinates). Re-running edits only the parts named with `--part`.
 - Pure functions for the maths so they're testable without a window.
+
+- Clicked by the user 2026-11-30 for all 16. Review found: bent L-shaped pieces clicked at the tip instead of the bend
+  (Marvi, Palwasha), whole sleeves cut at the cuff instead of the elbow (Ali, Shazia), swapped elbow/wrist (Chakar),
+  wrist on the knuckles (Haani), wrong point order (Sana). Claude fixed them by hand; `check_pivots()` now warns about
+  each of these (off-art points, joint line leaving the art, swapped order, upper/forearm and arm/leg ratios).
+- Typical arm/leg length ratio on these sheets: 0.6-0.95. Chakar and Shazia came out at 0.40 because Flow drew their
+  arms small, so their arm parts carry `"scale": 1.85` in pivots.json. **Exception to "one scale per fighter"**:
+  build_rig must multiply a part's scale into its sprite and bone length. Fine because sheets are 2x supersampled.
+- Cloth/props `parent` defaults come from `default_parent()` keywords; `*_back` panels hang from the pelvis.
 
 ### 3. `tools/rig_art/build_rig.py <id>`
 - From pieces + labels + pivots: bone lengths = distance between a part's first and last pivot; rest pose =

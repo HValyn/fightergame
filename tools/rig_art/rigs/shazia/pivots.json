@@ -1,0 +1,174 @@
+{
+ "parts": {
+  "head": {
+   "piece": 1,
+   "points": [
+    [
+     202.5,
+     381.2
+    ]
+   ]
+  },
+  "chest": {
+   "piece": 4,
+   "points": [
+    [
+     185.8,
+     503.9
+    ],
+    [
+     155.5,
+     50.3
+    ],
+    [
+     77.9,
+     177.3
+    ]
+   ]
+  },
+  "pelvis": {
+   "piece": 5,
+   "points": [
+    [
+     175.4,
+     45.1
+    ],
+    [
+     163.0,
+     328.5
+    ]
+   ]
+  },
+  "upper_arm": {
+   "piece": 9,
+   "points": [
+    [
+     89.2,
+     35.9
+    ],
+    [
+     70,
+     250
+    ]
+   ],
+   "scale": 1.85
+  },
+  "forearm": {
+   "piece": 10,
+   "points": [
+    [
+     70,
+     210
+    ],
+    [
+     226.4,
+     370.4
+    ]
+   ],
+   "scale": 1.85
+  },
+  "hand": {
+   "piece": 11,
+   "points": [
+    [
+     26.0,
+     74.7
+    ],
+    [
+     175.3,
+     72.3
+    ]
+   ],
+   "scale": 1.85
+  },
+  "thigh": {
+   "piece": 12,
+   "points": [
+    [
+     115.9,
+     33.6
+    ],
+    [
+     103.9,
+     666.4
+    ]
+   ]
+  },
+  "shin": {
+   "piece": 13,
+   "points": [
+    [
+     101.4,
+     49.2
+    ],
+    [
+     138.3,
+     510.9
+    ]
+   ]
+  },
+  "foot": {
+   "piece": 14,
+   "points": [
+    [
+     77.8,
+     33.4
+    ],
+    [
+     229.2,
+     158.9
+    ]
+   ]
+  },
+  "braid_front": {
+   "piece": 2,
+   "points": [
+    [
+     60.8,
+     40.3
+    ]
+   ],
+   "parent": "head"
+  },
+  "braid_back": {
+   "piece": 3,
+   "points": [
+    [
+     41.4,
+     45.1
+    ]
+   ],
+   "parent": "head"
+  },
+  "frock_kameez_skirt": {
+   "piece": 6,
+   "points": [
+    [
+     294.2,
+     42.9
+    ]
+   ],
+   "parent": "pelvis"
+  },
+  "chadar_end_front": {
+   "piece": 7,
+   "points": [
+    [
+     103.3,
+     28.0
+    ]
+   ],
+   "parent": "chest"
+  },
+  "chadar_end_back": {
+   "piece": 8,
+   "points": [
+    [
+     37.5,
+     34.9
+    ]
+   ],
+   "parent": "chest"
+  }
+ }
+}

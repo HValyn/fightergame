@@ -12,6 +12,7 @@ The parts are cut out and placed on the shared Godot skeleton; the animation liv
 See docs/RIG_PLAN.md for the rest of the pipeline.
 
     python tools/rig_art/rig_prompts.py prompts   # -> tools/rig_art/prompts/RIG_PROMPTS.md
+    python tools/rig_art/rig_prompts.py agent     # -> prompts/FLOW_AGENT_PROMPT.md (one prompt, all fighters)
     python tools/rig_art/rig_prompts.py status
 """
 from __future__ import annotations
@@ -27,6 +28,7 @@ ROOT = HERE.parents[1]
 ROSTER = HERE / "roster.toml"
 RAW = HERE / "rig_raw"
 PROMPTS_OUT = HERE / "prompts" / "RIG_PROMPTS.md"
+AGENT_OUT = HERE / "prompts" / "FLOW_AGENT_PROMPT.md"
 
 PROVINCES = ("Punjab", "Sindh", "Khyber Pakhtunkhwa", "Balochistan")
 IMAGES = ("reference", "parts", "portrait")
@@ -109,6 +111,96 @@ def build_prompts(roster: dict, f: Fighter) -> dict[str, str]:
     }
 
 
+FIRST_FIGHTERS = ("hamza", "bashir", "ali")  # docs/RIG_PLAN.md step 6
+RIG_ORDER = {"easy": 0, "medium": 1, "hard": 2}
+
+
+def agent_order(fighters: list[Fighter]) -> list[Fighter]:
+    """Plan's first fighters, then the rest easiest rig first (stable within a difficulty)."""
+    first = [f for fid in FIRST_FIGHTERS for f in fighters if f.id == fid]
+    rest = sorted((f for f in fighters if f.id not in FIRST_FIGHTERS), key=lambda f: RIG_ORDER[f.rig])
+    return first + rest
+
+
+def build_agent_prompt(roster: dict) -> str:
+    """One prompt for the Google Flow agent that covers every image for every fighter."""
+    st = roster["raw"]["style"]
+    skel = roster["raw"]["skeleton"]
+    parts = list(skel["core"]) + [p.replace("_", " ") for p in skel["limbs"]]
+    fighters = agent_order(roster["fighters"])
+    n = len(fighters)
+    lines = [
+        f"You are producing the character art for a 2D fighting game: {n} fighters, 3 images each "
+        f"({n * 3} images). The art will be cut into pieces and animated with a skeleton, so the rules below "
+        "matter more than beauty. Work through the fighters in the order listed, one fighter at a time, "
+        "and finish all 3 images of a fighter before starting the next.",
+        "",
+        "SHARED STYLE (every image, every fighter, keep it identical across the whole roster): " + st["preamble"] + ".",
+        "",
+        "FOR EACH FIGHTER, MAKE THESE 3 IMAGES IN THIS ORDER:",
+        "",
+        "1. <id>_reference (tall 9:16). Full-body character design: the fighter's LOOK below, "
+        + st["rig_pose"] + ". Solid background in the fighter's KEY colour. "
+        "This image defines the fighter; regenerate until it matches the look, faces right and nothing is cropped.",
+        "",
+        "2. <id>_parts (tall 9:16). Use <id>_reference as the ingredient/reference image: exact same character, "
+        "outfit, colours, proportions and art style. A parts sheet for cutout animation: the character broken into "
+        "separate pieces: " + ", ".join(parts) + ", plus the fighter's EXTRA PIECES. "
+        "Draw only ONE arm (upper arm, forearm, hand) and ONE leg (thigh, shin, foot): the near-side ones; "
+        "the far side is made in the game from copies. "
+        "The head piece includes the neck; the chest runs from shoulders to waist; the pelvis carries the waistband "
+        "and the top of the lower garment. Every piece in strict side view facing right, at the same scale as the "
+        "reference, laid out flat in a loose grid with wide empty gaps so no two pieces touch or overlap. "
+        "Every piece has extra rounded material at its joint ends (round shoulder cap, elbow, knee, hip) so it can "
+        "tuck under its neighbour when rotated. Exactly one of each piece, no duplicates, no faded or ghost copy "
+        "of the whole body in the background, nothing cropped, no labels, no numbers, no text, no arrows. "
+        "Solid background in the fighter's KEY colour.",
+        "",
+        "3. <id>_portrait (square 1:1). Use <id>_reference as the ingredient/reference image, same character. "
+        "Head-and-shoulders portrait, three-quarter view, determined expression, solid background in the "
+        "fighter's KEY colour, no text.",
+        "",
+        "BACKGROUND RULE: the KEY background must be one flat, pure, even colour edge to edge: no gradient, "
+        "no texture, no vignette, no floor, no shadow. The key colour must not appear anywhere on the character.",
+        "",
+        "QUALITY CHECK before moving on (regenerate the image if any of these fail): character faces right; "
+        "nothing cut off at the image edge; on the parts sheet every listed piece is present exactly once and "
+        "no two pieces touch; no ghost body; no text; the fighter looks like the same person in all 3 images.",
+        "",
+        "NAMING: name or caption every result exactly <id>_reference, <id>_parts or <id>_portrait "
+        "(for example hamza_parts) so the files can be sorted afterwards.",
+        "",
+        "FIGHTERS:",
+    ]
+    for i, f in enumerate(fighters, 1):
+        extras = f.cloth + f.props
+        lines += [
+            "",
+            f"{i}. id: {f.id} | {f.name}, {f.title} ({f.place}, {f.province})",
+            f"   KEY: pure {KEY_NAMES.get(f.key.upper(), f.key)} {f.key.upper()}",
+            f"   LOOK: {f.look}",
+            f"   EXTRA PIECES: {', '.join(extras) if extras else 'none'}",
+        ]
+    return "\n".join(lines) + "\n"
+
+
+def render_agent_markdown(roster: dict) -> str:
+    return "\n".join([
+        "# Google Flow agent prompt (all fighters, one prompt)",
+        "",
+        "Generated by `tools/rig_art/rig_prompts.py agent`. Do not edit; edit `roster.toml`.",
+        "",
+        "Paste everything inside the code block into the Flow agent. Then save each result as",
+        "`tools/rig_art/rig_raw/<id>/reference.png`, `parts.png`, `portrait.png` (`.jpg` is fine too).",
+        "Check progress with `python tools/rig_art/rig_prompts.py status`.",
+        "",
+        "```text",
+        build_agent_prompt(roster).rstrip("\n"),
+        "```",
+        "",
+    ])
+
+
 def raw_file(f: Fighter, image: str, raw_root: Path = RAW) -> Path:
     """The raw image if it exists in any accepted format, else the .png path it should have."""
     for ext in RAW_EXTS:
@@ -178,6 +270,12 @@ def cmd_prompts(roster: dict) -> None:
     print(f"wrote {PROMPTS_OUT.relative_to(ROOT)} ({len(roster['fighters'])} fighters, {n} images)")
 
 
+def cmd_agent(roster: dict) -> None:
+    AGENT_OUT.parent.mkdir(parents=True, exist_ok=True)
+    AGENT_OUT.write_text(render_agent_markdown(roster))
+    print(f"wrote {AGENT_OUT.relative_to(ROOT)} (one prompt, {len(roster['fighters'])} fighters)")
+
+
 def cmd_status(roster: dict) -> None:
     for f in roster["fighters"]:
         have = [i for i in IMAGES if raw_file(f, i).exists()]
@@ -188,10 +286,10 @@ def cmd_status(roster: dict) -> None:
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["prompts", "status"])
+    ap.add_argument("command", choices=["prompts", "agent", "status"])
     args = ap.parse_args(argv)
     roster = load_roster()
-    {"prompts": cmd_prompts, "status": cmd_status}[args.command](roster)
+    {"prompts": cmd_prompts, "agent": cmd_agent, "status": cmd_status}[args.command](roster)
 
 
 if __name__ == "__main__":

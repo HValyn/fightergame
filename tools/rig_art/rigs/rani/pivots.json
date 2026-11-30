@@ -1,0 +1,181 @@
+{
+ "parts": {
+  "head": {
+   "piece": 1,
+   "points": [
+    [
+     159.6,
+     372.1
+    ]
+   ]
+  },
+  "chest": {
+   "piece": 2,
+   "points": [
+    [
+     300.5,
+     575.4
+    ],
+    [
+     265.4,
+     56.3
+    ],
+    [
+     114.1,
+     211.0
+    ]
+   ]
+  },
+  "pelvis": {
+   "piece": 3,
+   "points": [
+    [
+     204.7,
+     34.8
+    ],
+    [
+     229.8,
+     285.7
+    ]
+   ]
+  },
+  "upper_arm": {
+   "piece": 4,
+   "points": [
+    [
+     148.3,
+     30.4
+    ],
+    [
+     74.2,
+     303.3
+    ]
+   ]
+  },
+  "forearm": {
+   "piece": 6,
+   "points": [
+    [
+     46.6,
+     82.0
+    ],
+    [
+     255.6,
+     83.6
+    ]
+   ]
+  },
+  "hand": {
+   "piece": 6,
+   "points": [
+    [
+     255.6,
+     83.6
+    ],
+    [
+     390.9,
+     67.5
+    ]
+   ]
+  },
+  "thigh": {
+   "piece": 7,
+   "points": [
+    [
+     103.9,
+     52.2
+    ],
+    [
+     315.2,
+     390.2
+    ]
+   ]
+  },
+  "shin": {
+   "piece": 8,
+   "points": [
+    [
+     99.8,
+     57.6
+    ],
+    [
+     212.5,
+     328.6
+    ]
+   ]
+  },
+  "foot": {
+   "piece": 9,
+   "points": [
+    [
+     72.3,
+     43.9
+    ],
+    [
+     254.5,
+     211.6
+    ]
+   ]
+  },
+  "braid_with_paranda": {
+   "piece": 10,
+   "points": [
+    [
+     101.0,
+     43.7
+    ]
+   ],
+   "parent": "head"
+  },
+  "phulkari_dupatta_end_front": {
+   "piece": 11,
+   "points": [
+    [
+     182.0,
+     39.2
+    ]
+   ],
+   "parent": "chest"
+  },
+  "phulkari_dupatta_end_back": {
+   "piece": 12,
+   "points": [
+    [
+     30.1,
+     38.0
+    ]
+   ],
+   "parent": "chest"
+  },
+  "kurta_hem": {
+   "piece": 14,
+   "points": [
+    [
+     359.2,
+     70.2
+    ]
+   ],
+   "parent": "pelvis"
+  },
+  "shalwar_legs": {
+   "piece": 15,
+   "points": [
+    [
+     162.2,
+     45.1
+    ]
+   ],
+   "parent": "pelvis"
+  },
+  "lathi_staff": {
+   "piece": 13,
+   "points": [
+    [
+     31.1,
+     448.0
+    ]
+   ],
+   "parent": "hand"
+  }
+ }
+}

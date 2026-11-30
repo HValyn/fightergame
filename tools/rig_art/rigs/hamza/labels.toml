@@ -1,0 +1,23 @@
+# Hamza (hamza): piece numbers from _preview.png.
+# Write the number after each part. 0 = not on the sheet. Pieces you leave out are ignored.
+# Cloth/prop names may be renamed or split (e.g. ghagra_front = 5, ghagra_back = 6).
+# A fused limb may share one piece (thigh = 7, shin = 7): step 2 trims each part to its joints.
+# pelvis = "none" when a hem covers the hips and there is no pelvis piece.
+
+# check: 5 is the whole bare arm (shoulder to fingers); used as forearm, trimmed at elbow and wrist
+# check: 8 is thigh+shin in one; 9 is the full leg with the shoe, used only for the foot
+# 10 (dark hem/sleeve with embroidered edge) ignored
+
+head = 1
+chest = 2
+pelvis = 3
+upper_arm = 4
+forearm = 5
+hand = 6
+thigh = 8
+shin = 8
+foot = 9
+
+# cloth and props
+kurta_hem = 7
+charkhi_spool = 11

@@ -1,0 +1,24 @@
+# Zarghun (zarghun): piece numbers from _preview.png.
+# Write the number after each part. 0 = not on the sheet. Pieces you leave out are ignored.
+# Cloth/prop names may be renamed or split (e.g. ghagra_front = 5, ghagra_back = 6).
+# A fused limb may share one piece (thigh = 7, shin = 7): step 2 trims each part to its joints.
+# pelvis = "none" when a hem covers the hips and there is no pelvis piece.
+
+# check: 5 and 7 are both whole sleeves; 5 as upper arm, 7 (with cuff) as forearm
+# 10 is thigh+shin in one
+# 9 and 13 (more shalwar legs) ignored
+
+head = 1
+chest = 4
+pelvis = 2
+upper_arm = 5
+forearm = 7
+hand = 6
+thigh = 10
+shin = 10
+foot = 12
+
+# cloth and props
+patu_shawl_back_drape = 3
+patu_shawl_hanging_end = 8
+kameez_hem = 11

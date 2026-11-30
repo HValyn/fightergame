@@ -3,7 +3,9 @@
 Read `README.md` first for layout, commands and controls. The user knows Python well but is new to Godot: explain Godot-specific steps, and keep `docs/GODOT_FOR_PYTHON_DEVS.md` current when workflows change. This file holds the things that aren't obvious from the code.
 
 ## Environment
-- Python: conda env **`pygame`** (`conda run -n pygame ...`). It has pygame, pytest, Pillow, numpy.
+- Python: conda env **`pygame`** (`conda run -n pygame ...`) for the game prototype. As of 2026-11-30 it does **not**
+  have numpy/pytest; the rig tools (`tools/rig_art/`, need numpy, Pillow, scipy, pytest) run with base Anaconda:
+  `~/anaconda3/bin/python tools/rig_art/cut.py ...`.
   `conda run` does **not** forward stdin, so write scripts to files instead of piping heredocs to it.
 - Godot **4.7.2** binary is `godot` (~/.local/bin). Export templates are **not** installed yet.
 - A display is available (X/Wayland), so real screenshots work:
@@ -46,6 +48,7 @@ Read `README.md` first for layout, commands and controls. The user knows Python 
 - **Start with `docs/RIG_PLAN.md`**: decisions, data layout, and the ordered implementation steps.
 - `tools/rig_art/roster.toml` is the source of truth for the 16-fighter roster (province × urban/rural × male/female)
   and for the shared skeleton's part names. `prompts/RIG_PROMPTS.md` is generated from it; edit the roster.
+  `prompts/FLOW_AGENT_PROMPT.md` (`rig_prompts.py agent`) is the single all-fighters prompt for the Google Flow agent.
 - Plan for the rig: one shared bone naming for all fighters; the view poses bones from sim state each frame
   (never let AnimationPlayer run on its own clock); attack poses are data keyed to startup/active/recovery so
   frame-data changes retime the animation. `scripts/sim/` stays untouched.
