@@ -142,8 +142,10 @@ static func check_invariants(m: MatchSim) -> Array[String]:
 			errs.append(p + "non-finite position/velocity")
 		# hitstun_frames is left out on purpose: it runs below 0 while a juggled fighter falls (hitstun lasts until
 		# landing). Getting stuck there is caught by the stuck-state check instead.
+		# blockstun_frames may read -1: a move with blockstun 0 (Shadow Port) still puts the blocker in
+		# BLOCKSTUN for one frame, and the counter is decremented once more as it leaves.
 		for counter: String in ["hitstop_frames", "blockstun_frames", "knockdown_timer", "dash_timer"]:
-			if int(f.get(counter)) < 0:
+			if int(f.get(counter)) < (-1 if counter == "blockstun_frames" else 0):
 				errs.append(p + "%s = %d" % [counter, int(f.get(counter))])
 		if f.in_attack:
 			if f.current_attack == null:
