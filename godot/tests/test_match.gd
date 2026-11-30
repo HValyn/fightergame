@@ -99,3 +99,20 @@ func test_cpu_vs_cpu_matches_finish_and_are_deterministic() -> void:
 				check(m.f1.health >= 0 and m.f2.health >= 0)
 				results.append([m.p1_score, m.p2_score, m.frame, m.f1.health, m.f2.health])
 			eq(results[0], results[1], "%s vs %s not deterministic" % [a, b])
+
+## Regression: P2's update used to clear the hit events P1's attack had just written onto P2, so the view
+## never showed sparks/shake for P1's melee hits (P2's hits on P1 were fine).
+func test_hit_events_reach_the_view_for_both_players() -> void:
+	for attacker in [1, 2]:
+		var m := _match("ryokan", "ryokan")
+		m.phase = MatchSim.Phase.FIGHT
+		m.f1.reset(500); m.f2.reset(560); m.f2.facing = -1
+		var seen := 0
+		for t in 30:
+			var p := I("punch") if t == 0 else I()
+			if attacker == 1: m.step(p, null)
+			else: m.step(null, p)
+			var victim := m.f2 if attacker == 1 else m.f1
+			for e: Dictionary in victim.events:
+				if e["type"] == "hit": seen += 1
+		eq(seen, 1, "P%d's jab: hit events seen by the view" % attacker)

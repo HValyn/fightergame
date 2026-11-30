@@ -53,6 +53,8 @@ func time_left() -> int:
 func step(i1: InputFrame = null, i2: InputFrame = null) -> void:
 	i1 = i1 if i1 else InputFrame.new()
 	i2 = i2 if i2 else InputFrame.new()
+	f1.clear_events()
+	f2.clear_events()
 	match phase:
 		Phase.INTRO:
 			# fighters idle in place; inputs are ignored but still advance buffers

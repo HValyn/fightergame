@@ -21,11 +21,24 @@ Read `README.md` first for layout, commands and controls. The user knows Python 
   `MatchSim.step()` = one 60 Hz frame. AI uses its own seeded `RandomNumberGenerator`.
   Determinism is tested (CPU vs CPU twice → identical result). Keep it that way. It's what makes replays,
   rollback netcode and the tests possible.
-- `godot/scripts/view/` only reads sim state; effects come from `FighterSim.events` (cleared every update).
+- `godot/scripts/view/` only reads sim state; effects come from `FighterSim.events`. Events are written onto the
+  *defender* during the attacker's update, so they are cleared once per frame in `MatchSim.step()`, never inside
+  `FighterSim.update()` (that used to wipe P1's hits). Stepping fighters directly? Call `clear_events()`.
 - `godot/data/characters/*.json` is the **source of truth** for moves/frame data. `tools/export_characters.py`
   would overwrite them from the prototype, so only run it deliberately.
 - Directions in `InputFrame` are screen-absolute; `MotionDetector` normalises them by facing (templates are
   written for a right-facing fighter).
+
+## Testing tools (see docs/TESTING.md)
+- CI: `.github/workflows/tests.yml` (Python tests, Godot tests, 50-match soak, frame-data audit; nightly 2,000-match soak).
+- `godot/tools/sim_state.gd` (SimState) saves/restores/hashes a whole MatchSim by reflection. A new sim variable
+  that can't be captured shows up as a rollback-check failure in the soak.
+- `godot/tools/soak_runner.gd` = invariant fuzzing; `godot/tools/frame_lab.gd` = moves measured in the real sim
+  (advantage, punishers, combo + infinite search). Measure, don't compute: the JSON formulas are off (see the
+  F1 overlay issue in docs/TESTING.md).
+- Known issues are listed in docs/TESTING.md and are reported, not failed (draw loops; corner infinites via
+  `--allow-infinites` in CI). Remove the allowance when they're fixed.
+- Locally the Godot binary may not be on PATH in cloud sessions: `GODOT=/path/to/godot scripts/run_godot_tests.sh`.
 
 ## Gameplay decisions (made while fixing the prototype; tests encode them)
 - Guard = hold away from the attacker **by position** (cross-ups work). Plain down does not guard.
@@ -57,5 +70,7 @@ Read `README.md` first for layout, commands and controls. The user knows Python 
 - Loose garments (kameez hems, shalwar, ghagra, chadar, turban tails) need Polygon2D + bone weights or jiggle bones.
 
 ## History
+- 2026-11-30: test harness (soak, rollback check, frame-data audit, CI). Fixed the P1 hit-events bug. Found the
+  draw loop and the corner infinites (not fixed: design decisions pending).
 - 2026-11-21: prototype bugs fixed (commit 60ac7f4). Same day, Godot port, view, tests, pipeline and docs
   written on branch `version3-godot`. The session froze once mid-port; `fighter_sim.gd` was empty afterwards and was rewritten.

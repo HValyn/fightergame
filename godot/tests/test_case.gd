@@ -37,6 +37,8 @@ class DuelSim:
 
 	func step(i1: InputFrame = null, i2: InputFrame = null, n := 1) -> DuelSim:
 		for k in n:
+			f1.clear_events()
+			f2.clear_events()
 			f1.update(f2, frame, i1 if i1 else InputFrame.new())
 			f2.update(f1, frame, i2 if i2 else InputFrame.new())
 			frame += 1
