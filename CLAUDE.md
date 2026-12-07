@@ -1,6 +1,7 @@
 # Notes for Claude sessions
 
-Read `README.md` first for layout, commands and controls. The user knows Python well but is new to Godot: explain Godot-specific steps, and keep `docs/GODOT_FOR_PYTHON_DEVS.md` current when workflows change. This file holds the things that aren't obvious from the code.
+**The goal and the order of work are in `docs/RELEASE_PLAN.md`** (free 1.0, 6 fighters, Google Play + itch.io). Work on
+the first unchecked item of the current phase and tick boxes when done. Read `README.md` for layout, commands and controls. The user knows Python well but is new to Godot: explain Godot-specific steps, and keep `docs/GODOT_FOR_PYTHON_DEVS.md` current when workflows change. This file holds the things that aren't obvious from the code.
 
 ## Environment
 - Python: conda env **`pygame`** (`conda run -n pygame ...`). It has pygame, pytest, Pillow, numpy, scipy, matplotlib
