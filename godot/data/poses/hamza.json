@@ -1,0 +1,5 @@
+{
+ "_doc": "Hamza's overrides of the shared poses.json. His specials use the generic special poses (toss, rising, vanish, super) by kind; add 'attack:hamza_<move>' entries to give one its own pose. props: the charkhi spool is drawn as his projectile, on a kite string back to his hand, and hidden on his hip while it flies.",
+ "poses": {},
+ "props": {"projectile": "charkhi_spool", "tether": true}
+}

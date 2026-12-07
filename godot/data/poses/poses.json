@@ -8,7 +8,9 @@
   "  root_angle  whole-body lean around the pelvis (positive = forward)",
   "  plant       feet (default: lowest ankle stays at its standing height) | body (lying down) | none (airborne)",
   "loops: key poses cycled over 'frames' sim frames, eased. attacks: button_height -> startup/active poses;",
-  "timing comes from the move's frame data (ease in over startup, snap to active, ease back over recovery)."
+  "timing comes from the move's frame data (ease in over startup, snap to active, ease back over recovery).",
+  "Specials fall back by kind: special_projectile, special_rising (invincible launcher), special_vanish (teleport), super; then by button/height. 'attack:<move id>' overrides any of them.",
+  "Match loops: intro (round intro, sampled from the intro's elapsed frames), victory, defeat (time-out loser)."
  ],
  "poses": {
   "guard":        {"chest": 6, "head": -4,
@@ -91,12 +93,27 @@
                        "near_thigh": 50, "near_shin": -90, "far_thigh": 60, "far_shin": -125},
   "kick_low_active":  {"chest": 22, "head": -10, "near_upper_arm": 40, "near_forearm": 100,
                        "far_upper_arm": 55, "far_forearm": 95,
-                       "near_thigh": 72, "near_shin": -6, "near_foot": 70, "far_thigh": 62, "far_shin": -130}
+                       "near_thigh": 72, "near_shin": -6, "near_foot": 70, "far_thigh": 62, "far_shin": -130},
+  "toss_startup":    {"root_angle": -4, "chest": -14, "head": -2, "near_upper_arm": -110, "near_forearm": 70, "near_hand": 10, "far_upper_arm": 70, "far_forearm": 40, "near_thigh": 10, "near_shin": -20, "far_thigh": -20, "far_shin": -15},
+  "toss_active":     {"chest": 20, "head": -8, "near_upper_arm": 95, "near_forearm": 0, "near_hand": 10, "far_upper_arm": -10, "far_forearm": 60, "near_thigh": 36, "near_shin": -28, "far_thigh": -28, "far_shin": -8},
+  "rising_startup":  {"chest": 28, "head": -14, "near_upper_arm": 10, "near_forearm": 120, "far_upper_arm": 50, "far_forearm": 100, "near_thigh": 80, "near_shin": -110, "far_thigh": 45, "far_shin": -110},
+  "rising_active":   {"chest": -6, "head": -18, "near_upper_arm": 170, "near_forearm": 10, "near_hand": 0, "far_upper_arm": 20, "far_forearm": 90, "near_thigh": -5, "near_shin": 0, "far_thigh": 60, "far_shin": -80},
+  "vanish_startup":  {"chest": 30, "head": -10, "near_upper_arm": -40, "near_forearm": 40, "far_upper_arm": -50, "far_forearm": 30, "near_thigh": 70, "near_shin": -100, "far_thigh": 40, "far_shin": -100},
+  "vanish_active":   {"chest": 40, "head": -20, "near_upper_arm": 60, "near_forearm": 20, "far_upper_arm": 30, "far_forearm": 100, "near_thigh": 95, "near_shin": -130, "far_thigh": 20, "far_shin": -110},
+  "super_startup":   {"chest": -16, "head": -6, "near_upper_arm": 120, "near_forearm": 30, "far_upper_arm": -60, "far_forearm": 20, "near_thigh": 30, "near_shin": -20, "far_thigh": -30, "far_shin": -10},
+  "super_active":    {"root_angle": 6, "chest": 24, "head": -10, "near_upper_arm": 100, "near_forearm": -5, "far_upper_arm": 85, "far_forearm": 10, "near_thigh": 40, "near_shin": -30, "far_thigh": -30, "far_shin": -6},
+  "intro_1":         {"chest": -8, "head": -22, "near_upper_arm": 155, "near_forearm": 40, "near_hand": 10, "far_upper_arm": 70, "far_forearm": 70, "near_thigh": 6, "near_shin": -4, "far_thigh": -6, "far_shin": -4},
+  "victory_1":       {"chest": -6, "head": -10, "near_upper_arm": 165, "near_forearm": 20, "far_upper_arm": -20, "far_forearm": 120, "near_thigh": 8, "near_shin": -6, "far_thigh": -8, "far_shin": -4},
+  "victory_2":       {"chest": -9, "head": -14, "near_upper_arm": 175, "near_forearm": 5, "far_upper_arm": -22, "far_forearm": 125, "near_thigh": 10, "near_shin": -10, "far_thigh": -8, "far_shin": -6},
+  "defeat":          {"chest": 45, "head": 10, "near_upper_arm": 20, "near_forearm": 30, "far_upper_arm": 15, "far_forearm": 30, "near_thigh": 30, "near_shin": -40, "far_thigh": 20, "far_shin": -40}
  },
  "loops": {
   "idle":          {"keys": ["guard", "guard_breath"], "frames": 48},
   "walk_forward":  {"keys": ["walk_1", "walk_2", "walk_3", "walk_4"], "frames": 36},
-  "walk_backward": {"keys": ["walk_4", "walk_3", "walk_2", "walk_1"], "frames": 40}
+  "walk_backward": {"keys": ["walk_4", "walk_3", "walk_2", "walk_1"], "frames": 40},
+  "intro":         {"keys": ["intro_1", "intro_1", "guard", "guard"], "frames": 80},
+  "victory":       {"keys": ["victory_1", "victory_2"], "frames": 50},
+  "defeat":        {"keys": ["defeat", "defeat"], "frames": 60}
  },
  "attacks": {
   "punch_mid":      {"startup": "punch_startup", "active": "punch_active"},
@@ -106,6 +123,10 @@
   "kick_mid":       {"startup": "kick_startup", "active": "kick_active"},
   "kick_high":      {"startup": "kick_startup", "active": "kick_active"},
   "kick_overhead":  {"startup": "kick_startup", "active": "kick_active"},
-  "kick_low":       {"startup": "kick_low_startup", "active": "kick_low_active", "base": "crouch"}
+  "kick_low":       {"startup": "kick_low_startup", "active": "kick_low_active", "base": "crouch"},
+  "special_projectile": {"startup": "toss_startup", "active": "toss_active"},
+  "special_rising":    {"startup": "rising_startup", "active": "rising_active", "base": "crouch"},
+  "special_vanish":    {"startup": "vanish_startup", "active": "vanish_active"},
+  "super":             {"startup": "super_startup", "active": "super_active"}
  }
 }

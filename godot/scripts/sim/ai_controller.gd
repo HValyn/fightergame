@@ -50,6 +50,7 @@ var behavior_timer := 0
 var queue: Array[InputFrame] = []
 var _opp_attack_frames := 0
 var block_decision: Variant = null    # null = undecided for this opponent attack
+var meter := 0                        # my super meter, refreshed every think()
 
 
 func _init(c: CharacterData, diff: Variant = "MEDIUM", seed_value: int = -1) -> void:
@@ -76,6 +77,7 @@ static func _repeat(item: Array, n: int) -> Array:
 
 ## One frame of thinking. `me` is the fighter this AI drives.
 func think(me: FighterSim, opp: FighterSim, _frame: int) -> InputFrame:
+	meter = me.super_meter
 	return update_from(opp.state, opp.x, opp.pos_y, me.x, opp.current_attack, me.facing_right)
 
 
@@ -137,6 +139,9 @@ func _handle_opponent_attack(a: AttackData, facing_right: bool) -> InputFrame:
 func _handle_punish(distance: int, facing_right: bool) -> InputFrame:
 	if distance > CLOSE_RANGE or rng.randf() > float(cfg["punish_chance"]):
 		return InputFrame.new()
+	var sup := _affordable_super()
+	if sup and rng.randf() < float(cfg["special_chance"]) * 2.0:
+		return _special_input(sup, facing_right)    # a whiffed/blocked move is the best time to spend meter
 	if rng.randf() < float(cfg["special_chance"]) and not character.specials.is_empty():
 		var sp: CharacterData.SpecialMove = character.specials[rng.randi_range(0, character.specials.size() - 1)]
 		if sp.meter_cost <= 0:
@@ -213,7 +218,18 @@ func _attack_input(distance: int) -> InputFrame:
 	return InputFrame.parse("kick")
 
 
+## A super I have the meter for, or null.
+func _affordable_super() -> CharacterData.SpecialMove:
+	for sp in character.specials:
+		if sp.is_super and sp.meter_cost <= meter:
+			return sp
+	return null
+
+
 func _try_special(distance: int, facing_right: bool) -> InputFrame:
+	var sup := _affordable_super()
+	if sup and distance < MID_RANGE and rng.randf() < float(cfg["special_chance"]) * 0.5:
+		return _special_input(sup, facing_right)
 	var specials := character.specials.filter(func(s): return s.meter_cost <= 0)
 	if specials.is_empty() or rng.randf() > float(cfg["special_chance"]):
 		return _attack_input(distance)

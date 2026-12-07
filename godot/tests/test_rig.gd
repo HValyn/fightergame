@@ -18,7 +18,7 @@ func _active(c: String, move_idx: int) -> FighterSim:
 
 
 func test_each_moveset_has_a_rig_with_parents_first() -> void:
-	for c in ["shadow", "titan", "ryokan"]:
+	for c: String in CharacterDB.selectable_ids():   # the release roster: every fighter in it needs a rig
 		var r := _rig(c)
 		check(r != null, "no rig for " + c)
 		if r == null:
@@ -87,7 +87,7 @@ func test_per_fighter_override_changes_only_its_rig() -> void:
 
 
 func test_active_limb_sits_in_the_hitbox() -> void:
-	for c in ["shadow", "titan", "ryokan"]:
+	for c: String in CharacterDB.selectable_ids():   # the release roster: every fighter in it needs a rig
 		for row: Dictionary in HitboxCheck.measure(c):
 			check(float(row["dist"]) <= 10.0, "%s %s: striking limb %.1f px from the hitbox" % [
 				c, row["move"], row["dist"]])

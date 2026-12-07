@@ -19,13 +19,15 @@ static func library(rig_id := "") -> Dictionary:
 	if rig_id == "":
 		var d = JSON.parse_string(FileAccess.get_file_as_string(PATH))
 		lib = d if d is Dictionary else {"poses": {}, "loops": {}, "attacks": {}}
+		if not lib.has("props"):
+			lib["props"] = {}
 	else:
 		lib = library("").duplicate(true)
 		var path := "%s/%s.json" % [DIR, rig_id]
 		if FileAccess.file_exists(path):
 			var o = JSON.parse_string(FileAccess.get_file_as_string(path))
 			if o is Dictionary:
-				for section in ["poses", "loops", "attacks"]:
+				for section in ["poses", "loops", "attacks", "props"]:
 					var add: Dictionary = o.get(section, {})
 					for k in add:
 						if section == "poses" and lib["poses"].has(k):
@@ -89,15 +91,43 @@ static func _attack_spec(a: AttackData, rig_id: String) -> Dictionary:
 	var attacks: Dictionary = library(rig_id)["attacks"]
 	var h: String = ["high", "mid", "low", "overhead"][a.height]
 	var button := a.button if a.button == "kick" else "punch"
-	for key in ["attack:" + a.id, "%s_%s" % [button, h], "%s_mid" % button, "punch_mid"]:
+	var keys: Array[String] = ["attack:" + a.id]
+	var kind := special_kind(a)
+	if kind != "":
+		keys.append(kind)
+	keys.append_array(["%s_%s" % [button, h], "%s_mid" % button, "punch_mid"])
+	for key in keys:
 		if attacks.has(key):
 			return attacks[key]
 	return {}
 
 
+## Which generic special pose a move uses when it has no "attack:<id>" entry ("" = not a special).
+static func special_kind(a: AttackData) -> String:
+	if a.move_type == FT.MoveType.SUPER:
+		return "super"
+	if not a.is_special():
+		return ""
+	if a.is_projectile():
+		return "special_projectile"
+	if a.teleport_behind:
+		return "special_vanish"
+	if a.has("launcher") and a.has("invincible_startup"):
+		return "special_rising"
+	return ""
+
+
 ## The pose for this fighter on this sim frame.
-static func pose_for(f: FighterSim, rig_id := "") -> Dictionary:
+## ctx (from the match, optional): {"intro": frames since the round intro began} or
+## {"result": "win"/"lose", "t": frames} once the round is decided. Victory/defeat only show while the fighter is
+## free (a fighter still falling from the KO keeps falling).
+static func pose_for(f: FighterSim, rig_id := "", ctx := {}) -> Dictionary:
 	var S := FT.State
+	if ctx.has("intro") and f.is_grounded and not f.in_attack:
+		return loop("intro", int(ctx["intro"]), rig_id)
+	if ctx.has("result") and f.is_grounded and not f.in_attack \
+			and f.state in [S.IDLE, S.WALK_FORWARD, S.WALK_BACKWARD, S.CROUCH]:
+		return loop("victory" if ctx["result"] == "win" else "defeat", int(ctx.get("t", 0)), rig_id)
 	var airborne := not f.is_grounded
 	var p: Dictionary
 	if f.in_attack and f.current_attack:

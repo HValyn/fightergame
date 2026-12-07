@@ -1,0 +1,14 @@
+{
+ "_doc": "Arcade ending: panels shown in order after the last arcade fight (phase 3 builds the player). image = res:// path (16:9, generated from tools/rig_art/ENDING_PROMPTS.md); a missing image shows the text on a plain card.",
+ "fighter": "hamza",
+ "panels": [
+  {"image": "res://assets/endings/hamza_1.png",
+   "text": "The mela's last night. Dust in his hair, a cut over one eye, and the whole Walled City shouting his name."},
+  {"image": "res://assets/endings/hamza_2.png",
+   "text": "He doesn't buy a bike. He spends the prize on a thousand spools of plain cotton dor. No glass, no metal: string that can't hurt anyone."},
+  {"image": "res://assets/endings/hamza_3.png",
+   "text": "The old kite-makers near Mochi Gate laugh at him. Then they teach him. Then they open their shops again."},
+  {"image": "res://assets/endings/hamza_4.png",
+   "text": "One spring the sky over the old city turns yellow again, full of kites and safe string. Hamza never wanted the trophy. He wanted the kites back."}
+ ]
+}

@@ -54,7 +54,9 @@ the first unchecked item of the current phase and tick boxes when done. Read `RE
 - Godot-only additions (the prototype declared these properties but ignored them): projectiles (one per player,
   opposing ones cancel), `invincible_startup`, `invincible_all`, `low_profile` (evades HIGH), `armor`
   (`armor_hits` per move, takes damage but no stun), `teleport_behind`, `airborne` hop, back-dash invincibility.
-- Not simulated yet: `wall_bounce`, `ground_bounce`, `chip_kills` exists, supers exist in code but no move costs meter.
+- Super meter (max 100) carries over between rounds of a match (reset only at match start). Landing a hit gives
+  5 + damage/4, taking one gives 4, blocks give 2-3. Supers cost meter (Hamza's: 100); the CPU spends it.
+- Not simulated yet: `wall_bounce`, `ground_bounce`; `chip_kills` exists.
 
 ## Audio
 - `tools/audio/make_audio.py` synthesizes every sfx (`godot/assets/audio/sfx/*.wav`) and music loop

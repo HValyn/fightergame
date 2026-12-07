@@ -38,6 +38,7 @@ var stage: StageArt = null
 var sparks: Array[Dictionary] = []
 var shake := 0.0
 var flash := 0.0               # full-screen white flash (KO), fades every frame
+var dim := 0.0                 # background darkening while a super starts
 ## Hit spark size, lifetime and screen shake per tier (SoundDirector.hit_tier): light, medium, heavy.
 const HIT_FX := [{"size": 26.0, "life": 9, "shake": 3.0}, {"size": 36.0, "life": 11, "shake": 6.0},
 	{"size": 54.0, "life": 15, "shake": 10.0}]
@@ -172,6 +173,9 @@ func _step_fight() -> void:
 	var was_fighting := sim.phase == MatchSim.Phase.FIGHT
 	sim.step(i1, i2)
 	sound.observe(sim)
+	for f in sim.fighters():
+		if f.state == FT.State.ATTACK_STARTUP and f.current_attack and f.current_attack.move_type == FT.MoveType.SUPER:
+			dim = 0.55
 	adv_meter.observe(sim)
 	for f in sim.fighters():
 		for e in f.events:
@@ -196,6 +200,7 @@ func _tick_effects() -> void:
 	sparks = sparks.filter(func(s): return s["t"] < s["life"])
 	shake *= 0.85
 	flash = maxf(0.0, flash - 0.05)
+	dim = maxf(0.0, dim - 0.04)
 
 
 func _spawn_effect(e: Dictionary, victim: FighterSim) -> void:
@@ -384,7 +389,11 @@ func _draw_fighter(f: FighterSim, rx: float) -> void:
 		draw_set_transform(Vector2(rx, FT.GROUND_Y + 2), 0, Vector2(1, 0.25))
 		draw_circle(Vector2.ZERO, f.character.width * 0.7, Color(0, 0, 0, 0.35))
 		draw_set_transform(Vector2.ZERO)
-		rig.draw(self, f, rx)
+		var ctx := _pose_context(f)
+		var props: Dictionary = RigPoses.library(rig.id)["props"]
+		if f.projectile_active and props.has("projectile"):
+			ctx["hide"] = [props["projectile"]]          # it's in the air, not on the hip
+		rig.draw(self, f, rx, ctx)
 		return
 	var sprites := SpriteSet.for_character(f.character.id)
 	var tex: Texture2D = sprites.pick(f, tick) if sprites else null
@@ -400,8 +409,34 @@ func _draw_fighter(f: FighterSim, rx: float) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
+## Round intro / result for the rig's intro, victory and defeat poses.
+func _pose_context(f: FighterSim) -> Dictionary:
+	match sim.phase:
+		MatchSim.Phase.INTRO:
+			return {"intro": FT.ROUND_INTRO_FRAMES - sim.phase_timer}
+		MatchSim.Phase.OUTRO, MatchSim.Phase.MATCH_OVER:
+			if sim.round_winner == 0:
+				return {}
+			var me := 1 if f == sim.f1 else 2
+			return {"result": "win" if sim.round_winner == me else "lose", "t": tick}
+	return {}
+
+
 func _draw_projectiles() -> void:
 	for p in sim.projectiles:
+		# a rig prop thrown as the projectile (data/poses/<rig>.json "props": {"projectile": part, "tether": bool})
+		var rig := FighterRig.for_character(p.owner.character.id)
+		if rig:
+			var props: Dictionary = RigPoses.library(rig.id)["props"]
+			if props.has("projectile"):
+				var at := Vector2(p.pos_x, p.pos_y)
+				if props.get("tether", false):
+					var o := p.owner
+					var hand := rig.joint_world(RigPoses.pose_for(o, rig.id), "near_hand", Vector2(o.pos_x, o.pos_y), o.facing)
+					var sag := Vector2(0, minf(40.0, absf(at.x - hand.x) * 0.08))
+					draw_polyline(PackedVector2Array([hand, (hand + at) / 2 + sag, at]), Color(1, 1, 1, 0.75), 1.5, true)
+				if rig.draw_part(self, str(props["projectile"]), at, p.age * 0.45, int(signf(p.vel_x)), 1.6):
+					continue
 		var sprites := SpriteSet.for_character(p.owner.character.id)
 		var tex: Texture2D = null
 		if sprites:
@@ -427,6 +462,8 @@ func _draw_fight() -> void:
 	var off := Vector2(randf_range(-shake, shake), randf_range(-shake, shake)) if shake > 0.5 else Vector2.ZERO
 	draw_set_transform(off)
 	_draw_background()
+	if dim > 0.0:
+		draw_rect(Rect2(-50, -50, 1300, 800), Color(0.05, 0.0, 0.1, dim))
 	# draw the attacker on top
 	var order: Array[FighterSim] = [sim.f1, sim.f2]
 	if sim.f1.in_attack and not sim.f2.in_attack:

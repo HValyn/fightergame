@@ -406,6 +406,8 @@ func _on_first_active_frame(opponent: FighterSim) -> void:
 func _check_hit(opponent: FighterSim) -> void:
 	if active_hitbox == null:
 		return
+	if current_attack.damage <= 0 and not current_attack.is_throw():
+		return      # movement specials (teleports) have no hit; damage would otherwise round up to 1
 	for hb in opponent.hurtboxes:
 		if active_hitbox.intersects(hb):
 			var r := opponent.receive_attack(current_attack, pos_x, facing, combo_scaling())
@@ -432,7 +434,7 @@ func _after_contact(opponent: FighterSim, a: AttackData, r: Dictionary) -> void:
 			combo_damage += int(r["damage"])
 			last_hit_frame = input.frame
 			add_meter(5 + int(r["damage"]) / 4)
-			opponent.add_meter(2)
+			opponent.add_meter(4)               # taking hits builds meter too: a comeback tool
 		FT.HitResult.BLOCK:
 			hitstop_frames = a.hitstop / 2
 			last_frame_advantage = a.advantage_on_block()
@@ -672,7 +674,8 @@ func face_target(target_x: int) -> void:
 	facing = -1 if target_x < x else 1
 
 
-func reset(px: float) -> void:
+## keep_meter: super meter carries over between rounds of a match (MatchSim.next_round).
+func reset(px: float, keep_meter := false) -> void:
 	pos_x = px
 	pos_y = FT.GROUND_Y
 	vel_x = 0.0
@@ -681,7 +684,8 @@ func reset(px: float) -> void:
 	state = FT.State.IDLE
 	state_timer = 0
 	health = max_health
-	super_meter = 0
+	if not keep_meter:
+		super_meter = 0
 	current_attack = null
 	attack_frame = 0
 	hitstop_frames = 0

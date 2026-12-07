@@ -152,8 +152,9 @@ the limbs exist as `near_*` and `far_*` bones) plus each fighter's `cloth` and `
 - `poses.json` (format in its `_doc`), `rig_poses.gd` picks/blends by state; per-rig overrides in `<rig>.json`
   (`ali.json` leans his crouching jab in: his arms are short). Tools: `godot/tools/pose_gallery.gd` (all poses to a
   PNG) and `godot/tools/hitbox_check.gd` (limb tip vs hitbox; `tests/test_rig.gd` fails above 10 px).
-- Not yet: victory/intro poses, per-special poses (`attack:<id>` keys are supported), prop angles (racquet, staffs),
-  cloth spring. Art notes: Hamza's hands are open palms; Ali's knees show a seam when bent.
+- Done 2026-12-07: intro/victory/defeat loops (`RigPoses.pose_for` ctx from the match), special poses by kind with
+  `attack:<id>` overrides, stateless cloth sway (`FighterRig.add_cloth_sway`), thrown props (`props` section).
+- Not yet: prop angles for held weapons (racquet, staffs). Art notes: Hamza's hands are open palms; Ali's knees show a seam when bent.
 - A pose = bone name → angle in degrees, plus optional root offset and per-part z swaps.
 - Loops (idle, walk, walk back, crouch, jump, block, hit, knockdown, dash, victory) = list of key poses with frame
   counts, sampled by `state_timer`.

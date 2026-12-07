@@ -190,8 +190,8 @@ func _end_round(winner: int) -> void:
 
 func next_round() -> void:
 	current_round += 1
-	f1.reset(P1_START_X)
-	f2.reset(P2_START_X)
+	f1.reset(P1_START_X, true)          # meter carries over between rounds
+	f2.reset(P2_START_X, true)
 	f2.facing = -1
 	projectiles.clear()
 	if ai1: ai1.reset()

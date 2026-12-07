@@ -10,6 +10,9 @@ extends RefCounted
 
 const ROOT := "res://assets/rigs"
 const UP_BONES := ["chest", "head"]    # bones pointing up the body: "forward" is the other rotation sense
+## Bones whose name contains one of these are loose cloth/hair and sway with movement (view only).
+const CLOTH_WORDS := ["hem", "skirt", "panel", "kameez", "ghagra", "chadar", "shawl", "tail", "braid", "ponytail",
+	"sash", "dupatta", "drape", "shalwar"]
 
 static var _by_char: Dictionary = {}   # character id (moveset) -> FighterRig or null
 
@@ -26,6 +29,7 @@ var sense: PackedFloat32Array = []     # +1 / -1: pose degrees -> Godot rotation
 var draw_order: PackedInt32Array = []
 var index: Dictionary = {}             # bone name -> index
 var rest_ankle_y := 0.0                # near ankle height in the rest pose (texture px, negative = above ground)
+var cloth: PackedInt32Array = []       # indices of cloth bones (CLOTH_WORDS)
 
 
 ## The rig whose rig.json names this character as its moveset, or null.
@@ -82,6 +86,10 @@ static func from_dict(rig_id: String, d: Dictionary) -> FighterRig:
 		if b.get("texture") != null:
 			t = SpriteSet._tex("%s/%s/%s" % [ROOT, rig_id, str(b["texture"])])
 		r.tex.append(t)
+		for w: String in CLOTH_WORDS:
+			if name.contains(w):
+				r.cloth.append(i)
+				break
 	var order := range(r.names.size())
 	var zs: Array = bones.map(func(b: Dictionary) -> int: return int(b.get("z", 0)))
 	order.sort_custom(func(a: int, b: int) -> bool: return zs[a] < zs[b] or (zs[a] == zs[b] and a < b))
@@ -138,18 +146,49 @@ func joint_world(pose: Dictionary, bone: String, at: Vector2, facing: int) -> Ve
 	return at + Vector2(o.x * scale * facing, o.y * scale)
 
 
-func draw(ci: CanvasItem, f: FighterSim, rx: float) -> void:
-	draw_pose(ci, RigPoses.pose_for(f, id), Vector2(rx, f.pos_y), f.facing, FighterDrawer.body_tint(f, Color.WHITE))
+## ctx: match context for intro/victory/defeat poses (see RigPoses.pose_for); ctx["hide"]: bone names not to draw.
+func draw(ci: CanvasItem, f: FighterSim, rx: float, ctx := {}) -> void:
+	var pose := RigPoses.pose_for(f, id, ctx)
+	add_cloth_sway(pose, f)
+	draw_pose(ci, pose, Vector2(rx, f.pos_y), f.facing, FighterDrawer.body_tint(f, Color.WHITE), 1.0,
+		ctx.get("hide", []))
+
+
+## Loose cloth trails behind the movement and flutters in the air. A function of the sim state only (no springs
+## with their own memory), so replays and rollback draw exactly the same thing. A pose that names a cloth bone wins.
+func add_cloth_sway(pose: Dictionary, f: FighterSim) -> void:
+	if cloth.is_empty():
+		return
+	var trail := clampf(-f.vel_x * f.facing * 3.0, -32.0, 32.0)     # moving forward -> cloth swings back
+	if not f.is_grounded:
+		trail += sin(f.state_timer * 0.55) * 9.0 - 8.0
+	elif f.state == FT.State.IDLE or f.state == FT.State.CROUCH:
+		trail += sin(f.state_timer * 0.12) * 2.0                     # a breath of movement at rest
+	for i in cloth:
+		if not pose.has(names[i]):
+			pose[names[i]] = trail * (1.25 if names[i].contains("back") or names[i].contains("tail") else 1.0)
+
+
+## Draw one part's texture centred at `at` (world px), e.g. a thrown prop. Returns false if the rig has no such part.
+func draw_part(ci: CanvasItem, bone: String, at: Vector2, angle: float, facing: int, zoom := 1.0) -> bool:
+	var i: int = index.get(bone, -1)
+	if i < 0 or tex[i] == null:
+		return false
+	var s := scale * zoom
+	ci.draw_set_transform(at, angle, Vector2(s * facing, s))
+	ci.draw_texture(tex[i], -tex[i].get_size() / 2)
+	ci.draw_set_transform(Vector2.ZERO)
+	return true
 
 
 ## Draw any pose with the feet point at `at` (world px). `zoom` multiplies the rig's scale.
 func draw_pose(ci: CanvasItem, pose: Dictionary, at: Vector2, facing: int, body := Color.WHITE,
-		zoom := 1.0) -> void:
+		zoom := 1.0, hide: Array = []) -> void:
 	var xf := pose_transforms(pose)
 	var s := scale * zoom
 	var base := Transform2D(0.0, Vector2(s * facing, s), 0.0, at)
 	for i in draw_order:
-		if tex[i] == null:
+		if tex[i] == null or (not hide.is_empty() and names[i] in hide):
 			continue
 		var m := Color(body.r * tint[i], body.g * tint[i], body.b * tint[i], body.a)
 		ci.draw_set_transform_matrix(base * xf[i])

@@ -267,6 +267,25 @@ def sfx_all() -> dict[str, np.ndarray]:
     out["grab"] = normalize(fade_out(mix((band(noise(0.15, r), 400, 2500) * env_exp(0.15, 0.04), 1.0),
                                          (sweep_sine(0.15, 300, 150, 0.02) * env_exp(0.15, 0.03), 0.6))), 0.7)
 
+    r = R(14)  # super start: a fast dhol roll rising into a crash
+    buf = np.zeros(int(0.9 * SR))
+    for k in range(10):
+        place(buf, dhol_tilli(r, pitch=1 + 0.05 * k), k * 0.035, 0.4 + 0.05 * k)
+    place(buf, dhol_dagga(r, f0=85), 0.35, 1.2)
+    place(buf, band(noise(0.5, r), 2500, 9000) * env_exp(0.5, 0.15), 0.35, 0.5)
+    rise = swept_band_noise(0.35, 400, 4000, r, q=2) * np.linspace(0, 1, int(0.35 * SR))
+    place(buf, rise, 0.0, 0.5)
+    out["super_start"] = normalize(fade_out(buf, 0.1), 0.95)
+
+    r = R(15)  # teleport: a sucked-in whoosh, then a soft pop
+    dur = 0.3
+    w = swept_band_noise(dur, 3000, 500, r, q=2.5) * np.linspace(0.2, 1, int(dur * SR)) ** 2
+    pop = sweep_sine(0.06, 900, 300, 0.01) * env_exp(0.06, 0.012)
+    buf = np.zeros(int(0.4 * SR))
+    place(buf, w, 0.0, 0.8)
+    place(buf, pop, 0.28, 0.6)
+    out["teleport"] = normalize(fade_out(buf), 0.6)
+
     # Round calls (stand-ins until an announcer is recorded): dhol phrases and a gong.
     r = R(20)
     buf = np.zeros(int(1.2 * SR))

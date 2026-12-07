@@ -1,0 +1,410 @@
+{
+ "id": "hamza",
+ "name": "Hamza",
+ "subtitle": "The Rooftop Runner",
+ "body_style": "slim",
+ "notes": "Lahore, Walled City. Rushdown: double jump, air dash. Charkhi Toss pulls the opponent in (negative knockback). Rooftop Drop vanishes over the edge and reappears behind the opponent (invincible, no hit: the mix-up is what he does next, and the opponent sees him land). Frame targets: docs/RELEASE_PLAN.md.",
+ "stats": {
+  "max_health": 85,
+  "walk_speed": 6.3,
+  "jump_force": -19.5,
+  "gravity": 0.8,
+  "forward_dash_speed": 14.0,
+  "back_dash_speed": 8.0,
+  "dash_duration": 14,
+  "back_dash_duration": 15,
+  "back_dash_invincible_frames": 5,
+  "width": 50,
+  "height": 110,
+  "crouch_height": 72,
+  "head_radius": 17
+ },
+ "colors": {
+  "body": "#3a3f4a",
+  "body_dark": "#22262e",
+  "limb": "#2e333c",
+  "accent": "#ff4f8b",
+  "eye": "#ffc864",
+  "outline": "#000000"
+ },
+ "has_air_dash": true,
+ "has_double_jump": true,
+ "armor_hits": 0,
+ "normals": [
+  {
+   "id": "hamza_lp_high",
+   "name": "Rooftop Jab",
+   "button": "punch",
+   "height": "mid",
+   "move_type": "normal",
+   "damage": 5,
+   "chip": 1,
+   "startup": 3,
+   "active": 2,
+   "recovery": 6,
+   "hitstun": 13,
+   "blockstun": 10,
+   "knockback_x": 1.5,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 35,
+    "h": 18,
+    "x": 0,
+    "y": 0
+   },
+   "hitstop": 6,
+   "cancel_window": 6,
+   "properties": [
+    "chain_cancel",
+    "special_cancel"
+   ],
+   "heavy": false
+  },
+  {
+   "id": "hamza_lp_low",
+   "name": "Low Jab",
+   "button": "punch",
+   "height": "low",
+   "move_type": "normal",
+   "damage": 4,
+   "chip": 1,
+   "startup": 3,
+   "active": 2,
+   "recovery": 6,
+   "hitstun": 12,
+   "blockstun": 9,
+   "knockback_x": 1.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 45,
+    "h": 16,
+    "x": 0,
+    "y": 30
+   },
+   "hitstop": 6,
+   "cancel_window": 6,
+   "properties": [
+    "chain_cancel",
+    "special_cancel"
+   ],
+   "heavy": false
+  },
+  {
+   "id": "hamza_hp_straight",
+   "name": "Elbow Drive",
+   "button": "punch",
+   "height": "mid",
+   "move_type": "normal",
+   "damage": 11,
+   "chip": 1,
+   "startup": 7,
+   "active": 3,
+   "recovery": 12,
+   "hitstun": 18,
+   "blockstun": 13,
+   "knockback_x": 4.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 42,
+    "h": 24,
+    "x": 0,
+    "y": 0
+   },
+   "hitstop": 8,
+   "cancel_window": 8,
+   "properties": [
+    "special_cancel"
+   ],
+   "heavy": true
+  },
+  {
+   "id": "hamza_hp_high",
+   "name": "Patang Hammer",
+   "button": "punch",
+   "height": "overhead",
+   "move_type": "normal",
+   "damage": 12,
+   "chip": 1,
+   "startup": 14,
+   "active": 3,
+   "recovery": 16,
+   "hitstun": 22,
+   "blockstun": 15,
+   "knockback_x": 4.5,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 45,
+    "h": 25,
+    "x": 0,
+    "y": -20
+   },
+   "hitstop": 9,
+   "cancel_window": 0,
+   "properties": [],
+   "heavy": true
+  },
+  {
+   "id": "hamza_lk_straight",
+   "name": "Snap Kick",
+   "button": "kick",
+   "height": "mid",
+   "move_type": "normal",
+   "damage": 6,
+   "chip": 1,
+   "startup": 5,
+   "active": 3,
+   "recovery": 8,
+   "hitstun": 15,
+   "blockstun": 11,
+   "knockback_x": 2.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 40,
+    "h": 24,
+    "x": 0,
+    "y": 0
+   },
+   "hitstop": 6,
+   "cancel_window": 6,
+   "properties": [
+    "chain_cancel",
+    "special_cancel"
+   ],
+   "heavy": false
+  },
+  {
+   "id": "hamza_lk_low",
+   "name": "Shin Tap",
+   "button": "kick",
+   "height": "low",
+   "move_type": "normal",
+   "damage": 5,
+   "chip": 1,
+   "startup": 5,
+   "active": 2,
+   "recovery": 9,
+   "hitstun": 14,
+   "blockstun": 10,
+   "knockback_x": 1.5,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 45,
+    "h": 25,
+    "x": 0,
+    "y": 30
+   },
+   "hitstop": 6,
+   "cancel_window": 6,
+   "properties": [
+    "chain_cancel",
+    "special_cancel",
+    "low_profile"
+   ],
+   "heavy": false
+  },
+  {
+   "id": "hamza_hk_straight",
+   "name": "Rooftop Roundhouse",
+   "button": "kick",
+   "height": "mid",
+   "move_type": "normal",
+   "damage": 14,
+   "chip": 1,
+   "startup": 10,
+   "active": 4,
+   "recovery": 16,
+   "hitstun": 22,
+   "blockstun": 15,
+   "knockback_x": 6.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 50,
+    "h": 30,
+    "x": 0,
+    "y": 0
+   },
+   "hitstop": 9,
+   "cancel_window": 10,
+   "properties": [
+    "special_cancel",
+    "super_cancel"
+   ],
+   "heavy": true
+  },
+  {
+   "id": "hamza_hk_low",
+   "name": "Gutter Sweep",
+   "button": "kick",
+   "height": "low",
+   "move_type": "normal",
+   "damage": 11,
+   "chip": 1,
+   "startup": 9,
+   "active": 4,
+   "recovery": 20,
+   "hitstun": 20,
+   "blockstun": 15,
+   "knockback_x": 3.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 55,
+    "h": 25,
+    "x": 0,
+    "y": 30
+   },
+   "hitstop": 8,
+   "cancel_window": 0,
+   "properties": [
+    "launcher",
+    "low_profile"
+   ],
+   "heavy": true
+  }
+ ],
+ "specials": [
+  {
+   "name": "Charkhi Toss",
+   "motion": "qcf",
+   "button": "punch",
+   "meter_cost": 0,
+   "is_super": false,
+   "attack": {
+    "id": "hamza_charkhi",
+    "name": "Charkhi Toss",
+    "button": "special",
+    "height": "mid",
+    "move_type": "special",
+    "damage": 7,
+    "chip": 2,
+    "startup": 12,
+    "active": 2,
+    "recovery": 22,
+    "hitstun": 22,
+    "blockstun": 14,
+    "knockback_x": -7.0,
+    "knockback_y": 0.0,
+    "hitbox": {
+     "w": 24,
+     "h": 14,
+     "x": 0,
+     "y": 0
+    },
+    "hitstop": 8,
+    "cancel_window": 0,
+    "properties": [
+     "projectile"
+    ],
+    "projectile": {
+     "speed": 10.0,
+     "lifetime": 80,
+     "y_offset": -75
+    }
+   }
+  },
+  {
+   "name": "Rooftop Drop",
+   "motion": "qcb",
+   "button": "kick",
+   "meter_cost": 0,
+   "is_super": false,
+   "attack": {
+    "id": "hamza_rooftop_drop",
+    "name": "Rooftop Drop",
+    "button": "special",
+    "height": "mid",
+    "move_type": "special",
+    "damage": 0,
+    "chip": 0,
+    "startup": 10,
+    "active": 2,
+    "recovery": 12,
+    "hitstun": 0,
+    "blockstun": 0,
+    "knockback_x": 0.0,
+    "knockback_y": 0.0,
+    "hitbox": {
+     "w": 50,
+     "h": 40,
+     "x": 0,
+     "y": -10
+    },
+    "hitstop": 0,
+    "cancel_window": 0,
+    "properties": [
+     "invincible_all"
+    ],
+    "teleport_behind": true
+   }
+  },
+  {
+   "name": "Patang Uppercut",
+   "motion": "dpf",
+   "button": "punch",
+   "meter_cost": 0,
+   "is_super": false,
+   "attack": {
+    "id": "hamza_uppercut",
+    "name": "Patang Uppercut",
+    "button": "special",
+    "height": "mid",
+    "move_type": "special",
+    "damage": 13,
+    "chip": 2,
+    "startup": 4,
+    "active": 6,
+    "recovery": 28,
+    "hitstun": 30,
+    "blockstun": 8,
+    "knockback_x": 2.0,
+    "knockback_y": -14.0,
+    "hitbox": {
+     "w": 40,
+     "h": 60,
+     "x": 0,
+     "y": -30
+    },
+    "hitstop": 10,
+    "cancel_window": 0,
+    "properties": [
+     "invincible_startup",
+     "launcher"
+    ]
+   }
+  },
+  {
+   "name": "Basant Kite Storm",
+   "motion": "double_qcf",
+   "button": "punch",
+   "meter_cost": 100,
+   "is_super": true,
+   "attack": {
+    "id": "hamza_super",
+    "name": "Basant Kite Storm",
+    "button": "special",
+    "height": "mid",
+    "move_type": "special",
+    "damage": 32,
+    "chip": 6,
+    "startup": 5,
+    "active": 8,
+    "recovery": 30,
+    "hitstun": 40,
+    "blockstun": 20,
+    "knockback_x": 5.0,
+    "knockback_y": -16.0,
+    "hitbox": {
+     "w": 80,
+     "h": 90,
+     "x": 0,
+     "y": -20
+    },
+    "hitstop": 14,
+    "cancel_window": 0,
+    "properties": [
+     "invincible_startup",
+     "launcher"
+    ]
+   }
+  }
+ ]
+}

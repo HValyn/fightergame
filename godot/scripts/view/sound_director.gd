@@ -173,10 +173,15 @@ func _observe_fighter(f: FighterSim, i: int) -> void:
 	if not p.is_empty():
 		var st: int = now["state"]
 		var was: int = p["state"]
+		if st == FT.State.ATTACK_STARTUP and was != FT.State.ATTACK_STARTUP and f.current_attack != null \
+				and f.current_attack.move_type == FT.MoveType.SUPER:
+			play("super_start", 0.0, 0.0)
 		# an attack reaching its active frames
 		if st == FT.State.ATTACK_ACTIVE and was != FT.State.ATTACK_ACTIVE and f.current_attack != null:
 			var a := f.current_attack
-			if a.is_throw():
+			if a.teleport_behind:
+				play("teleport", -2.0)
+			elif a.is_throw():
 				play("grab", -2.0)
 			elif not a.has("projectile"):
 				play("whoosh_heavy" if a.heavy or a.is_special() else "whoosh_light", -6.0, 0.1)
