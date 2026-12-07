@@ -118,6 +118,14 @@ func set_paused(paused: bool) -> void:
 
 
 # --------------------------------------------------------------------------- the fight
+## 0 light, 1 medium, 2 heavy, for a "hit" event. Sound and sparks use the same tiers so they agree.
+static func hit_tier(e: Dictionary) -> int:
+	var dmg: int = e.get("damage", 0)
+	if e.get("heavy", false) or dmg >= 12:
+		return 2
+	return 1 if dmg >= 7 else 0
+
+
 ## Forget the previous frame (call when a new match starts).
 func reset() -> void:
 	_prev = [{}, {}]
@@ -154,13 +162,7 @@ func _observe_fighter(f: FighterSim, i: int) -> void:
 	for e in f.events:
 		match e["type"]:
 			"hit":
-				var dmg: int = e.get("damage", 0)
-				if e.get("heavy", false) or dmg >= 12:
-					play("hit_heavy")
-				elif dmg >= 7:
-					play("hit_medium")
-				else:
-					play("hit_light")
+				play(["hit_light", "hit_medium", "hit_heavy"][hit_tier(e)])
 			"block":
 				play("block", -3.0, 0.08)
 			"armor":

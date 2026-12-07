@@ -53,13 +53,32 @@ Prove the whole path to a phone and a PC works *before* building content on top 
 ### Phase 1: Game feel and sound (2–3 sessions)
 Make the 3 existing fighters *feel* good. This is the make-or-break of any fighting game, and every later fighter
 inherits it.
-- [ ] Audio system in the view (reads `FighterSim.events`, never touches the sim): hit, block, whiff, KO, jump,
-      land, announcer ("Round 1", "Fight", "K.O."), menu sounds.
-- [ ] Music: menu theme + one track per stage (dhol/tabla-led).
-- [ ] Hit sparks, block sparks, screen shake and hitstop tuned per hit strength; KO slow-motion.
-- [ ] Settle known issue 1 in `docs/TESTING.md` (every normal punishable): set a frame-data philosophy
-      (jabs about +1/−1 on block, heavies punishable) and write it into this file.
-- [ ] Fix the F1 overlay's advantage numbers (known issue 2) so tuning reads true numbers.
+- [x] Audio system in the view (reads `FighterSim.events`, never touches the sim): hit, block, whiff, KO, jump,
+      land, menu sounds (`SoundDirector`). Round calls are dhol phrases and a gong until an announcer is recorded.
+- [x] Music: menu theme + one track per stage (dhol/tabla-led). Synthesized placeholders from
+      `tools/audio/make_audio.py`; the user judges them by ear and may replace them.
+- [x] Hit sparks, block sparks, screen shake tuned per hit strength (3 tiers shared with the sounds); KO slow
+      motion + flash. Hitstop is frame data, tuned per fighter in Phase 2.
+- [x] Settle known issue 1 in `docs/TESTING.md` (every normal punishable): frame-data philosophy below. Applied
+      per fighter in Phase 2 when each gets its own JSON (the borrowed movesets aren't retuned).
+- [x] Fix the F1 overlay's advantage numbers (known issue 2): `AdvantageMeter` measures live, tested equal to FrameLab.
+
+#### Frame-data philosophy (targets, *measured* by `tools/frame_audit.gd`, not the JSON formula)
+Fastest normal in the game: 3–4 frames. A move is "safe" if the defender's fastest move can't punish it.
+
+| Kind | On block | On hit | Notes |
+|---|---|---|---|
+| Light normals (jabs, short kicks) | −1 to +1 | +3 to +5 | links into lights; jab pressure is real but short |
+| Medium normals | −2 to −3 | +2 to +4 | safe against jabs, chain into specials |
+| Heavy normals | −4 to −7 | 0 to +3 | punishable up close, safe-ish at max range (pushback) |
+| Sweeps (knockdown) | −8 to −12 | knockdown | a clear punish on block |
+| Projectiles | + at range, punishable point-blank | | zoners need a full screen to be safe |
+| Reversals (uppercut/DP) | −15 or worse | knockdown | the risk is the point |
+| Command grabs / throws | unblockable | knockdown | slow startup or short range to compensate |
+| Overheads | −3 to −6 | +1 to +3 | slower than lows (12+ frames) so they can be reacted to |
+
+Each fighter can break one row on purpose as their identity (e.g. Sana's slide is safe), written in their JSON's
+notes. Tuning tip: one more frame of blockstun or hitstun = one frame more advantage, almost exactly.
 - **Exit:** a 2-player session with someone who hasn't played it; they say hits feel solid.
 
 ### Phase 2: The six fighters (8–12 sessions, the biggest phase)
@@ -144,3 +163,5 @@ simple tournament/lobby features · golden replay tests and visual baselines fro
 ## Progress log
 - 2026-12-07: plan agreed. Steam replaced by itch.io for PC. Phase 0: templates, build script, roster filter done;
   debug APK builds (30 MB). Waiting for the user's phone.
+- 2026-12-07: Phase 1 code done (sound, music, effects, measured F1 advantage, frame-data philosophy). Waiting for
+  the user's ears on the audio and the 2-player exit test.

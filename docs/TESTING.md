@@ -53,8 +53,10 @@ cancel windows, hitstop, pushboxes and knockback exactly as the game does them.
 ## Known issues (found by these tools, not fixed yet)
 
 1. **Every normal is minus on block, and almost all are punishable**, jabs included (e.g. Ryokan's jab −4,
-   punished by a jab). Blocking is heavily rewarded. Worth settling while designing the 16 movesets.
-2. **The F1 overlay shows the wrong frame advantage.** It uses `hitstun − recovery` / `blockstun − recovery`,
+   punished by a jab). Blocking is heavily rewarded. The targets are now in `docs/RELEASE_PLAN.md` (frame-data
+   philosophy); each fighter's new JSON in Phase 2 follows them.
+2. *(Fixed 2026-12-07: the overlay now measures with `AdvantageMeter`, tested against FrameLab.)*
+   **The F1 overlay showed the wrong frame advantage.** It uses `hitstun − recovery` / `blockstun − recovery`,
    which ignores the active frames and the order of updates: the jab shows +6 / +0 but is really +2 / −4.
    The audit's measured numbers are the right ones.
 3. **Titan's corner combos are weak** (16–18 damage) since corner pushback: his big knockback now pushes him out

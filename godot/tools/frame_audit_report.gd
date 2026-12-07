@@ -15,7 +15,7 @@ var sections: Array[String] = []
 func audit(c: CharacterData) -> void:
 	var lab := FrameLab.new(c)
 	var rows: Array[String] = []
-	rows.append("| Move | Startup (JSON) | Measured | On hit | On block | Overlay shows | Punished on block by |")
+	rows.append("| Move | Startup (JSON) | Measured | On hit | On block | JSON formula | Punished on block by |")
 	rows.append("|---|---|---|---|---|---|---|")
 	for u in lab.unreachable:
 		problems.append("%s: unreachable move %s" % [c.id, u])
@@ -71,8 +71,8 @@ func markdown() -> String:
 		"(on block: the dummy guards perfectly with its back to the wall, since guarding = walking back). " +
 		"**Startup** = frames from the button press to the first active frame (in the usual notation where the press " +
 		"is frame 1, the first active frame is startup + 1). **On hit / on block** = frames the attacker can act " +
-		"before the defender (+ good, − punishable). **Overlay shows** = the hit/block numbers the in-game F1 overlay " +
-		"computes from the JSON. **Punished by** = defender moves that land a real hit if pressed as early as possible.")
+		"before the defender (+ good, − punishable). **JSON formula** = stun − recovery from the JSON (off by several frames; the F1 overlay measures instead) " +
+		"for comparison. **Punished by** = defender moves that land a real hit if pressed as early as possible.")
 	out.append("")
 	if problems.is_empty():
 		out.append("**No problems found** (startups match the JSON, every move is reachable%s)." % ("" if allow_infinites else ", no infinites"))

@@ -56,6 +56,13 @@ the first unchecked item of the current phase and tick boxes when done. Read `RE
   (`armor_hits` per move, takes damage but no stun), `teleport_behind`, `airborne` hop, back-dash invincibility.
 - Not simulated yet: `wall_bounce`, `ground_bounce`, `chip_kills` exists, supers exist in code but no move costs meter.
 
+## Audio
+- `tools/audio/make_audio.py` synthesizes every sfx (`godot/assets/audio/sfx/*.wav`) and music loop
+  (`godot/assets/audio/music/*.ogg`); a recorded file with the same name replaces a generated one.
+- `scripts/view/sound_director.gd` plays them from `FighterSim.events` and frame-to-frame state changes. Sound must
+  stay out of `scripts/sim/`. Hit tiers (`SoundDirector.hit_tier`) are shared with the hit sparks in `main.gd`.
+- I can't hear: check generated audio by plotting waveforms/spectrograms, and ask the user to listen.
+
 ## Art pipeline
 - `tools/sprite_pipeline/pipeline.py` + `art_spec.toml`. Manifest format is documented at the top of
   `godot/scripts/view/sprite_set.gd`; the pipeline and that file must agree.

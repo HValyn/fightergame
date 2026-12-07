@@ -9,6 +9,7 @@
 ##   --screenshot=PATH     save a PNG at frame --shot-frame=N (default 240) and quit
 ##   --quit-after=N        quit after N physics frames
 ##   --hitboxes            start with the F1 hitbox overlay on
+##   --shot-after-hit=N    with --screenshot: take it N frames after the first hit instead (effects tuning)
 ##   --all-fighters        list every character JSON, not just the release roster (data/roster.json)
 extends Node2D
 
@@ -36,9 +37,14 @@ var stages: Array[StageArt] = []
 var stage: StageArt = null
 var sparks: Array[Dictionary] = []
 var shake := 0.0
+var flash := 0.0               # full-screen white flash (KO), fades every frame
+## Hit spark size, lifetime and screen shake per tier (SoundDirector.hit_tier): light, medium, heavy.
+const HIT_FX := [{"size": 26.0, "life": 9, "shake": 3.0}, {"size": 36.0, "life": 11, "shake": 6.0},
+	{"size": 54.0, "life": 15, "shake": 10.0}]
 var debug_overlay := false
 var touch: TouchControls
 var sound: SoundDirector
+var adv_meter := AdvantageMeter.new()
 var _slowmo_skip := 0          # KO slow motion: physics frames left to hold before the next sim step
 var preview: Dictionary = {}     # char id -> FighterSim used for menu previews
 
@@ -106,6 +112,7 @@ func start_match() -> void:
 		stage = stages[0]
 	sparks.clear()
 	sound.reset()
+	adv_meter.reset()
 	sound.play_fight_music(stage.id if stage else "", p1_id + p2_id)
 	_slowmo_skip = 0
 	screen = Screen.FIGHT
@@ -132,13 +139,21 @@ func _physics_process(_delta: float) -> void:
 	tick += 1
 	if screen == Screen.FIGHT:
 		_step_fight()
-	if args.has("screenshot") and tick == int(args.get("shot-frame", "240")):
+	if args.has("screenshot") and tick == _shot_tick():
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png(args["screenshot"])
 		get_tree().quit()
 	if args.has("quit-after") and tick >= int(args["quit-after"]):
 		get_tree().quit()
 	queue_redraw()
+
+
+var _first_hit_tick := -1
+
+func _shot_tick() -> int:
+	if args.has("shot-after-hit"):
+		return _first_hit_tick + int(args["shot-after-hit"]) if _first_hit_tick >= 0 else -1
+	return int(args.get("shot-frame", "240"))
 
 
 func _step_fight() -> void:
@@ -157,6 +172,7 @@ func _step_fight() -> void:
 	var was_fighting := sim.phase == MatchSim.Phase.FIGHT
 	sim.step(i1, i2)
 	sound.observe(sim)
+	adv_meter.observe(sim)
 	for f in sim.fighters():
 		for e in f.events:
 			_spawn_effect(e, f)
@@ -164,6 +180,7 @@ func _step_fight() -> void:
 			and sim.phase_timer > FT.ROUND_OUTRO_FRAMES - KO_SLOWMO_FRAMES:
 		if was_fighting:
 			shake = maxf(shake, 14.0)
+			flash = 0.6
 		_slowmo_skip = 2
 	if sim.phase == MatchSim.Phase.MATCH_OVER:
 		screen = Screen.RESULTS
@@ -178,24 +195,35 @@ func _tick_effects() -> void:
 		s["t"] += 1
 	sparks = sparks.filter(func(s): return s["t"] < s["life"])
 	shake *= 0.85
+	flash = maxf(0.0, flash - 0.05)
 
 
 func _spawn_effect(e: Dictionary, victim: FighterSim) -> void:
 	var pos := Vector2(e["x"], e["y"])
 	match e["type"]:
 		"hit":
-			var heavy: bool = e.get("heavy", false)
-			sparks.append({"pos": pos, "t": 0, "life": 14 if heavy else 10, "color": Color("#ffd23f"),
-				"size": 46.0 if heavy else 30.0, "kind": "burst"})
+			if _first_hit_tick < 0: _first_hit_tick = tick
+			var fx: Dictionary = HIT_FX[SoundDirector.hit_tier(e)]
+			pos.x -= _away_from_attacker(victim) * victim.character.width * 0.4   # the side that got hit
+			sparks.append({"pos": pos, "t": 0, "life": fx["life"], "color": Color("#ffd23f"),
+				"size": fx["size"], "kind": "burst", "dir": _away_from_attacker(victim)})
 			sparks.append({"pos": pos + Vector2(0, -40), "t": 0, "life": 40, "color": Color.WHITE,
 				"text": str(e["damage"]), "kind": "text"})
-			shake = maxf(shake, 9.0 if heavy else 4.0)
+			shake = maxf(shake, fx["shake"])
 		"block":
 			sparks.append({"pos": pos, "t": 0, "life": 10, "color": Color("#7fc8ff"), "size": 26.0, "kind": "ring"})
+			sparks.append({"pos": pos, "t": 0, "life": 8, "color": Color("#cfeaff"), "size": 22.0, "kind": "burst",
+				"dir": -_away_from_attacker(victim)})
 		"armor":
 			sparks.append({"pos": pos, "t": 0, "life": 12, "color": victim.character.color("accent"),
 				"size": 40.0, "kind": "ring"})
 			shake = maxf(shake, 3.0)
+
+
+## +1 if the hit pushes the victim to the right, -1 to the left.
+func _away_from_attacker(victim: FighterSim) -> float:
+	var other := sim.f2 if victim == sim.f1 else sim.f1
+	return 1.0 if victim.pos_x >= other.pos_x else -1.0
 
 
 func _notification(what: int) -> void:
@@ -411,13 +439,22 @@ func _draw_fight() -> void:
 		var k: float = s["t"] / float(s["life"])
 		match s["kind"]:
 			"burst":
-				for i in 8:
-					var ang: float = i * TAU / 8 + s["t"] * 0.1
-					var r1: float = s["size"] * k * 0.3
-					var r2: float = s["size"] * (0.4 + k)
-					draw_line(s["pos"] + Vector2.from_angle(ang) * r1, s["pos"] + Vector2.from_angle(ang) * r2,
-						Color(s["color"], 1.0 - k), 4.0)
-				draw_circle(s["pos"], s["size"] * 0.4 * (1.0 - k), Color(1, 1, 1, 1.0 - k))
+				# streaks fly mostly away from the attacker (the hit's direction), longest straight along it
+				var dir: float = s.get("dir", 1.0)
+				var size: float = s["size"]
+				for i in 9:
+					var spread := (i - 4) / 4.0                      # -1 .. 1
+					var ang: float = spread * 1.1 + (0.0 if dir > 0 else PI)
+					var reach: float = size * (0.5 + 1.2 * k) * (1.0 - 0.45 * absf(spread))
+					var from: Vector2 = s["pos"] + Vector2.from_angle(ang) * size * k * 0.4
+					draw_line(from, s["pos"] + Vector2.from_angle(ang) * reach, Color(s["color"], 1.0 - k),
+						maxf(1.5, 5.0 * (1.0 - k)))
+				# a few short streaks backwards so it reads as an impact, not a jet
+				for i in 3:
+					var ang2: float = (i - 1) * 0.6 + (PI if dir > 0 else 0.0)
+					draw_line(s["pos"], s["pos"] + Vector2.from_angle(ang2) * size * 0.45 * (1.0 - k),
+						Color(s["color"], 0.8 * (1.0 - k)), 3.0)
+				draw_circle(s["pos"], size * 0.28 * (1.0 - k), Color(1, 1, 1, 0.85 * (1.0 - k)))
 			"ring":
 				draw_arc(s["pos"], s["size"] * (0.4 + k), 0, TAU, 24, Color(s["color"], 1.0 - k), 5.0)
 			"text":
@@ -426,6 +463,8 @@ func _draw_fight() -> void:
 	if debug_overlay:
 		_draw_debug()
 	draw_set_transform(Vector2.ZERO)
+	if flash > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color(1, 1, 1, flash))
 	_draw_hud()
 
 
@@ -441,9 +480,11 @@ func _draw_debug() -> void:
 		if f.current_attack:
 			label += " %s f%d" % [f.current_attack.id, f.attack_frame]
 		_text(label, Vector2(f.pos_x - 100, f.pos_y + 40), 14, Color.YELLOW, HORIZONTAL_ALIGNMENT_CENTER, 200, 3)
-		if f.frame_adv_timer > 0:
-			_text("%+d" % f.last_frame_advantage, Vector2(f.pos_x - 50, f.pos_y - f.current_height - 70), 20,
-				Color.GREEN if f.last_frame_advantage >= 0 else Color.RED, HORIZONTAL_ALIGNMENT_CENTER, 100, 3)
+		var shown: Dictionary = adv_meter.shown[0 if f == sim.f1 else 1]
+		if not shown.is_empty():   # measured, not the JSON formula (AdvantageMeter)
+			var adv: int = shown["adv"]
+			_text("%+d on %s" % [adv, shown["kind"]], Vector2(f.pos_x - 80, f.pos_y - f.current_height - 70), 20,
+				Color.GREEN if adv >= 0 else Color.RED, HORIZONTAL_ALIGNMENT_CENTER, 160, 3)
 	for p in sim.projectiles:
 		draw_rect(p.box().to_rect(), Color(1, 0.2, 0.2, 0.45))
 
