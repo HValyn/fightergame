@@ -1,7 +1,7 @@
 {
  "id": "sana",
  "name": "Sana",
- "moveset": "",
+ "moveset": "sana",
  "scale": 0.5,
  "height": 120.0,
  "far_tint": 0.7,

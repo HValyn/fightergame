@@ -1,0 +1,404 @@
+{
+ "id": "sana",
+ "name": "Sana",
+ "subtitle": "Full Throttle",
+ "body_style": "slim",
+ "notes": "Karachi. Taekwondo black belt and motorbike delivery rider. Kick-heavy, double jump. Her deliberate break from the frame targets: Throttle Slide evades highs and is safe on block (-2). Axe kick (Naeryeo Chagi) is forward+heavy kick. Sky Axe is a hopping overhead. Frame targets: docs/RELEASE_PLAN.md.",
+ "stats": {
+  "max_health": 90,
+  "walk_speed": 5.8,
+  "jump_force": -19.0,
+  "gravity": 0.8,
+  "forward_dash_speed": 13.0,
+  "back_dash_speed": 8.5,
+  "dash_duration": 13,
+  "back_dash_duration": 15,
+  "back_dash_invincible_frames": 5,
+  "width": 54,
+  "height": 118,
+  "crouch_height": 76,
+  "head_radius": 18
+ },
+ "colors": {
+  "body": "#5b7fa8",
+  "body_dark": "#3d5a7d",
+  "limb": "#22252b",
+  "accent": "#e0413b",
+  "eye": "#2b1a10",
+  "outline": "#000000"
+ },
+ "has_air_dash": false,
+ "has_double_jump": true,
+ "armor_hits": 0,
+ "normals": [
+  {
+   "id": "sana_lp_high",
+   "name": "Quick Jab",
+   "button": "punch",
+   "height": "mid",
+   "move_type": "normal",
+   "damage": 4,
+   "chip": 1,
+   "startup": 3,
+   "active": 2,
+   "recovery": 6,
+   "hitstun": 13,
+   "blockstun": 10,
+   "knockback_x": 1.5,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 38,
+    "h": 20,
+    "x": 0,
+    "y": 0
+   },
+   "hitstop": 6,
+   "cancel_window": 6,
+   "properties": [
+    "chain_cancel",
+    "special_cancel"
+   ],
+   "heavy": false
+  },
+  {
+   "id": "sana_lp_low",
+   "name": "Low Jab",
+   "button": "punch",
+   "height": "low",
+   "move_type": "normal",
+   "damage": 4,
+   "chip": 1,
+   "startup": 4,
+   "active": 2,
+   "recovery": 6,
+   "hitstun": 12,
+   "blockstun": 9,
+   "knockback_x": 1.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 42,
+    "h": 18,
+    "x": 0,
+    "y": 38
+   },
+   "hitstop": 6,
+   "cancel_window": 6,
+   "properties": [
+    "chain_cancel",
+    "special_cancel"
+   ],
+   "heavy": false
+  },
+  {
+   "id": "sana_hp_straight",
+   "name": "Spinning Backfist",
+   "button": "punch",
+   "height": "mid",
+   "move_type": "normal",
+   "damage": 10,
+   "chip": 1,
+   "startup": 8,
+   "active": 3,
+   "recovery": 12,
+   "hitstun": 18,
+   "blockstun": 13,
+   "knockback_x": 4.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 46,
+    "h": 26,
+    "x": 0,
+    "y": 0
+   },
+   "hitstop": 8,
+   "cancel_window": 9,
+   "properties": [
+    "special_cancel"
+   ],
+   "heavy": true
+  },
+  {
+   "id": "sana_hk_high",
+   "name": "Naeryeo Chagi",
+   "button": "kick",
+   "height": "overhead",
+   "move_type": "normal",
+   "damage": 13,
+   "chip": 1,
+   "startup": 15,
+   "active": 3,
+   "recovery": 15,
+   "hitstun": 22,
+   "blockstun": 16,
+   "knockback_x": 4.5,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 48,
+    "h": 30,
+    "x": 0,
+    "y": -25
+   },
+   "hitstop": 9,
+   "cancel_window": 0,
+   "properties": [],
+   "heavy": true
+  },
+  {
+   "id": "sana_lk_straight",
+   "name": "Ap Chagi",
+   "button": "kick",
+   "height": "mid",
+   "move_type": "normal",
+   "damage": 6,
+   "chip": 1,
+   "startup": 4,
+   "active": 3,
+   "recovery": 8,
+   "hitstun": 15,
+   "blockstun": 12,
+   "knockback_x": 2.5,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 46,
+    "h": 26,
+    "x": 0,
+    "y": 0
+   },
+   "hitstop": 6,
+   "cancel_window": 6,
+   "properties": [
+    "chain_cancel",
+    "special_cancel"
+   ],
+   "heavy": false
+  },
+  {
+   "id": "sana_lk_low",
+   "name": "Low Dollyeo",
+   "button": "kick",
+   "height": "low",
+   "move_type": "normal",
+   "damage": 6,
+   "chip": 1,
+   "startup": 5,
+   "active": 3,
+   "recovery": 9,
+   "hitstun": 15,
+   "blockstun": 12,
+   "knockback_x": 2.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 48,
+    "h": 24,
+    "x": 0,
+    "y": 35
+   },
+   "hitstop": 6,
+   "cancel_window": 6,
+   "properties": [
+    "chain_cancel",
+    "special_cancel"
+   ],
+   "heavy": false
+  },
+  {
+   "id": "sana_hk_straight",
+   "name": "Dollyeo Chagi",
+   "button": "kick",
+   "height": "mid",
+   "move_type": "normal",
+   "damage": 14,
+   "chip": 1,
+   "startup": 9,
+   "active": 4,
+   "recovery": 14,
+   "hitstun": 21,
+   "blockstun": 15,
+   "knockback_x": 6.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 56,
+    "h": 30,
+    "x": 0,
+    "y": 0
+   },
+   "hitstop": 9,
+   "cancel_window": 10,
+   "properties": [
+    "special_cancel",
+    "super_cancel"
+   ],
+   "heavy": true
+  },
+  {
+   "id": "sana_hk_low",
+   "name": "Throttle Slide",
+   "button": "kick",
+   "height": "low",
+   "move_type": "normal",
+   "damage": 10,
+   "chip": 1,
+   "startup": 8,
+   "active": 6,
+   "recovery": 12,
+   "hitstun": 20,
+   "blockstun": 17,
+   "knockback_x": 4.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 60,
+    "h": 22,
+    "x": 0,
+    "y": 40
+   },
+   "hitstop": 8,
+   "cancel_window": 0,
+   "properties": [
+    "launcher",
+    "low_profile"
+   ],
+   "heavy": true
+  }
+ ],
+ "specials": [
+  {
+   "name": "Tornado Kick",
+   "motion": "qcf",
+   "button": "kick",
+   "meter_cost": 0,
+   "is_super": false,
+   "attack": {
+    "id": "sana_tornado",
+    "name": "Tornado Kick",
+    "button": "special",
+    "height": "mid",
+    "move_type": "special",
+    "damage": 14,
+    "chip": 2,
+    "startup": 10,
+    "active": 8,
+    "recovery": 14,
+    "hitstun": 24,
+    "blockstun": 14,
+    "knockback_x": 5.0,
+    "knockback_y": -7.0,
+    "hitbox": {
+     "w": 55,
+     "h": 40,
+     "x": 0,
+     "y": 0
+    },
+    "hitstop": 8,
+    "cancel_window": 0,
+    "properties": [
+     "airborne",
+     "launcher"
+    ]
+   }
+  },
+  {
+   "name": "Kick Start",
+   "motion": "dpf",
+   "button": "kick",
+   "meter_cost": 0,
+   "is_super": false,
+   "attack": {
+    "id": "sana_kick_start",
+    "name": "Kick Start",
+    "button": "special",
+    "height": "mid",
+    "move_type": "special",
+    "damage": 12,
+    "chip": 2,
+    "startup": 4,
+    "active": 5,
+    "recovery": 24,
+    "hitstun": 26,
+    "blockstun": 8,
+    "knockback_x": 3.0,
+    "knockback_y": -12.0,
+    "hitbox": {
+     "w": 40,
+     "h": 60,
+     "x": 0,
+     "y": -35
+    },
+    "hitstop": 10,
+    "cancel_window": 0,
+    "properties": [
+     "invincible_startup",
+     "launcher"
+    ]
+   }
+  },
+  {
+   "name": "Sky Axe",
+   "motion": "qcb",
+   "button": "kick",
+   "meter_cost": 0,
+   "is_super": false,
+   "attack": {
+    "id": "sana_sky_axe",
+    "name": "Sky Axe",
+    "button": "special",
+    "height": "overhead",
+    "move_type": "special",
+    "damage": 11,
+    "chip": 2,
+    "startup": 18,
+    "active": 4,
+    "recovery": 10,
+    "hitstun": 20,
+    "blockstun": 14,
+    "knockback_x": 4.0,
+    "knockback_y": 0.0,
+    "hitbox": {
+     "w": 50,
+     "h": 40,
+     "x": 0,
+     "y": -20
+    },
+    "hitstop": 8,
+    "cancel_window": 0,
+    "properties": [
+     "airborne"
+    ]
+   }
+  },
+  {
+   "name": "Full Throttle",
+   "motion": "double_qcf",
+   "button": "kick",
+   "meter_cost": 100,
+   "is_super": true,
+   "attack": {
+    "id": "sana_super",
+    "name": "Full Throttle",
+    "button": "special",
+    "height": "mid",
+    "move_type": "special",
+    "damage": 30,
+    "chip": 6,
+    "startup": 5,
+    "active": 12,
+    "recovery": 28,
+    "hitstun": 40,
+    "blockstun": 20,
+    "knockback_x": 6.0,
+    "knockback_y": -15.0,
+    "hitbox": {
+     "w": 75,
+     "h": 80,
+     "x": 0,
+     "y": -20
+    },
+    "hitstop": 14,
+    "cancel_window": 0,
+    "properties": [
+     "invincible_startup",
+     "launcher"
+    ]
+   }
+  }
+ ]
+}

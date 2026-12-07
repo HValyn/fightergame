@@ -67,8 +67,10 @@ static func from_dict(d: Dictionary) -> CharacterData:
 		sp.is_super = sd.get("is_super", false)
 		sp.attack = AttackData.from_dict(sd["attack"])
 		sp.attack.meter_cost = sp.meter_cost
-		if sp.attack.move_type == FT.MoveType.NORMAL:
-			sp.attack.move_type = FT.MoveType.SUPER if sp.is_super else FT.MoveType.SPECIAL
+		if sp.is_super:
+			sp.attack.move_type = FT.MoveType.SUPER     # is_super wins over the attack's own move_type
+		elif sp.attack.move_type == FT.MoveType.NORMAL:
+			sp.attack.move_type = FT.MoveType.SPECIAL
 		c.specials.append(sp)
 	return c
 

@@ -15,3 +15,10 @@ func test_release_roster_uses_stand_ins_in_order() -> void:
 
 func test_all_fighters_lists_every_character() -> void:
 	eq(CharacterDB.selectable_ids(true), CharacterDB.ids())
+
+func test_supers_are_typed_super() -> void:
+	# a super whose JSON says "move_type": "special" used to load as a plain special (no dim, sound, super pose)
+	for cid: String in CharacterDB.ids():
+		for sp in ch(cid).specials:
+			if sp.is_super:
+				eq(sp.attack.move_type, FT.MoveType.SUPER, "%s %s" % [cid, sp.attack.id])
