@@ -92,7 +92,7 @@ Per fighter, the "done" checklist:
 - [ ] Frame-data audit passes (no infinites), `hitbox_check` passes, CPU AI uses the specials sensibly.
 - [ ] Portrait for the select screen, and a 3–4 image arcade ending.
 
-Fighters done: Hamza ◐ (all but the 4 ending images, which need Google Flow) · Ali ☐ · Bashir ☐ · Sana ☐ · Palwasha ☐ · Mahnaz ☐
+Fighters done: Hamza ◐ (all but the 4 ending images, which need Google Flow) · Ali ◐ (same: ending images) · Bashir ☐ · Sana ☐ · Palwasha ☐ · Mahnaz ☐
 
 Shared work done with Hamza, so the next five are cheaper: special poses by kind (`special_projectile`,
 `special_rising`, `special_vanish`, `super`), intro/victory/defeat poses, cloth sway for every cloth bone, rig props
@@ -169,6 +169,8 @@ simple tournament/lobby features · golden replay tests and visual baselines fro
 ## Progress log
 - 2026-12-07: plan agreed. Steam replaced by itch.io for PC. Phase 0: templates, build script, roster filter done;
   debug APK builds (30 MB). Waiting for the user's phone.
+- 2026-12-07: Ali done (karate normals, Kiai Wave, Chiltan Rising, Hanna Whirlwind, Thousand Lessons super; own
+  bow intro and victory; new shared `special_air` pose kind). Ending text written; images need Flow.
 - 2026-12-07: Phase 2 started. Hamza has his own moveset (frame targets met, no infinites), special/intro/
   victory/defeat poses, the charkhi on a kite string, cloth sway, CPU uses his super. Ending text written; images
   need Flow (prompts in tools/rig_art/ENDING_PROMPTS.md).

@@ -28,3 +28,20 @@ Attach Hamza's `reference.jpg` (from `tools/rig_art/rig_raw/hamza/`) to every Ha
 4. `hamza_4.png`: Wide shot from a rooftop in the Walled City of Lahore on a spring morning, dozens of colourful kites
    (mostly yellow) filling the sky, old brick houses and domes in the distance. Hamza flies a kite with a group of
    children and old men around him, everyone looking up and smiling. The most joyful image of the set.
+
+## Ali Changezi (`ali_1.png` ... `ali_4.png`)
+
+Attach Ali's `reference.jpg`. Show the Hazara community of Quetta warmly and ordinarily: everyday life, no conflict.
+
+1. `ali_1.png`: Night at a crowded festival (mela) ground, strings of warm bulbs, a ring of people. Ali (calm young
+   karate instructor, short black hair, white karate gi top with a black belt, dark jeans, grey hoodie tied at the
+   waist, taped fists, bare feet) bows formally to a tired opponent in the ring; a simple brass trophy waits on a
+   table behind him. Respectful, quiet moment.
+2. `ali_2.png`: A modest karate dojo in Quetta with a painted sign over the door and mountains behind the street.
+   A long line of excited children and parents waits outside; Ali stands at the door with a clipboard, smiling,
+   overwhelmed. Clear daylight.
+3. `ali_3.png`: Inside the dojo, a class of girls and boys in white gis on blue mats, punching in unison and
+   shouting (kiai), Ali walking between the rows correcting a girl's stance. Light through high windows, energy.
+4. `ali_4.png`: A winter sports hall at a national karate championship, snow-capped Chiltan mountain visible through
+   tall windows. Twelve students in white gis with medals bow to Ali, who bows back. Proud, emotional, the
+   warmest image of the set.

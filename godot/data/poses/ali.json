@@ -1,6 +1,78 @@
 {
- "_doc": "Ali's overrides of the shared poses.json (same layout; listed bones replace the shared angles). His arms are short, so the crouching jab leans in hard to reach ryokan_lp_low's hitbox (tools/hitbox_check.gd).",
+ "_doc": "Ali's overrides of the shared poses.json (same layout; listed bones replace the shared angles). His arms are short, so the crouching jab leans in hard to reach ali_lp_low's hitbox (tools/hitbox_check.gd). His specials use the generic kinds: special_projectile (Kiai Wave), special_rising (Chiltan Rising), special_air (Hanna Whirlwind), super. Own intro (a karate bow), victory (fists crossed, then pulled to the hips) and a two-palm Kiai Wave.",
  "poses": {
-  "punch_low_active": {"chest": 55, "head": -30, "near_upper_arm": 75, "near_forearm": 0}
+  "punch_low_active": {
+   "chest": 55,
+   "head": -30,
+   "near_upper_arm": 75,
+   "near_forearm": 0
+  },
+  "intro_1": {
+   "chest": 48,
+   "head": 18,
+   "near_upper_arm": -4,
+   "near_forearm": 4,
+   "near_hand": 0,
+   "far_upper_arm": -2,
+   "far_forearm": 4,
+   "far_hand": 0,
+   "near_thigh": 2,
+   "near_shin": 0,
+   "far_thigh": -2,
+   "far_shin": 0
+  },
+  "victory_1": {
+   "chest": -2,
+   "head": -2,
+   "near_upper_arm": 40,
+   "near_forearm": 120,
+   "far_upper_arm": 48,
+   "far_forearm": 112,
+   "near_thigh": 6,
+   "near_shin": -4,
+   "far_thigh": -6,
+   "far_shin": -4
+  },
+  "victory_2": {
+   "chest": -4,
+   "head": -6,
+   "near_upper_arm": -22,
+   "near_forearm": 95,
+   "far_upper_arm": -18,
+   "far_forearm": 95,
+   "near_thigh": 6,
+   "near_shin": -4,
+   "far_thigh": -6,
+   "far_shin": -4
+  },
+  "palm_startup": {
+   "chest": -6,
+   "head": -2,
+   "near_upper_arm": -30,
+   "near_forearm": 100,
+   "far_upper_arm": -25,
+   "far_forearm": 105,
+   "near_thigh": 30,
+   "near_shin": -26,
+   "far_thigh": -30,
+   "far_shin": -10
+  }
+ },
+ "loops": {
+  "victory": {
+   "keys": [
+    "victory_1",
+    "victory_1",
+    "victory_2",
+    "victory_2"
+   ],
+   "frames": 120
+  }
+ },
+ "attacks": {
+  "attack:ali_kiai_wave": {
+   "startup": "palm_startup",
+   "active": "super_active"
+  }
  }
 }

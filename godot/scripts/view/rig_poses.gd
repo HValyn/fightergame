@@ -114,6 +114,8 @@ static func special_kind(a: AttackData) -> String:
 		return "special_vanish"
 	if a.has("launcher") and a.has("invincible_startup"):
 		return "special_rising"
+	if a.has("airborne"):
+		return "special_air"
 	return ""
 
 

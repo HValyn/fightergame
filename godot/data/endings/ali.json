@@ -1,0 +1,14 @@
+{
+ "_doc": "Arcade ending (format in hamza.json). Images from tools/rig_art/ENDING_PROMPTS.md.",
+ "fighter": "ali",
+ "panels": [
+  {"image": "res://assets/endings/ali_1.png",
+   "text": "The mela's champion bows to his opponent before he lifts the trophy. Old habit. In Quetta, every lesson starts and ends with respect."},
+  {"image": "res://assets/endings/ali_2.png",
+   "text": "The prize pays the dojo's rent for ten years. By the end of the month, the waiting list is longer than the street."},
+  {"image": "res://assets/endings/ali_3.png",
+   "text": "Girls and boys side by side on the mats, shouting their kiai loud enough to rattle the windows."},
+  {"image": "res://assets/endings/ali_4.png",
+   "text": "Next winter, under the snow on Chiltan, twelve of his students bow to him at the nationals. Soon they won't need him. That was always the lesson."}
+ ]
+}
