@@ -14,6 +14,7 @@ extends Node2D
 
 enum Screen { SELECT, FIGHT, PAUSED, RESULTS }
 const MODES := ["VS CPU", "2 PLAYERS", "CPU VS CPU"]
+const KO_SLOWMO_FRAMES := 40     # sim frames shown at 1/3 speed after a knockout
 const ROWS := ["fighter", "opponent", "mode", "cpu", "stage"]
 const ROW_LABELS := {"fighter": "FIGHTER", "opponent": "OPPONENT", "mode": "MODE", "cpu": "CPU LEVEL", "stage": "STAGE"}
 
@@ -37,6 +38,8 @@ var sparks: Array[Dictionary] = []
 var shake := 0.0
 var debug_overlay := false
 var touch: TouchControls
+var sound: SoundDirector
+var _slowmo_skip := 0          # KO slow motion: physics frames left to hold before the next sim step
 var preview: Dictionary = {}     # char id -> FighterSim used for menu previews
 
 # command line
@@ -55,6 +58,9 @@ func _ready() -> void:
 		var f := FighterSim.new(CharacterDB.get_character(id), 0, 1)
 		preview[id] = f
 
+	sound = SoundDirector.new()
+	add_child(sound)
+	sound.play_music("menu")
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	touch = TouchControls.new()
@@ -76,6 +82,7 @@ func _ready() -> void:
 # flow
 # ---------------------------------------------------------------------------
 func start_match() -> void:
+	sound.play("menu_select")
 	var p1_id: String = char_ids[sel["fighter"]]
 	var p2_id: String
 	if sel["opponent"] == 0:
@@ -98,6 +105,9 @@ func start_match() -> void:
 	elif sel["stage"] == 0 and not stages.is_empty() and args.has("autoplay"):
 		stage = stages[0]
 	sparks.clear()
+	sound.reset()
+	sound.play_fight_music(stage.id if stage else "", p1_id + p2_id)
+	_slowmo_skip = 0
 	screen = Screen.FIGHT
 	touch.visible = touch.get_meta("enabled") and sim.ai1 == null
 
@@ -108,6 +118,8 @@ func rematch() -> void:
 
 func to_select() -> void:
 	sim = null
+	sound.set_paused(false)
+	sound.play_music("menu")
 	screen = Screen.SELECT
 	touch.visible = false
 	touch.release_all()
@@ -136,15 +148,32 @@ func _step_fight() -> void:
 		return
 	var i1 := GameInput.read(1, touch)
 	var i2 := GameInput.read(2)
+	# KO slow motion: for the first frames after a knockout the sim only steps every third physics frame
+	# (view pacing only: the sim itself still runs frame by frame, so nothing about the result changes)
+	if _slowmo_skip > 0:
+		_slowmo_skip -= 1
+		_tick_effects()
+		return
+	var was_fighting := sim.phase == MatchSim.Phase.FIGHT
 	sim.step(i1, i2)
+	sound.observe(sim)
 	for f in sim.fighters():
 		for e in f.events:
 			_spawn_effect(e, f)
+	if sim.phase == MatchSim.Phase.OUTRO and sim.round_end_reason == "ko" \
+			and sim.phase_timer > FT.ROUND_OUTRO_FRAMES - KO_SLOWMO_FRAMES:
+		if was_fighting:
+			shake = maxf(shake, 14.0)
+		_slowmo_skip = 2
 	if sim.phase == MatchSim.Phase.MATCH_OVER:
 		screen = Screen.RESULTS
 		results_idx = 0
 		touch.visible = false
 		touch.release_all()
+	_tick_effects()
+
+
+func _tick_effects() -> void:
 	for s in sparks:
 		s["t"] += 1
 	sparks = sparks.filter(func(s): return s["t"] < s["life"])
@@ -181,12 +210,16 @@ func _notification(what: int) -> void:
 
 func _pause() -> void:
 	screen = Screen.PAUSED
+	sound.set_paused(true)
+	sound.play("menu_back")
 	pause_idx = 0
 	touch.release_all()
 
 
 func _resume() -> void:
 	screen = Screen.FIGHT
+	sound.set_paused(false)
+	sound.play("menu_select")
 
 
 # ---------------------------------------------------------------------------
@@ -211,6 +244,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var back := event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause")
 	match screen:
 		Screen.SELECT:
+			if up or down: sound.play("menu_move", -4.0, 0.0)
 			if up: row = wrapi(row - 1, 0, ROWS.size() + 1)
 			elif down: row = wrapi(row + 1, 0, ROWS.size() + 1)
 			elif left and row < ROWS.size(): _change(ROWS[row], -1)
@@ -220,11 +254,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		Screen.FIGHT:
 			if back: _pause()
 		Screen.PAUSED:
-			if up or down: pause_idx = 1 - pause_idx
+			if up or down:
+				pause_idx = 1 - pause_idx
+				sound.play("menu_move", -4.0, 0.0)
 			elif ok: _resume() if pause_idx == 0 else to_select()
 			elif back: _resume()
 		Screen.RESULTS:
-			if left or right or up or down: results_idx = 1 - results_idx
+			if left or right or up or down:
+				results_idx = 1 - results_idx
+				sound.play("menu_move", -4.0, 0.0)
 			elif ok: rematch() if results_idx == 0 else to_select()
 			elif back: to_select()
 
@@ -245,6 +283,7 @@ func _option_count(r: String) -> int:
 
 func _change(r: String, d: int) -> void:
 	sel[r] = wrapi(sel[r] + d, 0, _option_count(r))
+	sound.play("menu_move", -4.0, 0.0)
 
 
 func _option_text(r: String) -> String:
