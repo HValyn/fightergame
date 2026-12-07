@@ -45,3 +45,21 @@ Attach Ali's `reference.jpg`. Show the Hazara community of Quetta warmly and ord
 4. `ali_4.png`: A winter sports hall at a national karate championship, snow-capped Chiltan mountain visible through
    tall windows. Twelve students in white gis with medals bow to Ali, who bows back. Proud, emotional, the
    warmest image of the set.
+
+## Bashir Pehlwan (`bashir_1.png` ... `bashir_4.png`)
+
+Attach Bashir's `reference.jpg`. Kushti details to keep right: wrestlers wear a langot, the arena is a square of
+soft reddish clay, the champion's prize is a gurz (a ceremonial mace).
+
+1. `bashir_1.png`: Night at a festival (mela) ground, warm bulbs, a big crowd. Bashir (massive shaved-head pehlwan with
+   a thick handlebar moustache, red langot with a short white tehmat, clay-dusted skin) holds a decorated
+   ceremonial mace (gurz) above his head, eyes closed, emotional. Low camera, crowd cheering behind him.
+2. `bashir_2.png`: A village akhara in Punjab in the morning: a square pit of reddish clay being freshly dug, new
+   brick walls going up around it, Bashir carrying a sack of bricks on one shoulder, a helper pouring mustard oil
+   onto the clay. Green fields and a village behind. Warm, hopeful.
+3. `bashir_3.png`: Dawn in the akhara, mist, a row of village boys, a few city teenagers in tracksuits and two girls,
+   all doing traditional squats (baithak) together, Bashir counting in front of them with arms crossed, a slight
+   proud smile.
+4. `bashir_4.png`: Late afternoon, golden light. Bashir sits on a charpai under a huge old peepal tree beside the
+   akhara, the gurz resting against the tree, watching two young wrestlers grapple in the clay while others cheer.
+   The calmest, warmest image of the set.

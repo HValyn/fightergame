@@ -1,0 +1,14 @@
+{
+ "_doc": "Arcade ending (format in hamza.json). Images from tools/rig_art/ENDING_PROMPTS.md.",
+ "fighter": "bashir",
+ "panels": [
+  {"image": "res://assets/endings/bashir_1.png",
+   "text": "They hand him the gurz, the champion's mace. Bashir Pehlwan lifts it once for the crowd, then once for his ustad, who never lived to see this."},
+  {"image": "res://assets/endings/bashir_2.png",
+   "text": "Back home, the akhara's walls were falling down. The prize buys bricks, a roof, and fresh clay, turned with mustard oil and turmeric the old way."},
+  {"image": "res://assets/endings/bashir_3.png",
+   "text": "At dawn, the village boys come. Then boys from the city. Then a few girls, who don't ask anyone's permission. Five hundred baithaks before breakfast."},
+  {"image": "res://assets/endings/bashir_4.png",
+   "text": "Bashir sits under the old peepal tree and watches them wrestle in the clay. The akhara will outlive him now. That was the real prize."}
+ ]
+}

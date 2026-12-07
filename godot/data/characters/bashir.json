@@ -1,0 +1,411 @@
+{
+ "id": "bashir",
+ "name": "Bashir Pehlwan",
+ "subtitle": "The Akhara Lion",
+ "body_style": "heavy",
+ "notes": "Village akhara near Gujranwala. Kushti heavyweight: slow, big health, armor on his heavies (his deliberate break from the frame targets), Dhobi Pachhar command throw (unblockable, beats armor), Akhara Pound hits low across the clay. Knockback kept small so his combos stay in range (known issue 3 in docs/TESTING.md).",
+ "stats": {
+  "max_health": 125,
+  "walk_speed": 3.6,
+  "jump_force": -15.0,
+  "gravity": 0.8,
+  "forward_dash_speed": 9.0,
+  "back_dash_speed": 8.0,
+  "dash_duration": 15,
+  "back_dash_duration": 15,
+  "back_dash_invincible_frames": 5,
+  "width": 75,
+  "height": 130,
+  "crouch_height": 90,
+  "head_radius": 24
+ },
+ "colors": {
+  "body": "#b5462f",
+  "body_dark": "#7a2c1d",
+  "limb": "#8a5a3c",
+  "accent": "#e8a33d",
+  "eye": "#2a1a10",
+  "outline": "#000000"
+ },
+ "has_air_dash": false,
+ "has_double_jump": false,
+ "armor_hits": 1,
+ "normals": [
+  {
+   "id": "bashir_lp_high",
+   "name": "Thappar",
+   "button": "punch",
+   "height": "mid",
+   "move_type": "normal",
+   "damage": 8,
+   "chip": 1,
+   "startup": 5,
+   "active": 3,
+   "recovery": 8,
+   "hitstun": 15,
+   "blockstun": 12,
+   "knockback_x": 2.5,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 50,
+    "h": 28,
+    "x": 0,
+    "y": 0
+   },
+   "hitstop": 7,
+   "cancel_window": 6,
+   "properties": [
+    "chain_cancel",
+    "special_cancel"
+   ],
+   "heavy": false
+  },
+  {
+   "id": "bashir_lp_low",
+   "name": "Mitti Swipe",
+   "button": "punch",
+   "height": "low",
+   "move_type": "normal",
+   "damage": 7,
+   "chip": 1,
+   "startup": 5,
+   "active": 3,
+   "recovery": 8,
+   "hitstun": 14,
+   "blockstun": 11,
+   "knockback_x": 2.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 45,
+    "h": 25,
+    "x": 0,
+    "y": 40
+   },
+   "hitstop": 7,
+   "cancel_window": 6,
+   "properties": [
+    "chain_cancel",
+    "special_cancel"
+   ],
+   "heavy": false
+  },
+  {
+   "id": "bashir_hp_straight",
+   "name": "Dhakka",
+   "button": "punch",
+   "height": "mid",
+   "move_type": "normal",
+   "damage": 18,
+   "chip": 1,
+   "startup": 12,
+   "active": 4,
+   "recovery": 18,
+   "hitstun": 25,
+   "blockstun": 18,
+   "knockback_x": 5.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 60,
+    "h": 35,
+    "x": 0,
+    "y": 0
+   },
+   "hitstop": 11,
+   "cancel_window": 12,
+   "properties": [
+    "armor",
+    "special_cancel",
+    "super_cancel"
+   ],
+   "heavy": true
+  },
+  {
+   "id": "bashir_hp_high",
+   "name": "Hathora Fist",
+   "button": "punch",
+   "height": "overhead",
+   "move_type": "normal",
+   "damage": 20,
+   "chip": 1,
+   "startup": 18,
+   "active": 4,
+   "recovery": 20,
+   "hitstun": 28,
+   "blockstun": 21,
+   "knockback_x": 5.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 55,
+    "h": 40,
+    "x": 0,
+    "y": -30
+   },
+   "hitstop": 12,
+   "cancel_window": 0,
+   "properties": [
+    "armor",
+    "launcher"
+   ],
+   "heavy": true
+  },
+  {
+   "id": "bashir_lk_straight",
+   "name": "Lath",
+   "button": "kick",
+   "height": "mid",
+   "move_type": "normal",
+   "damage": 9,
+   "chip": 1,
+   "startup": 7,
+   "active": 4,
+   "recovery": 10,
+   "hitstun": 17,
+   "blockstun": 13,
+   "knockback_x": 3.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 50,
+    "h": 30,
+    "x": 0,
+    "y": 0
+   },
+   "hitstop": 7,
+   "cancel_window": 7,
+   "properties": [
+    "chain_cancel",
+    "special_cancel"
+   ],
+   "heavy": false
+  },
+  {
+   "id": "bashir_lk_low",
+   "name": "Pindli Kick",
+   "button": "kick",
+   "height": "low",
+   "move_type": "normal",
+   "damage": 8,
+   "chip": 1,
+   "startup": 8,
+   "active": 3,
+   "recovery": 11,
+   "hitstun": 17,
+   "blockstun": 12,
+   "knockback_x": 2.5,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 45,
+    "h": 25,
+    "x": 0,
+    "y": 35
+   },
+   "hitstop": 7,
+   "cancel_window": 7,
+   "properties": [
+    "chain_cancel",
+    "special_cancel"
+   ],
+   "heavy": false
+  },
+  {
+   "id": "bashir_hk_straight",
+   "name": "Akhara Kick",
+   "button": "kick",
+   "height": "mid",
+   "move_type": "normal",
+   "damage": 22,
+   "chip": 1,
+   "startup": 15,
+   "active": 5,
+   "recovery": 22,
+   "hitstun": 30,
+   "blockstun": 22,
+   "knockback_x": 6.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 65,
+    "h": 38,
+    "x": 0,
+    "y": 0
+   },
+   "hitstop": 12,
+   "cancel_window": 14,
+   "properties": [
+    "armor",
+    "special_cancel",
+    "super_cancel"
+   ],
+   "heavy": true
+  },
+  {
+   "id": "bashir_hk_low",
+   "name": "Dharti Stomp",
+   "button": "kick",
+   "height": "low",
+   "move_type": "normal",
+   "damage": 18,
+   "chip": 1,
+   "startup": 14,
+   "active": 5,
+   "recovery": 24,
+   "hitstun": 26,
+   "blockstun": 20,
+   "knockback_x": 4.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 60,
+    "h": 35,
+    "x": 0,
+    "y": 30
+   },
+   "hitstop": 11,
+   "cancel_window": 0,
+   "properties": [
+    "armor",
+    "launcher"
+   ],
+   "heavy": true
+  }
+ ],
+ "specials": [
+  {
+   "name": "Dhobi Pachhar",
+   "motion": "hcf",
+   "button": "punch",
+   "meter_cost": 0,
+   "is_super": false,
+   "attack": {
+    "id": "bashir_dhobi_pachhar",
+    "name": "Dhobi Pachhar",
+    "button": "special",
+    "height": "mid",
+    "move_type": "special",
+    "damage": 28,
+    "chip": 2,
+    "startup": 5,
+    "active": 3,
+    "recovery": 28,
+    "hitstun": 36,
+    "blockstun": 0,
+    "knockback_x": 8.0,
+    "knockback_y": -14.0,
+    "hitbox": {
+     "w": 50,
+     "h": 55,
+     "x": 0,
+     "y": 0
+    },
+    "hitstop": 12,
+    "cancel_window": 0,
+    "properties": [
+     "throw",
+     "launcher"
+    ]
+   }
+  },
+  {
+   "name": "Kushti Charge",
+   "motion": "charge_back",
+   "button": "punch",
+   "meter_cost": 0,
+   "is_super": false,
+   "attack": {
+    "id": "bashir_kushti_charge",
+    "name": "Kushti Charge",
+    "button": "special",
+    "height": "mid",
+    "move_type": "special",
+    "damage": 16,
+    "chip": 2,
+    "startup": 10,
+    "active": 6,
+    "recovery": 20,
+    "hitstun": 30,
+    "blockstun": 20,
+    "knockback_x": 6.0,
+    "knockback_y": 0.0,
+    "hitbox": {
+     "w": 60,
+     "h": 40,
+     "x": 0,
+     "y": 0
+    },
+    "hitstop": 10,
+    "cancel_window": 0,
+    "properties": [
+     "armor"
+    ]
+   }
+  },
+  {
+   "name": "Akhara Pound",
+   "motion": "charge_down",
+   "button": "kick",
+   "meter_cost": 0,
+   "is_super": false,
+   "attack": {
+    "id": "bashir_akhara_pound",
+    "name": "Akhara Pound",
+    "button": "special",
+    "height": "low",
+    "move_type": "special",
+    "damage": 18,
+    "chip": 2,
+    "startup": 16,
+    "active": 8,
+    "recovery": 22,
+    "hitstun": 26,
+    "blockstun": 18,
+    "knockback_x": 6.0,
+    "knockback_y": -10.0,
+    "hitbox": {
+     "w": 90,
+     "h": 30,
+     "x": 0,
+     "y": 40
+    },
+    "hitstop": 10,
+    "cancel_window": 0,
+    "properties": [
+     "launcher",
+     "armor"
+    ]
+   }
+  },
+  {
+   "name": "Akhara Lion Slam",
+   "motion": "double_qcf",
+   "button": "punch",
+   "meter_cost": 100,
+   "is_super": true,
+   "attack": {
+    "id": "bashir_super",
+    "name": "Akhara Lion Slam",
+    "button": "special",
+    "height": "mid",
+    "move_type": "special",
+    "damage": 42,
+    "chip": 0,
+    "startup": 3,
+    "active": 3,
+    "recovery": 30,
+    "hitstun": 40,
+    "blockstun": 0,
+    "knockback_x": 8.0,
+    "knockback_y": -16.0,
+    "hitbox": {
+     "w": 60,
+     "h": 60,
+     "x": 0,
+     "y": 0
+    },
+    "hitstop": 16,
+    "cancel_window": 0,
+    "properties": [
+     "throw",
+     "launcher",
+     "invincible_startup"
+    ]
+   }
+  }
+ ]
+}

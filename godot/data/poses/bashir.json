@@ -1,0 +1,111 @@
+{
+ "_doc": "Bashir's overrides of the shared poses.json. Command grabs (Dhobi Pachhar, the super) use the shared special_throw poses; his charge, ground pound, thigh-slap intro and flexing victory are his own.",
+ "poses": {
+  "charge_startup": {
+   "chest": 10,
+   "head": -6,
+   "near_upper_arm": -20,
+   "near_forearm": 100,
+   "far_upper_arm": -10,
+   "far_forearm": 95,
+   "near_thigh": 30,
+   "near_shin": -40,
+   "far_thigh": -20,
+   "far_shin": -20
+  },
+  "charge_active": {
+   "root_angle": 10,
+   "chest": 38,
+   "head": -24,
+   "near_upper_arm": 20,
+   "near_forearm": 110,
+   "far_upper_arm": 30,
+   "far_forearm": 100,
+   "near_thigh": 50,
+   "near_shin": -50,
+   "far_thigh": -40,
+   "far_shin": -10
+  },
+  "pound_startup": {
+   "chest": -18,
+   "head": -8,
+   "near_upper_arm": 170,
+   "near_forearm": 30,
+   "far_upper_arm": 165,
+   "far_forearm": 30,
+   "near_thigh": 20,
+   "near_shin": -25,
+   "far_thigh": -15,
+   "far_shin": -15
+  },
+  "pound_active": {
+   "chest": 55,
+   "head": -30,
+   "near_upper_arm": 70,
+   "near_forearm": 10,
+   "far_upper_arm": 65,
+   "far_forearm": 10,
+   "near_thigh": 85,
+   "near_shin": -115,
+   "far_thigh": 50,
+   "far_shin": -120
+  },
+  "intro_1": {
+   "chest": 28,
+   "head": -14,
+   "near_upper_arm": 10,
+   "near_forearm": 40,
+   "far_upper_arm": 5,
+   "far_forearm": 40,
+   "near_thigh": 40,
+   "near_shin": -50,
+   "far_thigh": -25,
+   "far_shin": -30
+  },
+  "victory_1": {
+   "chest": -6,
+   "head": -10,
+   "near_upper_arm": 95,
+   "near_forearm": 100,
+   "far_upper_arm": 85,
+   "far_forearm": 105,
+   "near_thigh": 14,
+   "near_shin": -10,
+   "far_thigh": -14,
+   "far_shin": -8
+  },
+  "victory_2": {
+   "chest": -10,
+   "head": -16,
+   "near_upper_arm": 100,
+   "near_forearm": 115,
+   "far_upper_arm": 90,
+   "far_forearm": 118,
+   "near_thigh": 16,
+   "near_shin": -14,
+   "far_thigh": -14,
+   "far_shin": -10
+  }
+ },
+ "loops": {
+  "intro": {
+   "keys": [
+    "intro_1",
+    "guard",
+    "intro_1",
+    "guard"
+   ],
+   "frames": 60
+  }
+ },
+ "attacks": {
+  "attack:bashir_kushti_charge": {
+   "startup": "charge_startup",
+   "active": "charge_active"
+  },
+  "attack:bashir_akhara_pound": {
+   "startup": "pound_startup",
+   "active": "pound_active"
+  }
+ }
+}

@@ -9,7 +9,7 @@
   "  plant       feet (default: lowest ankle stays at its standing height) | body (lying down) | none (airborne)",
   "loops: key poses cycled over 'frames' sim frames, eased. attacks: button_height -> startup/active poses;",
   "timing comes from the move's frame data (ease in over startup, snap to active, ease back over recovery).",
-  "Specials fall back by kind: special_projectile, special_rising (invincible launcher), special_vanish (teleport), special_air (airborne special), super; then by button/height. 'attack:<move id>' overrides any of them.",
+  "Specials fall back by kind: special_projectile, special_rising (invincible launcher), special_vanish (teleport), special_air (airborne special), special_throw (command grab), super; then by button/height. 'attack:<move id>' overrides any of them.",
   "Match loops: intro (round intro, sampled from the intro's elapsed frames), victory, defeat (time-out loser)."
  ],
  "poses": {
@@ -104,6 +104,8 @@
   "super_active":    {"root_angle": 6, "chest": 24, "head": -10, "near_upper_arm": 100, "near_forearm": -5, "far_upper_arm": 85, "far_forearm": 10, "near_thigh": 40, "near_shin": -30, "far_thigh": -30, "far_shin": -6},
   "spin_startup":     {"plant": "none", "chest": -10, "head": -4, "near_upper_arm": 70, "near_forearm": 30, "far_upper_arm": -60, "far_forearm": 20, "near_thigh": 80, "near_shin": -110, "far_thigh": 10, "far_shin": -60},
   "spin_active":      {"plant": "none", "chest": -25, "head": 6, "near_upper_arm": 60, "near_forearm": 20, "far_upper_arm": -70, "far_forearm": 15, "near_thigh": 95, "near_shin": 0, "near_foot": 10, "far_thigh": -10, "far_shin": -40},
+  "grab_startup":     {"chest": 24, "head": -12, "near_upper_arm": 80, "near_forearm": 30, "far_upper_arm": 70, "far_forearm": 35, "near_thigh": 40, "near_shin": -50, "far_thigh": -20, "far_shin": -20},
+  "grab_active":      {"chest": -30, "head": -10, "near_upper_arm": 160, "near_forearm": 40, "far_upper_arm": 150, "far_forearm": 45, "near_thigh": 20, "near_shin": -30, "far_thigh": -25, "far_shin": -15},
   "intro_1":         {"chest": -8, "head": -22, "near_upper_arm": 155, "near_forearm": 40, "near_hand": 10, "far_upper_arm": 70, "far_forearm": 70, "near_thigh": 6, "near_shin": -4, "far_thigh": -6, "far_shin": -4},
   "victory_1":       {"chest": -6, "head": -10, "near_upper_arm": 165, "near_forearm": 20, "far_upper_arm": -20, "far_forearm": 120, "near_thigh": 8, "near_shin": -6, "far_thigh": -8, "far_shin": -4},
   "victory_2":       {"chest": -9, "head": -14, "near_upper_arm": 175, "near_forearm": 5, "far_upper_arm": -22, "far_forearm": 125, "near_thigh": 10, "near_shin": -10, "far_thigh": -8, "far_shin": -6},
@@ -130,6 +132,7 @@
   "special_rising":    {"startup": "rising_startup", "active": "rising_active", "base": "crouch"},
   "special_vanish":    {"startup": "vanish_startup", "active": "vanish_active"},
   "super":             {"startup": "super_startup", "active": "super_active"},
-  "special_air":         {"startup": "spin_startup", "active": "spin_active"}
+  "special_air":         {"startup": "spin_startup", "active": "spin_active"},
+  "special_throw":       {"startup": "grab_startup", "active": "grab_active"}
  }
 }

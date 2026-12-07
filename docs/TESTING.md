@@ -59,7 +59,8 @@ cancel windows, hitstop, pushboxes and knockback exactly as the game does them.
    **The F1 overlay showed the wrong frame advantage.** It uses `hitstun − recovery` / `blockstun − recovery`,
    which ignores the active frames and the order of updates: the jab shows +6 / +0 but is really +2 / −4.
    The audit's measured numbers are the right ones.
-3. **Titan's corner combos are weak** (16–18 damage) since corner pushback: his big knockback now pushes him out
+3. *(Fixed 2026-12-07 for Bashir, who replaces Titan: smaller knockback, combos up to 30 damage.)*
+   **Titan's corner combos are weak** (16–18 damage) since corner pushback: his big knockback now pushes him out
    of range. Tune when his moveset is redone.
 4. Fighters with an odd width (Titan, 75 px) are clamped at a whole-number half width by `fighter_sim.gd` and a
    fractional one by the pushbox code: half a pixel, harmless, noted so nobody chases it.

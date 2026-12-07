@@ -4,7 +4,7 @@ extends TestCase
 const HitboxCheck := preload("res://tools/hitbox_check.gd")
 
 
-func _rig(char_id := "titan") -> FighterRig:
+func _rig(char_id := "bashir") -> FighterRig:
 	return FighterRig.for_character(char_id)
 
 

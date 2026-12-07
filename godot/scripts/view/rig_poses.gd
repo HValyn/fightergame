@@ -105,11 +105,13 @@ static func _attack_spec(a: AttackData, rig_id: String) -> Dictionary:
 ## Which generic special pose a move uses when it has no "attack:<id>" entry ("" = not a special).
 static func special_kind(a: AttackData) -> String:
 	if a.move_type == FT.MoveType.SUPER:
-		return "super"
+		return "special_throw" if a.is_throw() else "super"
 	if not a.is_special():
 		return ""
 	if a.is_projectile():
 		return "special_projectile"
+	if a.is_throw():
+		return "special_throw"
 	if a.teleport_behind:
 		return "special_vanish"
 	if a.has("launcher") and a.has("invincible_startup"):

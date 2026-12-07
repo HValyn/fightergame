@@ -2,7 +2,22 @@
 ## Runs every test_*() method of every res://tests/test_*.gd. Exit code 1 on failure.
 extends SceneTree
 
+## Counts script errors. A GDScript runtime error aborts the test method silently, so without this a crashing
+## test would be counted as passed.
+class ErrorCounter:
+	extends Logger
+	var count := 0
+	var last := ""
+	func _log_error(function: String, file: String, line: int, code: String, rationale: String,
+			_editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_SCRIPT:
+			count += 1
+			last = "%s (%s:%d %s)" % [rationale if rationale != "" else code, file, line, function]
+
+
 func _init() -> void:
+	var errors := ErrorCounter.new()
+	OS.add_logger(errors)
 	var filter := ""
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
@@ -24,7 +39,10 @@ func _init() -> void:
 				continue
 			var t: TestCase = script.new()
 			t._current = f + "::" + name
+			var errors_before := errors.count
 			t.call(name)
+			if errors.count > errors_before:
+				t.failures.append("%s: script error: %s" % [t._current, errors.last])
 			if t.failures.is_empty():
 				passed += 1
 			else:
