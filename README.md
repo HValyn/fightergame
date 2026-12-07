@@ -1,7 +1,7 @@
 # Fightergame
 
 An original 2D fighting game: three fighters, frame-data driven combat, motion-input specials, a CPU
-opponent with four difficulty levels. Built in **Godot 4.7** for **Android** and **Steam (Windows/Linux)**,
+opponent with four difficulty levels. Built in **Godot 4.7** for **Android** and **PC (Windows/Linux, on itch.io)**,
 with an art pipeline that turns **Google Flow** text-to-image generations into game sprites and stages.
 
 | Fighter | Style | Specials |
@@ -129,14 +129,17 @@ Look and poses live in `tools/sprite_pipeline/art_spec.toml`. Attack animations 
 
 ## Exporting
 
-1. Install export templates once: Godot editor → *Editor → Manage Export Templates → Download* (4.7.2).
-2. **Android**: install the Android SDK + a JDK, set their paths in *Editor Settings → Export → Android*. Change
-   `package/unique_name` in `godot/export_presets.cfg` (currently `com.example.fightergame`) before publishing.
-   Provide release keystore credentials via Godot's env vars
-   (`GODOT_ANDROID_KEYSTORE_RELEASE_PATH/_USER/_PASSWORD`), never in the repo.
-   `godot --headless --path godot --export-release Android ../build/android/fightergame.apk`
-3. **Steam (Windows/Linux)**: `godot --headless --path godot --export-release Linux ../build/linux/fightergame.x86_64`
-   (or `Windows`). The desktop presets set the `steam` feature tag for later Steamworks integration (e.g. GodotSteam).
+`scripts/build_all.sh` builds Android (APK), Linux and Windows into `build/` (git-ignored); give platform names to
+build only some (`scripts/build_all.sh android`). The version lives only in `application/config/version` in
+`godot/project.godot`; the script copies it into the presets (Android versionCode = MAJOR*10000 + MINOR*100 + PATCH).
+
+One-time setup on a new machine: Godot 4.7.2 export templates in `~/.local/share/godot/export_templates/4.7.2.stable/`,
+the Android SDK (platform-tools + build-tools) and JDK 17, with their paths and a debug keystore in Godot's
+*Editor Settings → Export → Android*. Install on a USB-connected phone: `adb install -r build/android/fightergame-*.apk`.
+
+Before publishing: change `package/unique_name` (`com.example.fightergame` now; it can never change after the first
+Play upload) and set up the release keystore through Godot's env vars
+(`GODOT_ANDROID_KEYSTORE_RELEASE_PATH/_USER/_PASSWORD`), never in the repo. See `docs/RELEASE_PLAN.md` phase 6.
 
 ## Version 4: Skeleton2D route and the modern-Pakistan roster
 

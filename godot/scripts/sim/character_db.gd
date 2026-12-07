@@ -3,6 +3,7 @@ class_name CharacterDB
 extends RefCounted
 
 const DATA_DIR := "res://data/characters"
+const ROSTER_FILE := "res://data/roster.json"
 
 static var _cache: Dictionary = {}
 
@@ -35,3 +36,21 @@ static func ids() -> Array:
 	var k := load_all().keys()
 	k.sort()
 	return k
+
+## Character ids for the select screen: the release roster from data/roster.json, in its order, each fighter
+## replaced by its stand-in moveset until it has its own JSON. Fighters with neither are skipped.
+## all = true lists every loaded character instead (developer builds, --all-fighters).
+static func selectable_ids(all := false) -> Array:
+	if all:
+		return ids()
+	var roster = JSON.parse_string(FileAccess.get_file_as_string(ROSTER_FILE))
+	if typeof(roster) != TYPE_DICTIONARY:
+		push_error("CharacterDB: cannot read %s, showing every character" % ROSTER_FILE)
+		return ids()
+	var stand_ins: Dictionary = roster.get("stand_ins", {})
+	var out: Array = []
+	for id: String in roster.get("release", []):
+		var pick: String = id if load_all().has(id) else str(stand_ins.get(id, ""))
+		if load_all().has(pick) and not out.has(pick):
+			out.append(pick)
+	return out

@@ -8,7 +8,7 @@ the first unchecked item of the current phase and tick boxes when done. Read `RE
   (numpy/scipy/matplotlib added 2026-11-30 for `tools/rig_art/`; pivots.py needs a display for its click window).
   `conda run` does **not** forward stdin, so write scripts to files instead of piping heredocs to it.
 - Godot **4.7.2** binary is `godot` (~/.local/bin; reinstalled 2026-11-30 from the official release). Export templates
-  are **not** installed yet.
+  are installed (2026-12-07); Android SDK in ~/Android/Sdk, JDK 17. Build with `scripts/build_all.sh`.
 - A display is available (X/Wayland), so real screenshots work:
   `godot --path godot -- --autoplay --seed=4 --screenshot=/abs/path.png --shot-frame=300`
   (`--mode=0` = VS CPU with the touch UI if `--touch`; headless runs can't screenshot).

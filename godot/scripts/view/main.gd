@@ -9,6 +9,7 @@
 ##   --screenshot=PATH     save a PNG at frame --shot-frame=N (default 240) and quit
 ##   --quit-after=N        quit after N physics frames
 ##   --hitboxes            start with the F1 hitbox overlay on
+##   --all-fighters        list every character JSON, not just the release roster (data/roster.json)
 extends Node2D
 
 enum Screen { SELECT, FIGHT, PAUSED, RESULTS }
@@ -45,14 +46,14 @@ var args := {}
 func _ready() -> void:
 	GameInput.ensure_actions()
 	font = ThemeDB.fallback_font
-	char_ids = CharacterDB.ids()
+	for a in OS.get_cmdline_user_args():
+		var kv := a.trim_prefix("--").split("=", true, 1)
+		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	char_ids = CharacterDB.selectable_ids(args.has("all-fighters"))
 	stages = StageArt.list()
 	for id in char_ids:
 		var f := FighterSim.new(CharacterDB.get_character(id), 0, 1)
 		preview[id] = f
-	for a in OS.get_cmdline_user_args():
-		var kv := a.trim_prefix("--").split("=", true, 1)
-		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 
 	var layer := CanvasLayer.new()
 	add_child(layer)

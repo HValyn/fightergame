@@ -1,0 +1,5 @@
+{
+  "_doc": "Which fighters the select screen shows (docs/RELEASE_PLAN.md). 'release' is the launch roster in select-screen order. Until a fighter has its own data/characters/<id>.json, 'stand_ins' names the borrowed moveset to show in its place; fighters with neither are skipped. Run with --all-fighters to list every character JSON instead.",
+  "release": ["hamza", "ali", "bashir", "sana", "palwasha", "mahnaz"],
+  "stand_ins": {"hamza": "shadow", "ali": "ryokan", "bashir": "titan"}
+}

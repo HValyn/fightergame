@@ -155,16 +155,25 @@ character id in `data/characters/`.
 | `Cannot infer the type of "x"` | Replace `var x := ...` with `var x: TypeName = ...` |
 | New sprites don't show up | Run `pipeline.py process` (it re-imports), or open the editor once so it imports the PNGs |
 | Red error in the *Debugger* panel while playing | Click it to jump to the line. The game keeps running so you can inspect |
-| Export fails with "No export template found" | Editor → *Manage Export Templates* → *Download and Install* (one-time) |
+| Export fails with "No export template found" | Templates missing or for another Godot version: *Editor → Manage Export Templates → Download and Install* |
 
 ## 7. Exporting (making the actual game files)
 
-1. One-time: *Editor → Manage Export Templates → Download and Install*.
-2. *Project → Export…* shows the presets already set up: **Android**, **Linux**, **Windows**.
-3. Desktop (Steam builds): select Linux or Windows → *Export Project*. Output goes to `build/` (git-ignored).
-4. Android: also install Android Studio (for the SDK) and point *Editor → Editor Settings → Export → Android*
-   at the SDK. The editor's yellow warnings tell you exactly what's missing. Enable *Remote Debug →
-   Deploy to Android device* to run straight on a phone connected via USB.
+"Exporting" is Godot's word for building. Godot doesn't compile your game: it packs the project's files into a
+`.pck` archive and glues it to a prebuilt engine binary for each platform, the **export template**. That's why
+the templates must be installed once (`~/.local/share/godot/export_templates/4.7.2.stable/`, about 1 GB) and must
+match the editor version exactly.
 
-Steam itself (store page, Steamworks SDK, achievements) is a later step; the usual Godot route is the
-**GodotSteam** add-on.
+- **From the command line (what we use):** `scripts/build_all.sh` builds everything into `build/`;
+  `scripts/build_all.sh android` builds only the APK. It's like `python -m build`: one script, repeatable.
+- **From the editor:** *Project → Export…* shows the same three presets (**Android**, **Linux**, **Windows**);
+  they're stored in `godot/export_presets.cfg`, which is a plain text file you can diff.
+- **Android** additionally needs the Android SDK and JDK 17 (set in *Editor → Editor Settings → Export → Android*)
+  and a *keystore*, the key an APK is signed with. Debug builds use a throwaway debug key; the release key for Google
+  Play is created once in phase 6 and must never be lost (you can't update the app without it).
+- **On the phone:** enable USB debugging, connect the cable, then `adb install -r build/android/fightergame-*.apk`
+  (`adb` lives in `~/Android/Sdk/platform-tools/`). `adb logcat -s godot` shows the game's `print()` output, like
+  a terminal for the phone.
+- The version number lives only in `godot/project.godot` (`config/version`); the build script copies it into the
+  presets.
+

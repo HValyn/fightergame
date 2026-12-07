@@ -43,11 +43,11 @@ Estimates are in working sessions like the ones so far, not calendar dates.
 
 ### Phase 0: Shipping skeleton (1–2 sessions)
 Prove the whole path to a phone and a PC works *before* building content on top of it.
-- [ ] Install Godot export templates (4.7.2) and the Android SDK/JDK; create a debug keystore.
+- [x] Install Godot export templates (4.7.2) and the Android SDK/JDK; create a debug keystore.
 - [ ] Android debug build runs on the user's phone; measure fps in a CPU vs CPU match.
-- [ ] Windows and Linux builds run.
-- [ ] A build script (`scripts/build_all.sh`) produces all three builds; version number in one place.
-- [ ] Release-only roster filter: the select screen shows only the six.
+- [x] Windows and Linux builds export; the Linux build runs a full CPU match. (Windows build not run yet: no Windows PC here.)
+- [x] A build script (`scripts/build_all.sh`) produces all three builds; version number in one place.
+- [x] Release-only roster filter: the select screen shows only the six (`data/roster.json`, `--all-fighters` for all).
 - **Exit:** the current game is installed and playable on a real Android phone at a steady 60 fps.
 
 ### Phase 1: Game feel and sound (2–3 sessions)
@@ -142,4 +142,5 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines from `docs/STRATEGY.md`.
 
 ## Progress log
-- 2026-12-07: plan agreed. Steam replaced by itch.io for PC. Starting Phase 0.
+- 2026-12-07: plan agreed. Steam replaced by itch.io for PC. Phase 0: templates, build script, roster filter done;
+  debug APK builds (30 MB). Waiting for the user's phone.
