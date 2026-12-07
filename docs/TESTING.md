@@ -8,9 +8,9 @@ state of things.
 | Check | What it answers | Run it yourself |
 |---|---|---|
 | Python tests (prototype, sprite pipeline, rig art) | Do the Python tools still work? | `cd prototype && python -m pytest -q`, `python -m pytest -q tools/sprite_pipeline/tests tools/rig_art/tests` |
-| Godot simulation tests (`godot/tests/test_*.gd`, 65) | Does each rule/move do what its data says? | `scripts/run_godot_tests.sh` |
+| Godot simulation tests (`godot/tests/test_*.gd`, 74) | Does each rule/move do what its data says? | `scripts/run_godot_tests.sh` |
 | Soak, 50 matches with new seeds each run | Can any input sequence break the game? Is the state fully saveable (rollback)? | `godot --headless --path godot -s res://tools/soak.gd -- --matches=200 --seed=1` |
-| Frame-data audit | Which moves are unsafe, what punishes them, what combos exist, any infinites? | `godot --headless --path godot -s res://tools/frame_audit.gd -- --allow-infinites --out=/tmp/audit.md` |
+| Frame-data audit | Which moves are unsafe, what punishes them, what combos exist, any infinites? | `godot --headless --path godot -s res://tools/frame_audit.gd -- --out=/tmp/audit.md` |
 
 The soak and the audit write their reports into the run's **Summary** page on GitHub (Actions tab → the run),
 and as a downloadable `reports` artifact. **Nightly** (03:17 PKT) the soak plays 2,000 matches. Start a run by
@@ -50,27 +50,28 @@ cancel windows, hitstop, pushboxes and knockback exactly as the game does them.
 - **Infinites**: when a combo returns to a move it already used, the audit tries to repeat that pattern three
   more times. If it can, it's an infinite.
 
-## Known issues (found by these tools, waiting for a design decision)
+## Known issues (found by these tools, not fixed yet)
 
-1. **Drawn rounds can repeat forever.** A drawn round scores for nobody, so two players who never land a hit
-   (or an idle opponent online) never finish the match. Seen in ~10 % of random-input soak matches. The soak
-   reports these as known issues instead of failures. Common fixes: a draw gives both players a round win (and
-   a final-round draw ends the match as a draw), or a draw is decided by damage dealt / a sudden-death round.
-2. **Corner infinites for every character.** `chain_cancel` only forbids a move cancelling into *itself*, so
-   two light moves cancel into each other forever (Ryokan, Titan, Shadow). Shadow's Fast Jab also *links* into
-   itself (+3 on hit, 2-frame startup), and throws can grab an opponent who's still in hitstun (Shadow Grab
-   loops). Common fixes: chains only go to a stronger button (light > heavy), a limit on chain length or on
-   reusing a move in one combo, throws can't grab a stunned opponent, and hitstun decay. CI runs the audit
-   with `--allow-infinites` until this is decided; then drop the flag so new infinites fail the build.
-3. **Every normal is minus on block, and almost all are punishable**, jabs included (e.g. Ryokan's jab −4,
+1. **Every normal is minus on block, and almost all are punishable**, jabs included (e.g. Ryokan's jab −4,
    punished by a jab). Blocking is heavily rewarded. Worth settling while designing the 16 movesets.
-4. **The F1 overlay shows the wrong frame advantage.** It uses `hitstun − recovery` / `blockstun − recovery`,
+2. **The F1 overlay shows the wrong frame advantage.** It uses `hitstun − recovery` / `blockstun − recovery`,
    which ignores the active frames and the order of updates: the jab shows +6 / +0 but is really +2 / −4.
    The audit's measured numbers are the right ones.
-5. Fighters with an odd width (Titan, 75 px) are clamped at a whole-number half width by `fighter_sim.gd` and a
+3. **Titan's corner combos are weak** (16–18 damage) since corner pushback: his big knockback now pushes him out
+   of range. Tune when his moveset is redone.
+4. Fighters with an odd width (Titan, 75 px) are clamped at a whole-number half width by `fighter_sim.gd` and a
    fractional one by the pushbox code: half a pixel, harmless, noted so nobody chases it.
 
+`frame_audit.gd --allow-infinites` still exists for experiments, but CI no longer uses it: any infinite fails.
+
 ## Fixed by this work
+- **Drawn rounds could repeat forever** (nobody scored on a draw; ~10 % of random-input soak matches never
+  ended). A drawn round (equal health at time-out, or a double KO) now counts for both players; if both reach
+  2 rounds together the match is a draw (`MatchSim.match_over` with `match_winner == 0`).
+- **Corner infinites for every character.** Three causes, three rules: a chain can't reuse a move
+  (`FighterSim.chain_used`), throws can't grab a fighter in hitstun/knockdown/blockstun, and the attacker is
+  pushed back when the defender is within 40 px of the wall (`pushback_vel`, 1.5 × the move's knockback,
+  decaying). The audit now finds none and CI fails on any new one. Tests: `tests/test_rules.gd`.
 - **P1's hits never reached the view.** Hit/block events are written onto the defender while the attacker
   updates, and P2's own update cleared them in the same frame. So P1's melee hits on P2 had no sparks or screen
   shake (P2's hits on P1 were fine), and sound would have had the same problem. `MatchSim.step()` now clears the

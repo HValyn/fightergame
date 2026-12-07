@@ -9,6 +9,10 @@ const COYOTE_TIME_FRAMES := 3
 const TELEPORT_BEHIND_GAP := 70.0
 const AIRBORNE_HOP_VY := -7.0
 const AIRBORNE_HOP_VX := 4.0
+## Corner pushback: when the defender has its back to the wall, the attacker slides back instead.
+const CORNER_RANGE := 40.0            # defender this close to the wall counts as cornered
+const CORNER_PUSHBACK := 1.5          # x the move's knockback_x, initial attacker speed
+const PUSHBACK_DECAY := 0.85
 
 var character: CharacterData
 var player_id := 1
@@ -40,6 +44,7 @@ var armor_hits_remaining := 0
 var projectile_spawned := false
 var projectile_active := false        # set by MatchSim: do I own a live projectile?
 var pending_projectile: AttackData = null   # MatchSim collects this after update()
+var chain_used: Array[String] = []    # moves used in the current chain: a chain can't reuse one
 
 # stun
 var hitstop_frames := 0
@@ -71,6 +76,7 @@ var coyote_time_remaining := 0
 var was_grounded_last_frame := true
 var dash_timer := 0
 var dash_speed := 0.0
+var pushback_vel := 0.0               # attacker pushed off a cornered defender (decays every frame)
 var jumps_remaining := 1
 var air_dash_used := false
 
@@ -291,7 +297,11 @@ func _resolve_and_start(inp: InputFrame) -> bool:
 	return false
 
 
-func start_attack(a: AttackData) -> void:
+func start_attack(a: AttackData, from_cancel := false) -> void:
+	if from_cancel:
+		chain_used.append(a.id)
+	else:
+		chain_used = [a.id]
 	current_attack = a
 	attack_frame = 0
 	_set_state(FT.State.ATTACK_STARTUP)
@@ -320,7 +330,7 @@ func _cancel_allowed(cur: AttackData, nxt: AttackData) -> bool:
 		return cur.has("super_cancel")
 	if nxt.move_type == FT.MoveType.SPECIAL:
 		return cur.has("special_cancel")
-	return cur.has("chain_cancel") and nxt != cur
+	return cur.has("chain_cancel") and not chain_used.has(nxt.id)
 
 
 func _update_attack(opponent: FighterSim, _frame: int) -> void:
@@ -365,7 +375,7 @@ func _update_attack(opponent: FighterSim, _frame: int) -> void:
 		if candidate:
 			var nxt := resolve_attack(candidate)
 			if nxt and _cancel_allowed(a, nxt):
-				start_attack(nxt)
+				start_attack(nxt, true)
 				return
 
 	if attack_frame >= recovery_end:
@@ -409,6 +419,8 @@ func _after_contact(opponent: FighterSim, a: AttackData, r: Dictionary) -> void:
 	if result == FT.HitResult.WHIFF:
 		return
 	has_hit_opponent = true
+	if result != FT.HitResult.ARMOR and not a.is_projectile():
+		_corner_pushback(opponent, a)
 	match result:
 		FT.HitResult.HIT:
 			hitstop_frames = a.hitstop
@@ -432,6 +444,14 @@ func _after_contact(opponent: FighterSim, a: AttackData, r: Dictionary) -> void:
 			last_frame_advantage = 0
 			add_meter(2)
 	frame_adv_timer = 60
+
+
+func _corner_pushback(opponent: FighterSim, a: AttackData) -> void:
+	var dir := 1 if opponent.pos_x >= pos_x else -1        # direction from me to the defender
+	var ohw := opponent.character.width / 2.0
+	var room := (FT.SCREEN_W - ohw - opponent.pos_x) if dir > 0 else (opponent.pos_x - ohw)
+	if room < CORNER_RANGE:
+		pushback_vel = -dir * a.knockback_x * CORNER_PUSHBACK
 
 
 ## Called by projectiles: same bookkeeping as a melee contact.
@@ -495,6 +515,9 @@ func receive_attack(a: AttackData, source_x: float, source_facing: int, scaling:
 		return {"result": FT.HitResult.WHIFF, "damage": 0}
 	var dir_from_source := 1 if pos_x >= source_x else -1
 	var is_throw := a.is_throw()
+	# Throws can't grab a fighter who is reeling (hitstun, knockdown, blockstun): no throw loops.
+	if is_throw and (FT.stunned(state) or state == FT.State.BLOCKSTUN):
+		return {"result": FT.HitResult.WHIFF, "damage": 0}
 
 	if not is_throw and is_block_correct(a, source_x, source_facing):
 		if a.chip > 0:
@@ -578,8 +601,9 @@ func _update_knockdown() -> void:
 func _apply_physics() -> void:
 	if not is_grounded:
 		vel_y += character.gravity
-	pos_x += vel_x
+	pos_x += vel_x + pushback_vel
 	pos_y += vel_y
+	pushback_vel = 0.0 if absf(pushback_vel) < 0.1 else pushback_vel * PUSHBACK_DECAY
 	if pos_y > FT.GROUND_Y:
 		pos_y = FT.GROUND_Y
 		vel_y = 0.0
@@ -667,6 +691,8 @@ func reset(px: float) -> void:
 	combo_damage = 0
 	last_hit_frame = -999
 	dash_timer = 0
+	pushback_vel = 0.0
+	chain_used.clear()
 	knockdown_timer = 0
 	is_blocking = false
 	block_direction = 0

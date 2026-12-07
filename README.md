@@ -52,15 +52,16 @@ left half of the screen, P/K/S/H buttons on the right, pause button top centre, 
 | heavy + forward/back (no button) | dash / back dash (back dash has invincible frames) |
 | up in the air (Shadow) | double jump; heavy in the air = air dash |
 
-Matches are best of 3, 99-second rounds; on time-out the fighter with more health wins the round.
+Matches are best of 3, 99-second rounds; on time-out the fighter with more health wins the round. A drawn round
+(equal health, or a double KO) counts for both fighters, so a match can end in a draw.
 
 ## Tests
 
 ```bash
-scripts/run_godot_tests.sh                                       # 65 simulation tests (Godot, headless)
+scripts/run_godot_tests.sh                                       # 74 simulation tests (Godot, headless)
 scripts/run_godot_tests.sh test_blocking                         # filter by file / test name
 godot --headless --path godot -s res://tools/soak.gd -- --matches=200        # invariant + rollback soak
-godot --headless --path godot -s res://tools/frame_audit.gd -- --allow-infinites   # frame-data audit report
+godot --headless --path godot -s res://tools/frame_audit.gd -- --out=/tmp/audit.md     # frame-data audit report
 cd prototype && conda run -n pygame python -m pytest -q          # 43 prototype tests
 conda run -n pygame python -m pytest -q tools/sprite_pipeline/tests tools/rig_art/tests   # art pipeline tests
 ```

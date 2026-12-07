@@ -36,8 +36,7 @@ Read `README.md` first for layout, commands and controls. The user knows Python 
 - `godot/tools/soak_runner.gd` = invariant fuzzing; `godot/tools/frame_lab.gd` = moves measured in the real sim
   (advantage, punishers, combo + infinite search). Measure, don't compute: the JSON formulas are off (see the
   F1 overlay issue in docs/TESTING.md).
-- Known issues are listed in docs/TESTING.md and are reported, not failed (draw loops; corner infinites via
-  `--allow-infinites` in CI). Remove the allowance when they're fixed.
+- Known issues are listed in docs/TESTING.md. The audit fails CI on any infinite combo (no `--allow-infinites`).
 - Locally the Godot binary may not be on PATH in cloud sessions: `GODOT=/path/to/godot scripts/run_godot_tests.sh`.
 
 ## Gameplay decisions (made while fixing the prototype; tests encode them)
@@ -46,6 +45,11 @@ Read `README.md` first for layout, commands and controls. The user knows Python 
 - Specials need a fresh button press; the motion must finish within 8 frames of the press and is consumed after use.
 - Cancels need a fresh/buffered press inside the cancel window, only after the attack connected.
 - Hitstop freezes both fighters; knockback applies after it.
+- Draws: a drawn round (time-out with equal health, double KO) counts for both players; both at 2 = drawn match
+  (`match_over`, `match_winner == 0`). Matches always end within 3 rounds.
+- Anti-infinite rules: a chain can't reuse a move (`chain_used`, reset by any attack started from neutral);
+  throws whiff on a fighter in hitstun/knockdown/blockstun; corner pushback moves the attacker when the defender
+  is within `CORNER_RANGE` of the wall.
 - Godot-only additions (the prototype declared these properties but ignored them): projectiles (one per player,
   opposing ones cancel), `invincible_startup`, `invincible_all`, `low_profile` (evades HIGH), `armor`
   (`armor_hits` per move, takes damage but no stun), `teleport_behind`, `airborne` hop, back-dash invincibility.
@@ -70,7 +74,7 @@ Read `README.md` first for layout, commands and controls. The user knows Python 
 - Loose garments (kameez hems, shalwar, ghagra, chadar, turban tails) need Polygon2D + bone weights or jiggle bones.
 
 ## History
-- 2026-11-30: test harness (soak, rollback check, frame-data audit, CI). Fixed the P1 hit-events bug. Found the
-  draw loop and the corner infinites (not fixed: design decisions pending).
+- 2026-11-30: test harness (soak, rollback check, frame-data audit, CI). Fixed the P1 hit-events bug. Then fixed
+  the draw loop (draw counts for both, drawn match possible) and the corner infinites (rules above).
 - 2026-11-21: prototype bugs fixed (commit 60ac7f4). Same day, Godot port, view, tests, pipeline and docs
   written on branch `version3-godot`. The session froze once mid-port; `fighter_sim.gd` was empty afterwards and was rewritten.

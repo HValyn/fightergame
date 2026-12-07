@@ -65,11 +65,6 @@ func play(match_seed: int, only_chars: Array = []) -> bool:
 
 	while m.phase != MatchSim.Phase.MATCH_OVER:
 		if m.frame >= MAX_MATCH_FRAMES:
-			if draws > 0:
-				# KNOWN ISSUE: a drawn round scores for nobody, so draws can repeat forever (two players who
-				# never land a hit, or an idle opponent). Needs a rule decision; see the PR / docs/TESTING.md.
-				known_issues.append("%s: %d drawn rounds, match still going after round %d" % [tag, draws, m.current_round])
-				return true
 			return _fail(tag, m, "match did not finish within %d frames" % MAX_MATCH_FRAMES)
 		if m.frame == next_rollback:
 			snap = SimState.capture(m)
