@@ -149,6 +149,18 @@ the CPU parries slow attacks and sometimes stands in the stance under pressure; 
 wall-bounce projectile (Palwasha: `bounces`, `back`, rear guard), tether pull (Hamza's charkhi = a projectile with negative knockback, no sim change), supers spending meter
 (meter now carries between rounds), zero-damage moves (teleports) never connect.
 
+### Phase 2R: Art and moveset redo (added 2026-12-08, before Phase 3; plan in `docs/REDO_PLAN.md`)
+After playing the Phase 1.5 build the user judged the fighters **cut-and-paste looking** and the **movesets too
+similar**. Phase 2's ◐ marks stay as history, but the six are redone. Recommended route: 3D models from one Flow
+model sheet per fighter → rigged, motion-captured clips → toon-rendered 2D sprites (consistent frames, real motion,
+cloth), behind a go/no-go pilot. Movesets: one signature mechanic per fighter, same direction = same role.
+- [ ] Fighter briefs: one page per fighter (signature, auto combo, 4 specials, super, movement, clip list). User reviews.
+- [ ] Art pilot: Hamza as a toon-rendered 3D model in game (6 clips) + side-by-side screenshot. **User decides.**
+- [ ] New sim features for the movesets (command grab, hold-to-charge, air specials/air combo, run, wall/ground
+      bounce, projectile catch), with tests and the soak.
+- [ ] Per fighter (Hamza, Bashir, Ali, Sana, Palwasha, Mahnaz): new JSON, model, clips, render, audit, CPU tuning.
+- [ ] Then the Phase 2 leftovers: voice grunts (on hold until the redo), ending images.
+
 ### Phase 3: Modes and menus (3–4 sessions)
 - [ ] Title screen, main menu, character select with portraits, stage select, VS splash screen.
 - [ ] Story mode, all six fighters, as a **journey** (user's picture: an old side-scroller, walking screen to screen
@@ -223,6 +235,10 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines from `docs/STRATEGY.md`.
 
 ## Progress log
+- 2026-12-08 (late) **Next session starts here:** Phase 2R, item 1 (fighter briefs from the identity table in
+  `docs/REDO_PLAN.md`), then the Hamza art pilot (needs Blender installed and one Flow model-sheet image from the
+  user). The user played the build on the phone: feels OK, but the art looks cut-and-paste and the movesets too
+  similar → new Phase 2R. Voice grunts on hold. Test-build distribution written up in `docs/TESTERS.md`.
 - 2026-12-08 (end of session) **Next session starts here:** (1) install the latest APK on the user's phone
   (`adb install -r build/android/fightergame-0.1.0.apk`, rebuild first) and run the Phase 1.5 exit test with the user
   and their daughter; (2) voice grunts (offer a recording script for the user's family; synthesized placeholders

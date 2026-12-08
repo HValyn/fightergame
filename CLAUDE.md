@@ -91,6 +91,11 @@ the first unchecked item of the current phase and tick boxes when done. Read `RE
   `build_rig.py <id>` (it re-encodes every PNG: restore the untouched ones with git checkout to keep the diff small).
   `props.strike` in `data/poses/<rig>.json` makes `hitbox_check` measure along the prop (Palwasha's racquet).
 
+## Art and moveset redo (Phase 2R, 2026-12-08)
+- **`docs/REDO_PLAN.md`** replaces the cutout rig as the art direction if the Hamza pilot passes: 3D model → toon
+  render → sprites through the existing `sprite_set.gd` manifest. Until then the rigs below are what ships.
+- Sending builds to testers: `docs/TESTERS.md`. Back up the debug keystore (updates need the same key).
+
 ## Rig art (version 4)
 - **Start with `docs/RIG_PLAN.md`**: decisions, data layout, and the ordered implementation steps.
 - `tools/rig_art/roster.toml` is the source of truth for the 16-fighter roster (province × urban/rural × male/female)
