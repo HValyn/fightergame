@@ -40,6 +40,8 @@ jobs:
         run: python -m pytest -q tools/sprite_pipeline/tests
       - name: Rig art tests
         run: python -m pytest -q tools/rig_art/tests
+      - name: Model-sheet prompt tests
+        run: python -m pytest -q tools/model_art/tests
 
   godot:
     name: Godot (sim tests, soak, frame-data audit)

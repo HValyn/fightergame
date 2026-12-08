@@ -236,8 +236,8 @@ simple tournament/lobby features · golden replay tests and visual baselines fro
 
 ## Progress log
 - 2026-12-08 (late) **Next session starts here:** Phase 2R, item 1 (fighter briefs from the identity table in
-  `docs/REDO_PLAN.md`), then the Hamza art pilot (needs Blender installed and one Flow model-sheet image from the
-  user). The user played the build on the phone: feels OK, but the art looks cut-and-paste and the movesets too
+  `docs/REDO_PLAN.md`), then the Hamza art pilot (needs Blender installed and Hamza's model sheet from the user:
+  prompts in `tools/model_art/MODEL_PROMPTS.md`, images go in `tools/model_art/model_raw/hamza/`). The user played the build on the phone: feels OK, but the art looks cut-and-paste and the movesets too
   similar → new Phase 2R. Voice grunts on hold. Test-build distribution written up in `docs/TESTERS.md`.
 - 2026-12-08 (end of session) **Next session starts here:** (1) install the latest APK on the user's phone
   (`adb install -r build/android/fightergame-0.1.0.apk`, rebuild first) and run the Phase 1.5 exit test with the user
