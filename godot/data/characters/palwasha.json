@@ -1,0 +1,415 @@
+{
+ "id": "palwasha",
+ "name": "Palwasha",
+ "subtitle": "Off the Back Wall",
+ "body_style": "slim",
+ "notes": "Peshawar. Squash champion and zoner. Racquet strikes (punch button) reach further than her kicks. Boast sends the ball to the far wall and back, so it can hit from behind (block it holding toward her). Back Wall Drive is hit behind her, comes off her own wall and flies past her: a delayed shot. Her deliberate break from the frame targets: Back Wall Drive is plus at any range once the ball is out. Frame targets: docs/RELEASE_PLAN.md.",
+ "stats": {
+  "max_health": 95,
+  "walk_speed": 5.2,
+  "jump_force": -18.0,
+  "gravity": 0.8,
+  "forward_dash_speed": 12.0,
+  "back_dash_speed": 9.0,
+  "dash_duration": 12,
+  "back_dash_duration": 15,
+  "back_dash_invincible_frames": 5,
+  "width": 52,
+  "height": 120,
+  "crouch_height": 76,
+  "head_radius": 18
+ },
+ "colors": {
+  "body": "#f2f2ee",
+  "body_dark": "#2f8f5b",
+  "limb": "#1b1b1f",
+  "accent": "#2fbf71",
+  "eye": "#2b1a10",
+  "outline": "#000000"
+ },
+ "has_air_dash": false,
+ "has_double_jump": false,
+ "armor_hits": 0,
+ "normals": [
+  {
+   "id": "palwasha_lp_high",
+   "name": "Volley Tap",
+   "button": "punch",
+   "height": "mid",
+   "move_type": "normal",
+   "damage": 5,
+   "chip": 1,
+   "startup": 4,
+   "active": 2,
+   "recovery": 7,
+   "hitstun": 13,
+   "blockstun": 10,
+   "knockback_x": 1.5,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 54,
+    "h": 20,
+    "x": 0,
+    "y": 0
+   },
+   "hitstop": 6,
+   "cancel_window": 6,
+   "properties": [
+    "chain_cancel",
+    "special_cancel"
+   ],
+   "heavy": false
+  },
+  {
+   "id": "palwasha_lp_low",
+   "name": "Drop Shot",
+   "button": "punch",
+   "height": "low",
+   "move_type": "normal",
+   "damage": 4,
+   "chip": 1,
+   "startup": 5,
+   "active": 2,
+   "recovery": 7,
+   "hitstun": 13,
+   "blockstun": 10,
+   "knockback_x": 1.5,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 56,
+    "h": 18,
+    "x": 0,
+    "y": 38
+   },
+   "hitstop": 6,
+   "cancel_window": 6,
+   "properties": [
+    "chain_cancel",
+    "special_cancel"
+   ],
+   "heavy": false
+  },
+  {
+   "id": "palwasha_hp_straight",
+   "name": "Forehand Drive",
+   "button": "punch",
+   "height": "mid",
+   "move_type": "normal",
+   "damage": 11,
+   "chip": 2,
+   "startup": 9,
+   "active": 3,
+   "recovery": 13,
+   "hitstun": 18,
+   "blockstun": 13,
+   "knockback_x": 4.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 68,
+    "h": 28,
+    "x": 0,
+    "y": 0
+   },
+   "hitstop": 9,
+   "cancel_window": 8,
+   "properties": [
+    "special_cancel",
+    "super_cancel"
+   ],
+   "heavy": true
+  },
+  {
+   "id": "palwasha_hp_high",
+   "name": "Overhead Smash",
+   "button": "punch",
+   "height": "overhead",
+   "move_type": "normal",
+   "damage": 12,
+   "chip": 2,
+   "startup": 15,
+   "active": 3,
+   "recovery": 16,
+   "hitstun": 22,
+   "blockstun": 16,
+   "knockback_x": 4.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 56,
+    "h": 30,
+    "x": 0,
+    "y": -25
+   },
+   "hitstop": 9,
+   "cancel_window": 0,
+   "properties": [],
+   "heavy": true
+  },
+  {
+   "id": "palwasha_lk_straight",
+   "name": "Court Kick",
+   "button": "kick",
+   "height": "mid",
+   "move_type": "normal",
+   "damage": 6,
+   "chip": 1,
+   "startup": 5,
+   "active": 3,
+   "recovery": 8,
+   "hitstun": 15,
+   "blockstun": 11,
+   "knockback_x": 2.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 42,
+    "h": 26,
+    "x": 0,
+    "y": 0
+   },
+   "hitstop": 6,
+   "cancel_window": 6,
+   "properties": [
+    "chain_cancel",
+    "special_cancel"
+   ],
+   "heavy": false
+  },
+  {
+   "id": "palwasha_lk_low",
+   "name": "Lunge Tap",
+   "button": "kick",
+   "height": "low",
+   "move_type": "normal",
+   "damage": 5,
+   "chip": 1,
+   "startup": 6,
+   "active": 3,
+   "recovery": 9,
+   "hitstun": 16,
+   "blockstun": 12,
+   "knockback_x": 2.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 46,
+    "h": 24,
+    "x": 0,
+    "y": 35
+   },
+   "hitstop": 6,
+   "cancel_window": 6,
+   "properties": [
+    "chain_cancel",
+    "special_cancel"
+   ],
+   "heavy": false
+  },
+  {
+   "id": "palwasha_hk_straight",
+   "name": "Push Kick",
+   "button": "kick",
+   "height": "mid",
+   "move_type": "normal",
+   "damage": 13,
+   "chip": 2,
+   "startup": 11,
+   "active": 4,
+   "recovery": 15,
+   "hitstun": 21,
+   "blockstun": 15,
+   "knockback_x": 6.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 52,
+    "h": 30,
+    "x": 0,
+    "y": 0
+   },
+   "hitstop": 9,
+   "cancel_window": 8,
+   "properties": [
+    "special_cancel"
+   ],
+   "heavy": true
+  },
+  {
+   "id": "palwasha_hk_low",
+   "name": "Nick Sweep",
+   "button": "kick",
+   "height": "low",
+   "move_type": "normal",
+   "damage": 10,
+   "chip": 2,
+   "startup": 10,
+   "active": 4,
+   "recovery": 22,
+   "hitstun": 20,
+   "blockstun": 16,
+   "knockback_x": 4.0,
+   "knockback_y": -6.0,
+   "hitbox": {
+    "w": 60,
+    "h": 22,
+    "x": 0,
+    "y": 40
+   },
+   "hitstop": 9,
+   "cancel_window": 0,
+   "properties": [
+    "launcher"
+   ],
+   "heavy": true
+  }
+ ],
+ "specials": [
+  {
+   "name": "Boast",
+   "motion": "qcf",
+   "button": "punch",
+   "meter_cost": 0,
+   "is_super": false,
+   "attack": {
+    "id": "palwasha_boast",
+    "name": "Boast",
+    "button": "special",
+    "height": "mid",
+    "move_type": "special",
+    "damage": 8,
+    "chip": 2,
+    "startup": 13,
+    "active": 1,
+    "recovery": 21,
+    "hitstun": 18,
+    "blockstun": 12,
+    "knockback_x": 6.0,
+    "knockback_y": 0.0,
+    "hitbox": {
+     "w": 30,
+     "h": 30,
+     "x": 0,
+     "y": 0
+    },
+    "hitstop": 8,
+    "cancel_window": 0,
+    "properties": [
+     "projectile"
+    ],
+    "projectile": {
+     "speed": 8.0,
+     "lifetime": 280,
+     "y_offset": -70,
+     "bounces": 1
+    }
+   }
+  },
+  {
+   "name": "Back Wall Drive",
+   "motion": "qcb",
+   "button": "punch",
+   "meter_cost": 0,
+   "is_super": false,
+   "attack": {
+    "id": "palwasha_back_wall",
+    "name": "Back Wall Drive",
+    "button": "special",
+    "height": "mid",
+    "move_type": "special",
+    "damage": 9,
+    "chip": 2,
+    "startup": 12,
+    "active": 1,
+    "recovery": 19,
+    "hitstun": 18,
+    "blockstun": 13,
+    "knockback_x": 6.0,
+    "knockback_y": 0.0,
+    "hitbox": {
+     "w": 30,
+     "h": 30,
+     "x": 0,
+     "y": 0
+    },
+    "hitstop": 8,
+    "cancel_window": 0,
+    "properties": [
+     "projectile"
+    ],
+    "projectile": {
+     "speed": 10.0,
+     "lifetime": 300,
+     "y_offset": -60,
+     "bounces": 1,
+     "back": true
+    }
+   }
+  },
+  {
+   "name": "Racquet Rise",
+   "motion": "dpf",
+   "button": "punch",
+   "meter_cost": 0,
+   "is_super": false,
+   "attack": {
+    "id": "palwasha_racquet_rise",
+    "name": "Racquet Rise",
+    "button": "special",
+    "height": "mid",
+    "move_type": "special",
+    "damage": 12,
+    "chip": 2,
+    "startup": 5,
+    "active": 5,
+    "recovery": 26,
+    "hitstun": 26,
+    "blockstun": 8,
+    "knockback_x": 3.0,
+    "knockback_y": -12.0,
+    "hitbox": {
+     "w": 45,
+     "h": 60,
+     "x": 0,
+     "y": -35
+    },
+    "hitstop": 10,
+    "cancel_window": 0,
+    "properties": [
+     "invincible_startup",
+     "launcher"
+    ]
+   }
+  },
+  {
+   "name": "Match Point",
+   "motion": "double_qcf",
+   "button": "punch",
+   "meter_cost": 100,
+   "is_super": true,
+   "attack": {
+    "id": "palwasha_super",
+    "name": "Match Point",
+    "button": "special",
+    "height": "mid",
+    "move_type": "special",
+    "damage": 30,
+    "chip": 6,
+    "startup": 5,
+    "active": 12,
+    "recovery": 28,
+    "hitstun": 40,
+    "blockstun": 20,
+    "knockback_x": 6.0,
+    "knockback_y": -15.0,
+    "hitbox": {
+     "w": 75,
+     "h": 80,
+     "x": 0,
+     "y": -20
+    },
+    "hitstop": 14,
+    "cancel_window": 0,
+    "properties": [
+     "invincible_startup",
+     "launcher"
+    ]
+   }
+  }
+ ]
+}

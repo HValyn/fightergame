@@ -76,8 +76,8 @@ weighs heavily here; fireball + uppercut fighters do well against it.
 4. Fighters with an odd width (Titan, 75 px) are clamped at a whole-number half width by `fighter_sim.gd` and a
    fractional one by the pushbox code: half a pixel, harmless, noted so nobody chases it.
 
-5. **CPU balance (2026-12-08, 24 seeds):** Ali wins ~82 % of CPU matches and Hamza ~22 %; Sana and Bashir sit near
-   50 %. Ali's fireball + uppercut suit the CPU; Hamza's light damage vs his 85 health does not. Retune in Phase 5
+5. **CPU balance (2026-12-08, 24 seeds, five fighters):** Ali wins ~75 % of CPU matches, Palwasha ~61 %, Hamza
+   ~24 %; Sana and Bashir sit near 45 %. Ali's fireball + uppercut suit the CPU; Hamza's light damage vs his 85 health does not. Retune in Phase 5
    with all six fighters in (or earlier if Arcade feels lopsided).
 
 `frame_audit.gd --allow-infinites` still exists for experiments, but CI no longer uses it: any infinite fails.

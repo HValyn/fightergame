@@ -84,3 +84,24 @@ should look like itself: busy, bright, sea air, rickshaws and motorbikes everywh
 4. `sana_4.png`: Sunset at Sea View beach, Karachi, the sky orange and pink over the water. Twenty women on
    motorbikes ride together along the seafront road, Sana in front, cars and rickshaws pulled aside, people on the
    promenade waving. Wide shot. The most triumphant image of the set.
+
+## Palwasha (`palwasha_1.png` ... `palwasha_4.png`)
+
+Attach Palwasha's `reference.jpg`. Keep her look exact: dark hair tied back under a black sports headwrap,
+white-and-green squash polo, black track pants with white side stripes, white court shoes, white wristband, squash
+racquet. Peshawar should look warm and everyday: old city brick, chinar trees, busy streets. No real players named
+or pictured.
+
+1. `palwasha_1.png`: Night at a crowded festival (mela) ground, strings of warm bulbs, a ring of cheering people.
+   Palwasha stands in the middle, out of breath and determined, a simple brass trophy raised in one hand and her
+   squash racquet in the other. Low camera looking up at her.
+2. `palwasha_2.png`: Inside an old squash club in Peshawar in daylight: a single white-walled court with a red tin
+   line, workers in shalwar kameez replastering the cracked back wall, new lights being fitted above. Palwasha
+   stands on the court with a bucket of squash balls, smiling at an elderly club caretaker. Hopeful, warm.
+3. `palwasha_3.png`: Dawn on the restored court, soft early light. A long line of schoolgirls (some in school
+   uniforms with headscarves, some in tracksuits) holds racquets of all kinds; Palwasha, crouched at the front,
+   feeds a ball to a small girl mid-swing. Energetic, encouraging.
+4. `palwasha_4.png`: An international squash final on a glass court in a big modern arena, bright lights, a packed
+   crowd with a few green-and-white Pakistan flags. Palwasha in mid-swing hits a winning shot off the back wall;
+   in the front row, a group of teenage girls in matching green tracksuits jump to their feet, cheering. The most
+   triumphant image of the set.

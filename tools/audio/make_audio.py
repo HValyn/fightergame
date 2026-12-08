@@ -263,6 +263,24 @@ def sfx_all() -> dict[str, np.ndarray]:
     out["projectile"] = normalize(fade_out(mix((whirr, 1.0), (tone, 1.0)) * np.minimum(1, t / 0.02)
                                            * np.exp(-t / 0.25)), 0.7)
 
+    r = R(16)  # squash: racquet strings hitting the ball (a bright "pock" with a short string ring)
+    dur = 0.18
+    t = t_axis(dur)
+    pock = band(noise(dur, r), 1500, 6000) * env_exp(dur, 0.004)
+    ring = np.sin(2 * np.pi * 1150 * t) * env_exp(dur, 0.035) * 0.5 + np.sin(2 * np.pi * 2310 * t) * env_exp(dur, 0.02) * 0.25
+    body = sweep_sine(dur, 520, 380, 0.01) * env_exp(dur, 0.012)
+    out["ball_hit"] = normalize(fade_out(mix((pock, 1.0), (ring, 0.8), (body, 0.7))), 0.7)
+
+    r = R(17)  # squash: ball off the wall (a hollow "tok", lower than the racquet, with a little room echo)
+    dur = 0.3
+    tok = mix((band(noise(dur, r), 600, 3000) * env_exp(dur, 0.006), 1.0),
+              (sweep_sine(dur, 420, 260, 0.015) * env_exp(dur, 0.02), 0.9),
+              (sweep_sine(dur, 160, 120, 0.03) * env_exp(dur, 0.03), 0.5))
+    buf = np.zeros(int(0.35 * SR))
+    place(buf, tok, 0.0)
+    place(buf, lowpass(tok, 2000), 0.045, 0.25)
+    out["ball_bounce"] = normalize(fade_out(buf), 0.65)
+
     r = R(13)  # throw: grab (cloth bunching) before the slam
     out["grab"] = normalize(fade_out(mix((band(noise(0.15, r), 400, 2500) * env_exp(0.15, 0.04), 1.0),
                                          (sweep_sine(0.15, 300, 150, 0.02) * env_exp(0.15, 0.03), 0.6))), 0.7)

@@ -121,7 +121,8 @@ func _handle_projectile(me: FighterSim, frame: int, projectiles: Array[Projectil
 		var block_p := float(cfg["block_chance"])
 		if frames_to_hit < float(cfg["reaction_frames"]):
 			block_p *= 0.5
-		if gap >= PROJECTILE_JUMP_MIN and r < float(cfg["aggression"]) * 0.45:
+		var from_front := (threat.pos_x > me.pos_x) == me.facing_right
+		if from_front and gap >= PROJECTILE_JUMP_MIN and r < float(cfg["aggression"]) * 0.45:
 			_threat_plan = 2
 		elif r < block_p:
 			_threat_plan = 1
@@ -143,7 +144,8 @@ func _handle_projectile(me: FighterSim, frame: int, projectiles: Array[Projectil
 			return InputFrame.parse("up+" + fwd)
 	if _threat_plan == 1 and me.is_grounded:
 		var inp := InputFrame.new()
-		if me.facing_right: inp.left = true
+		# hold away from the ball by position: one coming back off the wall behind me is blocked holding forward
+		if threat.pos_x > me.pos_x: inp.left = true
 		else: inp.right = true
 		behavior = Behavior.BLOCK
 		return inp

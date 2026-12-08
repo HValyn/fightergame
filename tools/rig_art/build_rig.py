@@ -13,6 +13,8 @@ Needs cut.py and pivots.py done for the fighter. Writes
 Rest pose = standing upright: every limb bone points straight down, head/chest/pelvis/foot stay as drawn.
 Limb textures are pre-rotated so that in the rest pose every bone angle is 0, and poses are angle offsets.
 All parts share one scale (the fighter's stats.height x supersample), times a part's optional "scale".
+A cloth/prop part's optional "rotate" (degrees, counter-clockwise on screen) in pivots.json turns its texture
+around its first point, e.g. 180 for a racquet drawn head-up that should stick out past the fingers.
 
 rig.json (texture px; multiply by "scale" for world px; +y is down, the fighter faces +x):
 {
@@ -110,6 +112,11 @@ def prepared_part(part: str, entry: dict, piece_dir: Path, k: float):
     pts = [[x - bbox[0], y - bbox[1]] for x, y in entry["points"]]
     if part in POINT_DOWN and len(pts) >= 2:
         img, pts = rotate_part(img, pts, down_angle(pts[0], pts[-1]))
+        bbox = img.getbbox() or (0, 0, img.width, img.height)
+        img = img.crop(bbox)
+        pts = [[x - bbox[0], y - bbox[1]] for x, y in pts]
+    if part not in POINT_DOWN and abs(float(entry.get("rotate", 0.0))) > 1e-6:
+        img, pts = rotate_part(img, pts, float(entry["rotate"]))
         bbox = img.getbbox() or (0, 0, img.width, img.height)
         img = img.crop(bbox)
         pts = [[x - bbox[0], y - bbox[1]] for x, y in pts]

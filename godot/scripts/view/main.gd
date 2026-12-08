@@ -428,6 +428,17 @@ func _draw_projectiles() -> void:
 		var rig := FighterRig.for_character(p.owner.character.id)
 		if rig:
 			var props: Dictionary = RigPoses.library(rig.id)["props"]
+			if props.has("ball"):    # a small ball with a motion trail ("ball": {"radius", "color"})
+				var spec: Dictionary = props["ball"]
+				var rad := float(spec.get("radius", 7))
+				var col := Color(str(spec.get("color", "#141414")))
+				for k in range(4, 0, -1):
+					var back := Vector2(p.pos_x - p.vel_x * k * 0.9, p.pos_y)
+					draw_circle(back, rad * (1.0 - k * 0.15), Color(1, 1, 1, 0.10 * (5 - k)))
+				draw_circle(Vector2(p.pos_x, p.pos_y), rad + 1.5, Color(1, 1, 1, 0.85))
+				draw_circle(Vector2(p.pos_x, p.pos_y), rad, col)
+				draw_circle(Vector2(p.pos_x - rad * 0.35, p.pos_y - rad * 0.35), rad * 0.3, Color(1, 1, 1, 0.5))
+				continue
 			if props.has("projectile"):
 				var at := Vector2(p.pos_x, p.pos_y)
 				if props.get("tether", false):

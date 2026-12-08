@@ -56,6 +56,9 @@ the first unchecked item of the current phase and tick boxes when done. Read `RE
 - Godot-only additions (the prototype declared these properties but ignored them): projectiles (one per player,
   opposing ones cancel), `invincible_startup`, `invincible_all`, `low_profile` (evades HIGH), `armor`
   (`armor_hits` per move, takes damage but no stun), `teleport_behind`, `airborne` hop, back-dash invincibility.
+- Wall-bounce projectiles (Palwasha): `projectile.bounces` = wall bounces, `projectile.back` = hit backward. A ball
+  coming back off a wall hits from behind; **rear guard**: holding toward the opponent blocks a *projectile* from
+  behind (only projectiles can come from behind without the fighter turning round, so it never blocks melee).
 - Super meter (max 100) carries over between rounds of a match (reset only at match start). Landing a hit gives
   5 + damage/4, taking one gives 4, blocks give 2-3. Supers cost meter (Hamza's: 100); the CPU spends it.
 - Not simulated yet: `wall_bounce`, `ground_bounce`; `chip_kills` exists.
@@ -72,6 +75,9 @@ the first unchecked item of the current phase and tick boxes when done. Read `RE
   `godot/scripts/view/sprite_set.gd`; the pipeline and that file must agree.
 - Raw Flow images go in `tools/sprite_pipeline/flow_raw/` (git-ignored). `prompts/PROMPTS.md` is generated, so edit the spec instead.
 - Sprite frames face right, feet at `anchor`, drawn at `scale` (0.5 = 2x supersampled).
+- A held prop drawn the wrong way round: `"rotate": 180` on the part in `tools/rig_art/rigs/<id>/pivots.json`, then
+  `build_rig.py <id>` (it re-encodes every PNG: restore the untouched ones with git checkout to keep the diff small).
+  `props.strike` in `data/poses/<rig>.json` makes `hitbox_check` measure along the prop (Palwasha's racquet).
 
 ## Rig art (version 4)
 - **Start with `docs/RIG_PLAN.md`**: decisions, data layout, and the ordered implementation steps.

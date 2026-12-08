@@ -125,7 +125,8 @@
      779.7
     ]
    ],
-   "parent": "hand"
+   "parent": "hand",
+   "rotate": 180
   }
  }
 }

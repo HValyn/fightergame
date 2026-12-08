@@ -208,6 +208,9 @@ func _update_movement(inp: InputFrame) -> void:
 				is_blocking = true
 				block_crouching = true
 				block_direction = back_sign
+			elif is_forward:
+				block_crouching = true
+				block_direction = -back_sign     # rear guard (see is_block_correct)
 		elif is_back:
 			vel_x = back_sign * character.walk_speed
 			is_blocking = true
@@ -215,6 +218,7 @@ func _update_movement(inp: InputFrame) -> void:
 			_set_state(FT.State.WALK_BACKWARD)
 		elif is_forward:
 			vel_x = -back_sign * character.walk_speed
+			block_direction = -back_sign         # rear guard (see is_block_correct)
 			_set_state(FT.State.WALK_FORWARD)
 		else:
 			_set_state(FT.State.IDLE)
@@ -494,15 +498,18 @@ func evades(a: AttackData) -> bool:
 
 ## Guarding correctly? Hold AWAY from the source (by position, so cross-ups
 ## work); lows need a crouch block, overheads a standing block.
+## Rear guard: holding toward the opponent guards against an attack from BEHIND (a ball coming back off the wall).
+## Only projectiles can come from behind without the fighter turning round, so walking forward never blocks melee.
 func is_block_correct(a: AttackData, source_x: float, source_facing: int) -> bool:
-	if not is_blocking:
-		return false
 	var away: int
 	if int(source_x) != x:
 		away = 1 if pos_x > source_x else -1
 	else:
 		away = source_facing
 	if block_direction != away:
+		return false
+	var rear_guard := not is_blocking and block_direction == facing and a.is_projectile()
+	if not is_blocking and not rear_guard:
 		return false
 	if a.height == FT.Height.LOW and not block_crouching:
 		return false

@@ -18,6 +18,23 @@ static func limb_tip(rig: FighterRig, pose: Dictionary, button: String, at: Vect
 	return at + Vector2(p.x * rig.scale * facing, p.y * rig.scale)
 
 
+## Points down the middle of a part's texture (world px), from one end to the other.
+static func prop_points(rig: FighterRig, pose: Dictionary, part: String, at: Vector2, facing: int) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if not rig.index.has(part):
+		return out
+	var i: int = rig.index[part]
+	if rig.tex[i] == null:
+		return out
+	var xf := rig.pose_transforms(pose)
+	var s := rig.tex[i].get_size()
+	for k in 9:
+		var local := rig.offset[i] + Vector2(s.x * 0.5, s.y * k / 8.0)
+		var p := xf[i] * local
+		out.append(at + Vector2(p.x * rig.scale * facing, p.y * rig.scale))
+	return out
+
+
 static func distance_to_rect(p: Vector2, r: Rect2) -> float:
 	var dx := maxf(maxf(r.position.x - p.x, 0.0), p.x - r.end.x)
 	var dy := maxf(maxf(r.position.y - p.y, 0.0), p.y - r.end.y)
@@ -37,9 +54,20 @@ static func measure(char_id: String) -> Array:
 		f.state = FT.State.ATTACK_ACTIVE
 		f.attack_frame = a.startup
 		var hb := f.calculate_attack_hitbox()
-		var tip := limb_tip(rig, RigPoses.pose_for(f, rig.id), a.button, Vector2(f.pos_x, f.pos_y), 1)
-		rows.append({"char": char_id, "rig": rig.id, "move": a.id, "rect": hb.to_rect(), "tip": tip,
-			"dist": distance_to_rect(tip, hb.to_rect())})
+		var pose := RigPoses.pose_for(f, rig.id)
+		var at := Vector2(f.pos_x, f.pos_y)
+		var tip := limb_tip(rig, pose, a.button, at, 1)
+		var dist := distance_to_rect(tip, hb.to_rect())
+		# a held prop that does the hitting (data/poses/<rig>.json "props": {"strike": {"punch": "<part>"}}):
+		# the nearest point along the prop's length counts
+		var strike: Dictionary = RigPoses.library(rig.id)["props"].get("strike", {})
+		if strike.has(a.button):
+			for q in prop_points(rig, pose, str(strike[a.button]), at, 1):
+				var d := distance_to_rect(q, hb.to_rect())
+				if d < dist:
+					dist = d
+					tip = q
+		rows.append({"char": char_id, "rig": rig.id, "move": a.id, "rect": hb.to_rect(), "tip": tip, "dist": dist})
 	return rows
 
 

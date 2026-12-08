@@ -76,3 +76,71 @@ func test_back_dash_has_invincible_frames() -> void:
 	s.f2.facing = -1
 	s.f2._start_dash(false)
 	check(s.f2.evades(ch("ryokan").find_attack("ryokan_lp_high")))
+
+# --- wall-bounce projectiles (Palwasha's squash ball) ---------------------------------------------
+func _ball(spec: Dictionary) -> AttackData:
+	var d := {"id": "test_ball", "damage": 8, "chip": 1, "startup": 10, "active": 1, "recovery": 20, "hitstun": 18,
+		"blockstun": 12, "knockback_x": 6.0, "properties": ["projectile"], "projectile": spec}
+	return AttackData.from_dict(d)
+
+func test_ball_bounces_off_the_far_wall_and_hits_from_behind() -> void:
+	# The ball starts past P2 (P1 at 300, P2 at 700, ball at 900 flying right), so only the return can hit.
+	var m := _fight("ryokan", "ryokan", 300, 700)
+	var p := ProjectileSim.spawn(m.f1, _ball({"speed": 10.0, "lifetime": 200, "bounces": 1}))
+	p.pos_x = 900.0
+	m.projectiles.append(p)
+	var before := m.f2.health
+	for k in 80: m.step()
+	eq(p.bounce_count, 1, "one bounce")
+	check(m.f2.health < before, "the returning ball hit P2")
+	check(m.f2.vel_x < 0.0 or m.f2.pos_x < 700.0, "knocked away from the ball, toward P1")
+
+func test_returning_ball_is_blocked_holding_toward_the_thrower() -> void:
+	var m := _fight("ryokan", "ryokan", 300, 700)
+	var p := ProjectileSim.spawn(m.f1, _ball({"speed": 10.0, "lifetime": 200, "bounces": 1}))
+	p.pos_x = 900.0
+	m.projectiles.append(p)
+	for k in 150: m.step(null, I("left"))   # P2 faces left; holding left = toward P1 = away from the ball
+	eq(m.f2.health, m.f2.max_health - 1, "blocked: only chip")
+
+func test_back_shot_flies_behind_bounces_and_passes_the_thrower() -> void:
+	var m := _fight("ryokan", "ryokan", 200, 700)
+	var p := ProjectileSim.spawn(m.f1, _ball({"speed": 10.0, "lifetime": 200, "bounces": 1, "back": true}))
+	check(p.vel_x < 0.0 and p.pos_x < m.f1.pos_x, "spawns behind, flying away from the opponent")
+	m.projectiles.append(p)
+	var before := m.f2.health
+	for k in 120: m.step()
+	eq(m.f1.health, m.f1.max_health, "the thrower is never hit by her own ball")
+	check(m.f2.health < before, "the ball came back off the wall and hit P2")
+
+func test_ball_without_bounces_leaves_the_screen() -> void:
+	var m := _fight("ryokan", "ryokan", 300, 700)
+	var p := ProjectileSim.spawn(m.f1, _ball({"speed": 10.0, "lifetime": 300}))
+	p.pos_x = 900.0
+	m.projectiles.append(p)
+	for k in 60: m.step()
+	eq(m.projectiles.size(), 0)
+	eq(m.f2.health, m.f2.max_health)
+
+func test_bouncing_ball_is_deterministic_under_rollback() -> void:
+	var m := _fight("ryokan", "ryokan", 300, 700)
+	var p := ProjectileSim.spawn(m.f1, _ball({"speed": 10.0, "lifetime": 200, "bounces": 2}))
+	p.pos_x = 900.0
+	m.projectiles.append(p)
+	for k in 25: m.step()
+	var snap := SimState.capture(m)
+	for k in 40: m.step()
+	var a := SimState.digest(m)
+	SimState.restore(m, snap)
+	for k in 40: m.step()
+	eq(SimState.digest(m), a)
+
+func test_walking_forward_never_blocks_melee_or_a_ball_from_the_front() -> void:
+	var s := sim().step(null, null, 2)
+	s.f1.start_attack(ch("ryokan").find_attack("ryokan_lp_high"))
+	s.step(null, I("left"), 6)          # P2 faces left: left = forward
+	check(s.f2.health < s.f2.max_health, "a jab hit the fighter walking forward")
+	var m := _fight("ryokan", "ryokan", 300, 700)
+	m.projectiles.append(ProjectileSim.spawn(m.f1, _ball({"speed": 10.0, "lifetime": 200})))
+	for k in 60: m.step(null, I("left"))
+	check(m.f2.health < m.f2.max_health - 1, "a ball from the front hit the fighter walking forward")

@@ -31,6 +31,7 @@ var played: Array[String] = []
 var _prev: Array[Dictionary] = [{}, {}]
 var _prev_phase := -1
 var _prev_projectiles := 0
+var _prev_bounces := 0          # wall bounces of the live projectiles last frame
 var _prev_round := 0
 
 
@@ -131,6 +132,7 @@ func reset() -> void:
 	_prev = [{}, {}]
 	_prev_phase = -1
 	_prev_projectiles = 0
+	_prev_bounces = 0
 	_prev_round = 0
 
 
@@ -141,8 +143,15 @@ func observe(sim: MatchSim) -> void:
 	for i in fs.size():
 		_observe_fighter(fs[i], i)
 	if sim.projectiles.size() > _prev_projectiles:
-		play("projectile", -2.0)
+		var newest: ProjectileSim = sim.projectiles[-1]
+		play("ball_hit" if newest.bounces_left > 0 else "projectile", -2.0)
 	_prev_projectiles = sim.projectiles.size()
+	var bounces := 0
+	for p in sim.projectiles:
+		bounces += p.bounce_count
+	if bounces > _prev_bounces:
+		play("ball_bounce", -3.0)
+	_prev_bounces = bounces
 
 
 func _observe_phase(sim: MatchSim) -> void:

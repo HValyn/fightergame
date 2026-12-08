@@ -1,0 +1,14 @@
+{
+ "_doc": "Arcade ending (format in hamza.json). Images from tools/rig_art/ENDING_PROMPTS.md.",
+ "fighter": "palwasha",
+ "panels": [
+  {"image": "res://assets/endings/palwasha_1.png",
+   "text": "Palwasha lifts the mela trophy with the racquet still in her other hand. She played the whole tournament like a long rally: patient, then all at once."},
+  {"image": "res://assets/endings/palwasha_2.png",
+   "text": "The prize goes to the old club in Peshawar where she learned the game. The cracked back wall is replastered and the lights are fixed, so the court is open again."},
+  {"image": "res://assets/endings/palwasha_3.png",
+   "text": "At dawn, before school, thirty girls line up with borrowed racquets. She feeds them ball after ball. Nobody leaves early."},
+  {"image": "res://assets/endings/palwasha_4.png",
+   "text": "Two years later, on a glass court far from home, she wins match point off the back wall. In the crowd, her first students are on their feet, shouting her name."}
+ ]
+}

@@ -1,0 +1,81 @@
+{
+ "_doc": "Palwasha's overrides of the shared poses.json. Most racquet strokes come from the shared poses (forehand = punch, smash = overhead, Racquet Rise = rising, Boast = toss). Her own: Back Wall Drive swings the racquet behind her, and her victory rests the racquet on her shoulder. props.strike: the racquet (not her hand) is what her punch-button moves hit with (tools/hitbox_check.gd measures along it). props.ball: the squash ball drawn for her projectiles.",
+ "poses": {
+  "back_wall_startup": {
+   "chest": 14,
+   "head": -6,
+   "near_upper_arm": 95,
+   "near_forearm": 70,
+   "far_upper_arm": 40,
+   "far_forearm": 100,
+   "near_thigh": 30,
+   "near_shin": -35,
+   "far_thigh": -15,
+   "far_shin": -15
+  },
+  "back_wall_active": {
+   "root_angle": -4,
+   "chest": -12,
+   "head": 10,
+   "near_upper_arm": -95,
+   "near_forearm": 5,
+   "squash_racquet": -10,
+   "far_upper_arm": 50,
+   "far_forearm": 90,
+   "near_thigh": 10,
+   "near_shin": -15,
+   "far_thigh": -28,
+   "far_shin": -10
+  },
+  "victory_1": {
+   "chest": -6,
+   "head": -10,
+   "near_upper_arm": 150,
+   "near_forearm": 150,
+   "far_upper_arm": -15,
+   "far_forearm": 110,
+   "near_thigh": 10,
+   "near_shin": -6,
+   "far_thigh": -10,
+   "far_shin": -4
+  },
+  "victory_2": {
+   "chest": -10,
+   "head": -18,
+   "near_upper_arm": 160,
+   "near_forearm": 140,
+   "far_upper_arm": 165,
+   "far_forearm": 15,
+   "near_thigh": 12,
+   "near_shin": -8,
+   "far_thigh": -10,
+   "far_shin": -4
+  }
+ },
+ "props": {
+  "strike": {
+   "punch": "squash_racquet"
+  },
+  "ball": {
+   "radius": 7,
+   "color": "#141414"
+  }
+ },
+ "loops": {
+  "victory": {
+   "keys": [
+    "victory_1",
+    "victory_1",
+    "victory_2",
+    "victory_2"
+   ],
+   "frames": 100
+  }
+ },
+ "attacks": {
+  "attack:palwasha_back_wall": {
+   "startup": "back_wall_startup",
+   "active": "back_wall_active"
+  }
+ }
+}

@@ -1,7 +1,7 @@
 {
  "id": "palwasha",
  "name": "Palwasha",
- "moveset": "",
+ "moveset": "palwasha",
  "scale": 0.5,
  "height": 120.0,
  "far_tint": 0.7,
@@ -255,8 +255,8 @@
    ],
    "length": 0.0,
    "offset": [
-    -15.2,
-    -72.05
+    -13.8,
+    -12.95
    ],
    "tint": 1.0,
    "z": 24,
