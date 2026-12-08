@@ -16,7 +16,7 @@ class Scripted:
 	var start := 0
 	func _init(c: CharacterData) -> void:
 		super(c, "MEDIUM", 1)
-	func think(_me: FighterSim, _opp: FighterSim, frame: int) -> InputFrame:
+	func think(_me: FighterSim, _opp: FighterSim, frame: int, _projectiles: Array[ProjectileSim] = []) -> InputFrame:
 		return plan.get(frame - start, InputFrame.new())
 
 

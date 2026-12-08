@@ -63,3 +63,24 @@ soft reddish clay, the champion's prize is a gurz (a ceremonial mace).
 4. `bashir_4.png`: Late afternoon, golden light. Bashir sits on a charpai under a huge old peepal tree beside the
    akhara, the gurz resting against the tree, watching two young wrestlers grapple in the clay while others cheer.
    The calmest, warmest image of the set.
+
+## Sana (`sana_1.png` ... `sana_4.png`)
+
+Attach Sana's `reference.jpg`. Keep her look exact: short wavy hair under a black headband, oversized faded denim
+jacket over a maroon kurti, black jeans, white high-tops, indigo-and-red ajrak bandana, open-face helmet. Karachi
+should look like itself: busy, bright, sea air, rickshaws and motorbikes everywhere.
+
+1. `sana_1.png`: Night at a crowded festival (mela) ground in Karachi, strings of warm bulbs, a ring of cheering
+   people. Sana stands in the middle of the ring with a scratched open-face helmet tucked under one arm and a
+   simple brass trophy raised in the other hand, a quick confident smirk, her phone lighting up in her jacket
+   pocket. Low camera looking up at her.
+2. `sana_2.png`: Late afternoon on a Karachi coastal road beside the Arabian Sea, palm trees, a few camels on the
+   beach in the distance. Sana rides a modest red motorbike, her mother (in a simple shalwar kameez and dupatta)
+   on the back, both laughing, the mother holding on tight. Warm golden light, motion, joy.
+3. `sana_3.png`: Inside a simple community hall in Lyari, Karachi, painted walls, ceiling fans, light through high
+   windows. Young women in mixed clothes (kurtis, tracksuits, headscarves) practise high kicks in two rows, a few
+   motorbike helmets lined up along the wall. Sana walks between the rows, correcting a girl's raised leg.
+   Energetic and encouraging.
+4. `sana_4.png`: Sunset at Sea View beach, Karachi, the sky orange and pink over the water. Twenty women on
+   motorbikes ride together along the seafront road, Sana in front, cars and rickshaws pulled aside, people on the
+   promenade waving. Wide shot. The most triumphant image of the set.

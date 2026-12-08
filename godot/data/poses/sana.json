@@ -1,0 +1,314 @@
+{
+ "_doc": "Sana's overrides of the shared poses.json. Taekwondo: chambered knee before every kick, high roundhouse leaning back, axe kick (leg straight up, then chopped down), Throttle Slide on her back under highs, Kick Start = vertical rising kick, Sky Axe = the axe kick in the air, Full Throttle = flying side kick. Intro: leg stretch; victory: fist up, helmet on the hip.",
+ "poses": {
+  "chamber": {
+   "chest": -6,
+   "head": -2,
+   "near_upper_arm": 30,
+   "near_forearm": 115,
+   "far_upper_arm": 50,
+   "far_forearm": 105,
+   "near_thigh": 105,
+   "near_shin": -135,
+   "far_thigh": -8,
+   "far_shin": -12
+  },
+  "front_kick": {
+   "chest": -14,
+   "head": 6,
+   "near_upper_arm": 15,
+   "near_forearm": 110,
+   "far_upper_arm": 55,
+   "far_forearm": 95,
+   "near_thigh": 100,
+   "near_shin": -4,
+   "near_foot": 30,
+   "far_thigh": -8,
+   "far_shin": -8
+  },
+  "roundhouse": {
+   "root_angle": -10,
+   "chest": -16,
+   "head": 12,
+   "near_upper_arm": -10,
+   "near_forearm": 95,
+   "far_upper_arm": 70,
+   "far_forearm": 85,
+   "near_thigh": 100,
+   "near_shin": 0,
+   "near_foot": 5,
+   "far_thigh": -14,
+   "far_shin": -6
+  },
+  "axe_up": {
+   "root_angle": -24,
+   "chest": -14,
+   "head": 10,
+   "near_upper_arm": 40,
+   "near_forearm": 105,
+   "far_upper_arm": 60,
+   "far_forearm": 95,
+   "near_thigh": 160,
+   "near_shin": 0,
+   "near_foot": 0,
+   "far_thigh": -10,
+   "far_shin": -8
+  },
+  "axe_down": {
+   "root_angle": 2,
+   "chest": 24,
+   "head": -14,
+   "near_upper_arm": 10,
+   "near_forearm": 100,
+   "far_upper_arm": 30,
+   "far_forearm": 95,
+   "near_thigh": 80,
+   "near_shin": -6,
+   "near_foot": 40,
+   "far_thigh": -4,
+   "far_shin": -10
+  },
+  "slide_startup": {
+   "chest": 26,
+   "head": -14,
+   "near_upper_arm": 35,
+   "near_forearm": 100,
+   "far_upper_arm": 50,
+   "far_forearm": 100,
+   "near_thigh": 80,
+   "near_shin": -115,
+   "far_thigh": 50,
+   "far_shin": -125
+  },
+  "slide": {
+   "root_angle": -62,
+   "plant": "body",
+   "chest": 30,
+   "head": 24,
+   "near_upper_arm": -40,
+   "near_forearm": 30,
+   "far_upper_arm": -25,
+   "far_forearm": 40,
+   "near_thigh": 8,
+   "near_shin": 0,
+   "near_foot": 20,
+   "far_thigh": 50,
+   "far_shin": -95
+  },
+  "kick_start_startup": {
+   "chest": 18,
+   "head": -12,
+   "near_upper_arm": 20,
+   "near_forearm": 110,
+   "far_upper_arm": 40,
+   "far_forearm": 100,
+   "near_thigh": 90,
+   "near_shin": -125,
+   "far_thigh": 50,
+   "far_shin": -120
+  },
+  "kick_start": {
+   "root_angle": -30,
+   "chest": -14,
+   "head": 20,
+   "near_upper_arm": -35,
+   "near_forearm": 40,
+   "far_upper_arm": 80,
+   "far_forearm": 60,
+   "near_thigh": 165,
+   "near_shin": 0,
+   "near_foot": 0,
+   "far_thigh": -12,
+   "far_shin": -4
+  },
+  "sky_axe_up": {
+   "plant": "none",
+   "chest": -20,
+   "head": 10,
+   "near_upper_arm": 40,
+   "near_forearm": 100,
+   "far_upper_arm": -40,
+   "far_forearm": 40,
+   "near_thigh": 140,
+   "near_shin": 0,
+   "far_thigh": 20,
+   "far_shin": -90,
+   "root_angle": -24
+  },
+  "sky_axe_down": {
+   "plant": "none",
+   "chest": 26,
+   "head": -16,
+   "near_upper_arm": 20,
+   "near_forearm": 80,
+   "far_upper_arm": -20,
+   "far_forearm": 60,
+   "near_thigh": 60,
+   "near_shin": -4,
+   "near_foot": 40,
+   "far_thigh": -20,
+   "far_shin": -70
+  },
+  "tornado_startup": {
+   "plant": "none",
+   "chest": -6,
+   "head": -4,
+   "near_upper_arm": 80,
+   "near_forearm": 40,
+   "far_upper_arm": -50,
+   "far_forearm": 30,
+   "near_thigh": 30,
+   "near_shin": -70,
+   "far_thigh": 95,
+   "far_shin": -125
+  },
+  "tornado": {
+   "plant": "none",
+   "root_angle": -10,
+   "chest": -22,
+   "head": 14,
+   "near_upper_arm": -60,
+   "near_forearm": 20,
+   "far_upper_arm": 75,
+   "far_forearm": 30,
+   "near_thigh": 110,
+   "near_shin": 0,
+   "near_foot": 10,
+   "far_thigh": 40,
+   "far_shin": -110
+  },
+  "flying_side_kick_startup": {
+   "chest": 10,
+   "head": -8,
+   "near_upper_arm": 40,
+   "near_forearm": 110,
+   "far_upper_arm": 60,
+   "far_forearm": 100,
+   "near_thigh": 95,
+   "near_shin": -130,
+   "far_thigh": 30,
+   "far_shin": -70
+  },
+  "flying_side_kick": {
+   "root_angle": -22,
+   "chest": -10,
+   "head": 26,
+   "near_upper_arm": -50,
+   "near_forearm": 30,
+   "far_upper_arm": 100,
+   "far_forearm": 20,
+   "near_thigh": 112,
+   "near_shin": 0,
+   "near_foot": -10,
+   "far_thigh": 45,
+   "far_shin": -120,
+   "plant": "none"
+  },
+  "intro_1": {
+   "root_angle": -22,
+   "chest": -8,
+   "head": 10,
+   "near_upper_arm": 110,
+   "near_forearm": 20,
+   "far_upper_arm": 150,
+   "far_forearm": 10,
+   "near_thigh": 160,
+   "near_shin": 0,
+   "near_foot": 0,
+   "far_thigh": -6,
+   "far_shin": -4
+  },
+  "intro_2": {
+   "chest": 4,
+   "head": -6,
+   "near_upper_arm": 20,
+   "near_forearm": 120,
+   "far_upper_arm": 40,
+   "far_forearm": 110,
+   "near_thigh": 30,
+   "near_shin": -40,
+   "far_thigh": -18,
+   "far_shin": -24
+  },
+  "victory_1": {
+   "chest": -8,
+   "head": -14,
+   "near_upper_arm": 172,
+   "near_forearm": 15,
+   "near_hand": 0,
+   "far_upper_arm": -25,
+   "far_forearm": 110,
+   "near_thigh": 12,
+   "near_shin": -6,
+   "far_thigh": -10,
+   "far_shin": -4
+  },
+  "victory_2": {
+   "chest": -12,
+   "head": -18,
+   "near_upper_arm": 160,
+   "near_forearm": 40,
+   "near_hand": 0,
+   "far_upper_arm": -30,
+   "far_forearm": 115,
+   "near_thigh": 16,
+   "near_shin": -10,
+   "far_thigh": -12,
+   "far_shin": -6
+  }
+ },
+ "loops": {
+  "intro": {
+   "keys": [
+    "intro_2",
+    "intro_1",
+    "intro_1",
+    "guard"
+   ],
+   "frames": 70
+  },
+  "victory": {
+   "keys": [
+    "victory_1",
+    "victory_1",
+    "victory_2",
+    "victory_2"
+   ],
+   "frames": 90
+  }
+ },
+ "attacks": {
+  "attack:sana_lk_straight": {
+   "startup": "chamber",
+   "active": "front_kick"
+  },
+  "attack:sana_hk_straight": {
+   "startup": "chamber",
+   "active": "roundhouse"
+  },
+  "attack:sana_hk_high": {
+   "startup": "axe_up",
+   "active": "axe_down"
+  },
+  "attack:sana_hk_low": {
+   "startup": "slide_startup",
+   "active": "slide"
+  },
+  "attack:sana_kick_start": {
+   "startup": "kick_start_startup",
+   "active": "kick_start"
+  },
+  "attack:sana_sky_axe": {
+   "startup": "sky_axe_up",
+   "active": "sky_axe_down"
+  },
+  "attack:sana_tornado": {
+   "startup": "tornado_startup",
+   "active": "tornado"
+  },
+  "attack:sana_super": {
+   "startup": "flying_side_kick_startup",
+   "active": "flying_side_kick"
+  }
+ }
+}

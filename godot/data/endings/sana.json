@@ -1,0 +1,14 @@
+{
+ "_doc": "Arcade ending (format in hamza.json). Images from tools/rig_art/ENDING_PROMPTS.md.",
+ "fighter": "sana",
+ "panels": [
+  {"image": "res://assets/endings/sana_1.png",
+   "text": "Sana takes the trophy with her helmet still under one arm. She has two more deliveries tonight, and the customers are already calling."},
+  {"image": "res://assets/endings/sana_2.png",
+   "text": "The prize pays off the bike. Her first ride on a bike that's really hers goes straight down the coast road, with her mother on the back, laughing and holding on."},
+  {"image": "res://assets/endings/sana_3.png",
+   "text": "On Sundays the community hall in Lyari is hers: kicks in the morning, riding lessons after lunch. The riders who come keep the kicks, and the fighters keep the bikes."},
+  {"image": "res://assets/endings/sana_4.png",
+   "text": "A year later, at sunset on Sea View, twenty women ride the seafront together. Karachi traffic makes way. Full throttle."}
+ ]
+}
