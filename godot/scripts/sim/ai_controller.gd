@@ -22,6 +22,10 @@ const FAR_RANGE := 250
 const MID_RANGE := 150
 const CLOSE_RANGE := 90
 const CHARGE_HOLD_FRAMES := 42
+## An enemy projectile closer than this (px, moving toward me) is a threat the CPU reacts to.
+const PROJECTILE_ALERT := 260
+## Jumping over a projectile needs it at least this far away, or the jump is too late.
+const PROJECTILE_JUMP_MIN := 110
 
 ## Stick motions for a RIGHT-facing fighter; mirrored when facing left.
 ## The button is pressed on the last entry.
@@ -51,6 +55,10 @@ var queue: Array[InputFrame] = []
 var _opp_attack_frames := 0
 var block_decision: Variant = null    # null = undecided for this opponent attack
 var meter := 0                        # my super meter, refreshed every think()
+## The enemy projectile being dealt with, identified by the frame it was spawned (-1 = none), and what was decided
+## for it (decided once per projectile, like block_decision): 0 = let it hit, 1 = block, 2 = jump over.
+var _threat_spawn := -1
+var _threat_plan := 0
 
 
 func _init(c: CharacterData, diff: Variant = "MEDIUM", seed_value: int = -1) -> void:
@@ -75,10 +83,71 @@ static func _repeat(item: Array, n: int) -> Array:
 	return out
 
 
-## One frame of thinking. `me` is the fighter this AI drives.
-func think(me: FighterSim, opp: FighterSim, _frame: int) -> InputFrame:
+## One frame of thinking. `me` is the fighter this AI drives; `projectiles` are the match's live projectiles.
+func think(me: FighterSim, opp: FighterSim, frame: int, projectiles: Array[ProjectileSim] = []) -> InputFrame:
 	meter = me.super_meter
+	var dodge := _handle_projectile(me, frame, projectiles)
+	if dodge:
+		think_timer -= 1
+		behavior_timer -= 1
+		return dodge
 	return update_from(opp.state, opp.x, opp.pos_y, me.x, opp.current_attack, me.facing_right)
+
+
+## React to the nearest enemy projectile flying at me: block it, jump over it toward the thrower, or (on a failed
+## roll) let it hit, like a human who missed it. Returns null when there's nothing to do.
+func _handle_projectile(me: FighterSim, frame: int, projectiles: Array[ProjectileSim]) -> InputFrame:
+	var threat: ProjectileSim = null
+	var gap := 1 << 30
+	for p in projectiles:
+		if not p.alive or p.owner == me or p.vel_x == 0.0:
+			continue
+		var dx := me.pos_x - p.pos_x
+		if signf(dx) != signf(p.vel_x):
+			continue    # already past me / flying away
+		var d := absi(int(dx)) - me.character.width / 2
+		if d < gap:
+			gap = d
+			threat = p
+	if threat == null or gap > PROJECTILE_ALERT:
+		_threat_spawn = -1
+		return null
+	var spawn := frame - threat.age
+	if spawn != _threat_spawn:
+		_threat_spawn = spawn
+		# React only after the usual human delay: a projectile spawned close is harder to deal with.
+		var frames_to_hit := gap / maxf(1.0, absf(threat.vel_x))
+		var r := rng.randf()
+		var block_p := float(cfg["block_chance"])
+		if frames_to_hit < float(cfg["reaction_frames"]):
+			block_p *= 0.5
+		if gap >= PROJECTILE_JUMP_MIN and r < float(cfg["aggression"]) * 0.45:
+			_threat_plan = 2
+		elif r < block_p:
+			_threat_plan = 1
+		else:
+			_threat_plan = 0
+		if _threat_plan == 2:
+			queue.clear()
+			behavior = Behavior.IDLE
+			# A fighter with a hopping special (Sana's Tornado Kick) hops over it and attacks in one move.
+			var hops: Array[CharacterData.SpecialMove] = []
+			for sp in character.specials:
+				if sp.meter_cost <= 0 and sp.attack.has("airborne") and sp.attack.damage > 0:
+					hops.append(sp)
+			if not hops.is_empty() and rng.randf() < 0.6:
+				return _special_input(hops[rng.randi_range(0, hops.size() - 1)], me.facing_right)
+			var fwd := "right" if me.facing_right else "left"
+			if float(cfg["combo_chance"]) > 0.3:
+				queue.append(InputFrame.parse("kick"))    # jump-in kick on the way down
+			return InputFrame.parse("up+" + fwd)
+	if _threat_plan == 1 and me.is_grounded:
+		var inp := InputFrame.new()
+		if me.facing_right: inp.left = true
+		else: inp.right = true
+		behavior = Behavior.BLOCK
+		return inp
+	return null
 
 
 ## Same as think() but from raw values (handy for tests).
@@ -149,10 +218,11 @@ func _handle_punish(distance: int, facing_right: bool) -> InputFrame:
 	return InputFrame.parse("punch")
 
 
+## Anti-air with an invincible reversal if I have one (the uppercut), else a launcher, else a jumping punch.
 func _make_anti_air(facing_right: bool) -> InputFrame:
-	for sp in character.specials:
-		if sp.attack.has("invincible_startup") or sp.attack.has("launcher"):
-			if sp.meter_cost <= 0:
+	for prop: String in ["invincible_startup", "launcher"]:
+		for sp in character.specials:
+			if sp.meter_cost <= 0 and sp.attack.has(prop) and not sp.attack.is_projectile():
 				return _special_input(sp, facing_right)
 	return InputFrame.parse("up+punch")
 
@@ -287,3 +357,5 @@ func reset() -> void:
 	queue.clear()
 	_opp_attack_frames = 0
 	block_decision = null
+	_threat_spawn = -1
+	_threat_plan = 0

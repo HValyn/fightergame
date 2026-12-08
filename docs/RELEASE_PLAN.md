@@ -92,7 +92,7 @@ Per fighter, the "done" checklist:
 - [ ] Frame-data audit passes (no infinites), `hitbox_check` passes, CPU AI uses the specials sensibly.
 - [ ] Portrait for the select screen, and a 3–4 image arcade ending.
 
-Fighters done: Hamza ◐ (all but the 4 ending images, which need Google Flow) · Ali ◐ (same: ending images) · Bashir ◐ (same: ending images) · Sana ◐ (moveset + rig hooked up; poses, ending, balance still to do) · Palwasha ☐ · Mahnaz ☐
+Fighters done: Hamza ◐ (all but the 4 ending images, which need Google Flow) · Ali ◐ (same: ending images) · Bashir ◐ (same: ending images) · Sana ◐ (moveset, rig, CPU balance done; poses and ending still to do) · Palwasha ☐ · Mahnaz ☐
 
 Shared work done with Hamza, so the next five are cheaper: special poses by kind (`special_projectile`,
 `special_rising`, `special_vanish`, `super`), intro/victory/defeat poses, cloth sway for every cloth bone, rig props
@@ -167,6 +167,13 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines from `docs/STRATEGY.md`.
 
 ## Progress log
+- 2026-12-08: Sana's CPU balance fixed; `test_ai_moves` passes again. The real cause was the CPU: it never
+  blocked a projectile already in flight (it only reacted to the thrower's startup frames), so fireball fighters
+  won for free. The CPU now blocks, jumps over or hops over (with an `airborne` special) incoming projectiles,
+  and anti-airs with its invincible reversal first. Sana: health 95, jab 5, short kicks 8/7 (frame data unchanged).
+  CPU win rates (24 seeds): Ali 82 %, Bashir 48 %, Sana 48 %, Hamza 22 %; logged as known issue 5 in
+  docs/TESTING.md. New `scripts/balance.sh` runs the table on all cores in seconds, with a timeout per process (one single-process run hung on 2026-12-08; not reproduced, cause unknown).
+  **Next:** Sana's poses (axe kick, slide, intro/victory), ending text + Flow prompts.
 - 2026-12-07: plan agreed. Steam replaced by itch.io for PC. Phase 0: templates, build script, roster filter done;
   debug APK builds (30 MB). Waiting for the user's phone.
 - 2026-12-07 (session end, work in progress): Sana's moveset written (`data/characters/sana.json`, frame targets

@@ -37,6 +37,8 @@ the first unchecked item of the current phase and tick boxes when done. Read `RE
 - `godot/tools/soak_runner.gd` = invariant fuzzing; `godot/tools/frame_lab.gd` = moves measured in the real sim
   (advantage, punishers, combo + infinite search). Measure, don't compute: the JSON formulas are off (see the
   F1 overlay issue in docs/TESTING.md).
+- `scripts/balance.sh` = CPU vs CPU win-rate table (all cores, seconds). It measures the generic CPU, so find
+  out which moves deal the damage before retuning; a CPU blind spot looks exactly like an overpowered fighter.
 - Known issues are listed in docs/TESTING.md. The audit fails CI on any infinite combo (no `--allow-infinites`).
 - Locally the Godot binary may not be on PATH in cloud sessions: `GODOT=/path/to/godot scripts/run_godot_tests.sh`.
 

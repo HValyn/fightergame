@@ -50,6 +50,17 @@ cancel windows, hitstop, pushboxes and knockback exactly as the game does them.
 - **Infinites**: when a combo returns to a move it already used, the audit tries to repeat that pattern three
   more times. If it can, it's an infinite.
 
+## The balance table (`godot/tools/balance.gd`, `scripts/balance.sh`)
+
+CPU vs CPU (HARD) win rates for every pair of fighters, each pair played on both sides:
+
+    scripts/balance.sh                                 # release roster, 12 seeds, all cores (~5 s)
+    scripts/balance.sh --chars=hamza,sana --seeds=48   # a closer look at one matchup
+
+It measures the generic CPU's playstyle, not true balance, so use it to find outliers, then look at *why* (which
+moves deal the damage) before changing frame data. The CPU mostly presses jab and short kick, so their damage
+weighs heavily here; fireball + uppercut fighters do well against it.
+
 ## Known issues (found by these tools, not fixed yet)
 
 1. **Every normal is minus on block, and almost all are punishable**, jabs included (e.g. Ryokan's jab −4,
@@ -64,6 +75,10 @@ cancel windows, hitstop, pushboxes and knockback exactly as the game does them.
    of range. Tune when his moveset is redone.
 4. Fighters with an odd width (Titan, 75 px) are clamped at a whole-number half width by `fighter_sim.gd` and a
    fractional one by the pushbox code: half a pixel, harmless, noted so nobody chases it.
+
+5. **CPU balance (2026-12-08, 24 seeds):** Ali wins ~82 % of CPU matches and Hamza ~22 %; Sana and Bashir sit near
+   50 %. Ali's fireball + uppercut suit the CPU; Hamza's light damage vs his 85 health does not. Retune in Phase 5
+   with all six fighters in (or earlier if Arcade feels lopsided).
 
 `frame_audit.gd --allow-infinites` still exists for experiments, but CI no longer uses it: any infinite fails.
 

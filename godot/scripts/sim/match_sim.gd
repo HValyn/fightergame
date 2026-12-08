@@ -87,9 +87,9 @@ func _step_fight(i1: InputFrame, i2: InputFrame) -> void:
 	for f in fighters():
 		f.projectile_active = projectiles.any(func(p): return p.owner == f and p.alive)
 
-	if ai1: i1 = ai1.think(f1, f2, frame)
+	if ai1: i1 = ai1.think(f1, f2, frame, projectiles)
 	f1.update(f2, frame, i1)
-	if ai2: i2 = ai2.think(f2, f1, frame)
+	if ai2: i2 = ai2.think(f2, f1, frame, projectiles)
 	f2.update(f1, frame, i2)
 
 	for f in fighters():
