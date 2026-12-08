@@ -44,7 +44,8 @@ Estimates are in working sessions like the ones so far, not calendar dates.
 ### Phase 0: Shipping skeleton (1–2 sessions)
 Prove the whole path to a phone and a PC works *before* building content on top of it.
 - [x] Install Godot export templates (4.7.2) and the Android SDK/JDK; create a debug keystore.
-- [ ] Android debug build runs on the user's phone; measure fps in a CPU vs CPU match.
+- [x] Android debug build runs on the user's phone; measure fps in a CPU vs CPU match. (Galaxy A16, Helio G99:
+  60.0 fps, worst frame 16.7 ms over a minute of fighting.)
 - [x] Windows and Linux builds export; the Linux build runs a full CPU match. (Windows build not run yet: no Windows PC here.)
 - [x] A build script (`scripts/build_all.sh`) produces all three builds; version number in one place.
 - [x] Release-only roster filter: the select screen shows only the six (`data/roster.json`, `--all-fighters` for all).
@@ -108,6 +109,8 @@ Done: wall-bounce projectile (Palwasha: `bounces`, `back`, rear guard), tether p
 - [ ] Arcade mode: 6 fights with rising CPU difficulty, then the ending.
 - [ ] Training mode: dummy settings (stand/crouch/block/jump), hitbox and frame-data display, reset position.
 - [ ] Options: volume, controls remapping, simple-input toggle, touch layout size, language placeholder.
+- [ ] Wide phones (19.5:9): the 1200x700 stage is letterboxed with black side bars and the touch buttons cover the
+  fighters. Use `stretch/aspect="expand"` (stage drawn wider) and put the stick/buttons in the side margins.
 - [ ] Pause menu with move list (generated from the character JSON).
 - [ ] Save file for settings and unlock state (`user://`).
 - **Exit:** a full arcade run with every fighter, on PC and on the phone, without touching a keyboard on the phone.
@@ -126,6 +129,8 @@ Done: wall-bounce projectile (Palwasha: `bounces`, `back`, rear guard), tether p
 - **Exit:** no "unfair" or "confusing" item repeated by more than one tester is left unfixed.
 
 ### Phase 6: Store release (2 sessions + store waiting times)
+- [ ] Change the Android package name from `com.example.fightergame` (Google Play rejects `com.example.*`; it can
+  never change after the first upload).
 - [ ] Release keystore (backed up in two places), Android App Bundle (`.aab`), target API level Google requires.
 - [ ] Google Play: listing, screenshots, content rating questionnaire, data safety form ("no data collected"),
       privacy policy page. **Closed test with 12+ testers for 14 days** (required for new personal developer
@@ -167,6 +172,9 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines from `docs/STRATEGY.md`.
 
 ## Progress log
+- 2026-12-08: Phase 0 exit test passed on the user's Galaxy A16 (Android 16, Mali-G57): steady 60 fps, no
+  dropped frames, touch controls work. New fps meter (`--fps`; always on in mobile debug builds, logs to logcat).
+  Install/launch/log: `adb install -r build/android/fightergame-0.1.0.apk`, `adb logcat -s godot`.
 - 2026-12-08: Palwasha done but for the ending images. New sim feature: wall-bounce projectiles (`bounces`, `back`)
   and the rear guard (hold toward the opponent to block a ball from behind), 6 tests. Her moveset (racquet reach on
   the punch button, Boast to the far wall and back, Back Wall Drive off her own wall, Racquet Rise, Match Point

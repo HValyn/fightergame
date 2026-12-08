@@ -11,6 +11,7 @@
 ##   --hitboxes            start with the F1 hitbox overlay on
 ##   --shot-after-hit=N    with --screenshot: take it N frames after the first hit instead (effects tuning)
 ##   --all-fighters        list every character JSON, not just the release roster (data/roster.json)
+##   --fps                 show the fps meter (always on in mobile debug builds; it also prints to the log)
 extends Node2D
 
 enum Screen { SELECT, FIGHT, PAUSED, RESULTS }
@@ -52,6 +53,14 @@ var preview: Dictionary = {}     # char id -> FighterSim used for menu previews
 # command line
 var args := {}
 
+# fps meter: render frames per second and the slowest frame over each FPS_WINDOW seconds
+const FPS_WINDOW := 5.0
+var show_fps := false
+var _fps_time := 0.0
+var _fps_frames := 0
+var _fps_worst := 0.0
+var fps_text := ""
+
 
 func _ready() -> void:
 	GameInput.ensure_actions()
@@ -79,6 +88,7 @@ func _ready() -> void:
 	touch.visible = false
 
 	debug_overlay = args.has("hitboxes")
+	show_fps = args.has("fps") or (OS.has_feature("mobile") and OS.is_debug_build())
 	if args.has("autoplay"):
 		sel["mode"] = int(args.get("mode", "2"))
 		sel["cpu"] = 2
@@ -136,6 +146,19 @@ func to_select() -> void:
 # ---------------------------------------------------------------------------
 # loop
 # ---------------------------------------------------------------------------
+func _process(delta: float) -> void:
+	_fps_time += delta
+	_fps_frames += 1
+	_fps_worst = maxf(_fps_worst, delta)
+	if _fps_time >= FPS_WINDOW:
+		fps_text = "%.1f fps  worst %.1f ms" % [_fps_frames / _fps_time, _fps_worst * 1000.0]
+		if show_fps:
+			print("FPS %s  screen=%d" % [fps_text, screen])
+		_fps_time = 0.0
+		_fps_frames = 0
+		_fps_worst = 0.0
+
+
 func _physics_process(_delta: float) -> void:
 	tick += 1
 	if screen == Screen.FIGHT:
@@ -514,6 +537,8 @@ func _draw_fight() -> void:
 	if flash > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color(1, 1, 1, flash))
 	_draw_hud()
+	if show_fps and fps_text != "":
+		_text(fps_text, Vector2(8, FT.SCREEN_H - 8), 14, Color(1, 1, 0.6), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 3)
 
 
 func _draw_debug() -> void:
