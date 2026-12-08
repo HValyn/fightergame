@@ -132,8 +132,11 @@ Done: wall-bounce projectile (Palwasha: `bounces`, `back`, rear guard), tether p
 
 ### Phase 3: Modes and menus (3–4 sessions)
 - [ ] Title screen, main menu, character select with portraits, stage select, VS splash screen.
-- [ ] Story mode, all six fighters: ~5 fights each with short dialogue scenes before/after fights, played in-engine
-      (the two rigged fighters on the stage, taunt/intro poses, text boxes; no new art), then the ending images.
+- [ ] Story mode, all six fighters, as a **journey** (user's picture: an old side-scroller, walking screen to screen
+      with story text boxes): the fighter walks right through a scrolling stage, text boxes pop up, an opponent
+      steps in and a normal 1v1 fight starts on the spot; after the KO the fighter walks on to the next screen.
+      ~5 encounters per story, some are "gauntlets" (2–3 weak goons in a row, still 1v1 in the sim), then the
+      ending images. Uses the 3 stages (made wider), existing rigs and poses; no multi-enemy brawling, no platforms.
       Opponents: the other five plus some of the 10 non-release roster fighters (already rigged) as one-off
       rivals with a shared generic moveset. Claude drafts the scripts; the user and family review them.
 - [ ] Practice: free play vs a dummy, plus a 1-minute first-launch tutorial (move, attack, special, super, block).
