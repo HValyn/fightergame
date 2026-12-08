@@ -12,6 +12,9 @@ the first unchecked item of the current phase and tick boxes when done. Read `RE
 - A display is available (X/Wayland), so real screenshots work:
   `godot --path godot -- --autoplay --seed=4 --screenshot=/abs/path.png --shot-frame=300`
   (`--mode=0` = VS CPU with the touch UI if `--touch`; headless runs can't screenshot).
+  Add `--disable-vsync` (before `--`): when the game window isn't visible the compositor stops presenting it and
+  vsync stalls the game at a few frames per second, so `--shot-frame` never arrives. `--resolution 1517x700`
+  = the user's 19.5:9 phone (stretch aspect is `expand`).
 - After adding a new `class_name` script or new PNGs, run `godot --headless --path godot --import`
   or the test runner fails with "Could not find type".
 - GDScript is strictly typed here: `:=` on an untyped value (Dictionary/Array element, untyped loop var) is a

@@ -53,6 +53,28 @@ var preview: Dictionary = {}     # char id -> FighterSim used for menu previews
 # command line
 var args := {}
 
+# drawing: the world (stage, fighters, sparks) is drawn by a child node whose transform is the camera; the HUD and
+# menus are drawn by this node in the 1200x700 design space, centred on wider/taller screens (stretch aspect expand).
+var cv: CanvasItem = self        # the canvas the draw helpers draw on (the world node while it draws)
+var world: WorldView
+var cam_zoom := 1.0
+var cam_pos := Vector2.ZERO      # the world point at the viewport's top-left corner
+const CAM_MAX_ZOOM := 2.2        # close fighters ~40 % of the screen height (the rigs are ~120 world px tall)
+const CAM_SIDE_ROOM := 360.0     # world width kept around the two fighters
+const CAM_HUD_ROOM := 115.0      # screen height kept free for the HUD above the highest fighter
+const CAM_GROUND_ROOM := 70.0    # screen height of floor below the ground line
+const FIGHTER_TOP := 235.0       # how far a drawn fighter reaches above its feet (rigs are taller than hurtboxes)
+const CAM_EASE := 0.12
+
+
+## The fight world: drawn behind the HUD, moved and scaled as the camera.
+class WorldView extends Node2D:
+	var main: Node
+	func _draw() -> void:
+		main.cv = self
+		main._draw_world()
+		main.cv = main
+
 # fps meter: render frames per second and the slowest frame over each FPS_WINDOW seconds
 const FPS_WINDOW := 5.0
 var show_fps := false
@@ -74,6 +96,11 @@ func _ready() -> void:
 		var f := FighterSim.new(CharacterDB.get_character(id), 0, 1)
 		preview[id] = f
 
+	world = WorldView.new()
+	world.main = self
+	world.show_behind_parent = true
+	world.visible = false
+	add_child(world)
 	sound = SoundDirector.new()
 	add_child(sound)
 	sound.play_music("menu")
@@ -130,6 +157,7 @@ func start_match() -> void:
 	sound.play_fight_music(stage.id if stage else "", p1_id + p2_id)
 	_slowmo_skip = 0
 	screen = Screen.FIGHT
+	_update_camera(true)
 	touch.visible = touch.get_meta("enabled") and sim.ai1 == null
 
 
@@ -179,7 +207,51 @@ func _physics_process(_delta: float) -> void:
 		get_tree().quit()
 	if args.has("quit-after") and tick >= int(args["quit-after"]):
 		get_tree().quit()
+	_update_camera()
 	queue_redraw()
+	world.visible = sim != null and screen != Screen.SELECT
+	world.queue_redraw()
+
+
+## Centres the 1200x700 design on the screen and moves the camera: it follows the two fighters and zooms in
+## (up to CAM_MAX_ZOOM) when they're close, backs off when they're far apart or high up, never shows past
+## the stage, and punches in on a knockout or a super. View only: the sim never sees any of this.
+func _update_camera(snap := false) -> void:
+	var vs := get_viewport_rect().size
+	position = ((vs - Vector2(FT.SCREEN_W, FT.SCREEN_H)) / 2.0).floor()
+	if sim == null:
+		return
+	var zmin := maxf(vs.x / FT.SCREEN_W, vs.y / FT.SCREEN_H)     # the stage always fills the screen
+	var a := sim.f1
+	var b := sim.f2
+	var focus := (a.pos_x + b.pos_x) / 2.0
+	var gap := absf(a.pos_x - b.pos_x)
+	var top := minf(a.pos_y, b.pos_y) - FIGHTER_TOP
+	var ground_screen := vs.y - CAM_GROUND_ROOM
+	var z := minf(vs.x / (gap + CAM_SIDE_ROOM), maxf(CAM_MAX_ZOOM, zmin))
+	z = minf(z, (ground_screen - CAM_HUD_ROOM) / maxf(FT.GROUND_Y - top, 1.0))
+	# punch in: the KO (on the loser) and a super's start (on the attacker)
+	if sim.phase == MatchSim.Phase.OUTRO and sim.round_end_reason == "ko" \
+			and sim.phase_timer > FT.ROUND_OUTRO_FRAMES - KO_SLOWMO_FRAMES - 20 and sim.round_winner > 0:
+		var loser := sim.f2 if sim.round_winner == 1 else sim.f1
+		focus = lerpf(focus, loser.pos_x, 0.6)
+		z *= 1.25
+	else:
+		for f in sim.fighters():
+			if f.in_attack and f.current_attack and f.current_attack.move_type == FT.MoveType.SUPER \
+					and f.state == FT.State.ATTACK_STARTUP:
+				focus = lerpf(focus, f.pos_x, 0.5)
+				z *= 1.15
+	z = clampf(z, zmin, maxf(CAM_MAX_ZOOM * 1.25, zmin))
+	var k := 1.0 if snap else CAM_EASE
+	cam_zoom = lerpf(cam_zoom, z, k)
+	var view := vs / cam_zoom
+	var want := Vector2(focus - view.x / 2.0,
+		minf(FT.GROUND_Y - ground_screen / cam_zoom, top - CAM_HUD_ROOM / cam_zoom))
+	cam_pos = cam_pos.lerp(want, k)
+	cam_pos.x = clampf(cam_pos.x, 0.0, FT.SCREEN_W - view.x)
+	cam_pos.y = clampf(cam_pos.y, 0.0, FT.SCREEN_H - view.y)
+	world.transform = Transform2D(0.0, Vector2(cam_zoom, cam_zoom), 0.0, -cam_pos * cam_zoom - position)
 
 
 var _first_hit_tick := -1
@@ -297,7 +369,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		debug_overlay = not debug_overlay
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var p := get_global_mouse_position()
+		var p := get_local_mouse_position()
 		for z in _zones:
 			if (z[0] as Rect2).has_point(p):
 				(z[1] as Callable).call()
@@ -393,54 +465,54 @@ func _text(s: String, pos: Vector2, size: int, color := Color.WHITE, align := HO
 		width = float(FT.SCREEN_W)   # centre on the screen
 		pos.x = 0.0
 	if outline > 0:
-		draw_string_outline(font, pos, s, align, width, size, outline, Color(0, 0, 0, 0.85))
-	draw_string(font, pos, s, align, width, size, color)
+		cv.draw_string_outline(font, pos, s, align, width, size, outline, Color(0, 0, 0, 0.85))
+	cv.draw_string(font, pos, s, align, width, size, color)
 
 
 func _draw_background() -> void:
 	if stage and not stage.layers.is_empty():
 		for t in stage.layers:
-			draw_texture_rect(t, Rect2(0, 0, FT.SCREEN_W, FT.SCREEN_H), false)
+			cv.draw_texture_rect(t, Rect2(0, 0, FT.SCREEN_W, FT.SCREEN_H), false)
 		return
 	# procedural "basic arena" (used when no generated stage is selected)
 	var top := Color("#1b1d2e")
 	var bot := Color("#3a2f4f")
 	for i in 14:
 		var y := i * FT.GROUND_Y / 14.0
-		draw_rect(Rect2(0, y, FT.SCREEN_W, FT.GROUND_Y / 14.0 + 1), top.lerp(bot, i / 13.0))
+		cv.draw_rect(Rect2(0, y, FT.SCREEN_W, FT.GROUND_Y / 14.0 + 1), top.lerp(bot, i / 13.0))
 	for x in range(0, FT.SCREEN_W, 80):
-		draw_line(Vector2(x, 0), Vector2(x, FT.GROUND_Y), Color(1, 1, 1, 0.04), 1.0)
-	draw_rect(Rect2(0, FT.GROUND_Y, FT.SCREEN_W, FT.SCREEN_H - FT.GROUND_Y), Color("#5b4636"))
+		cv.draw_line(Vector2(x, 0), Vector2(x, FT.GROUND_Y), Color(1, 1, 1, 0.04), 1.0)
+	cv.draw_rect(Rect2(0, FT.GROUND_Y, FT.SCREEN_W, FT.SCREEN_H - FT.GROUND_Y), Color("#5b4636"))
 	for i in 8:
-		draw_line(Vector2(600, FT.GROUND_Y), Vector2(-600 + i * 343, FT.SCREEN_H), Color(0, 0, 0, 0.15), 2.0)
-	draw_line(Vector2(0, FT.GROUND_Y), Vector2(FT.SCREEN_W, FT.GROUND_Y), Color("#c8b48c"), 3.0)
+		cv.draw_line(Vector2(600, FT.GROUND_Y), Vector2(-600 + i * 343, FT.SCREEN_H), Color(0, 0, 0, 0.15), 2.0)
+	cv.draw_line(Vector2(0, FT.GROUND_Y), Vector2(FT.SCREEN_W, FT.GROUND_Y), Color("#c8b48c"), 3.0)
 
 
 func _draw_fighter(f: FighterSim, rx: float) -> void:
 	# art fallback order: cutout rig -> generated sprites -> procedural placeholder
 	var rig := FighterRig.for_character(f.character.id)
 	if rig:
-		draw_set_transform(Vector2(rx, FT.GROUND_Y + 2), 0, Vector2(1, 0.25))
-		draw_circle(Vector2.ZERO, f.character.width * 0.7, Color(0, 0, 0, 0.35))
-		draw_set_transform(Vector2.ZERO)
+		cv.draw_set_transform(Vector2(rx, FT.GROUND_Y + 2), 0, Vector2(1, 0.25))
+		cv.draw_circle(Vector2.ZERO, f.character.width * 0.7, Color(0, 0, 0, 0.35))
+		cv.draw_set_transform(Vector2.ZERO)
 		var ctx := _pose_context(f)
 		var props: Dictionary = RigPoses.library(rig.id)["props"]
 		if f.projectile_active and props.has("projectile"):
 			ctx["hide"] = [props["projectile"]]          # it's in the air, not on the hip
-		rig.draw(self, f, rx, ctx)
+		rig.draw(cv, f, rx, ctx)
 		return
 	var sprites := SpriteSet.for_character(f.character.id)
 	var tex: Texture2D = sprites.pick(f, tick) if sprites else null
 	if tex == null:
-		FighterDrawer.draw(self, f, tick, rx)
+		FighterDrawer.draw(cv, f, tick, rx)
 		return
 	# shadow
-	draw_set_transform(Vector2(rx, FT.GROUND_Y + 2), 0, Vector2(1, 0.25))
-	draw_circle(Vector2.ZERO, f.character.width * 0.7, Color(0, 0, 0, 0.35))
+	cv.draw_set_transform(Vector2(rx, FT.GROUND_Y + 2), 0, Vector2(1, 0.25))
+	cv.draw_circle(Vector2.ZERO, f.character.width * 0.7, Color(0, 0, 0, 0.35))
 	var tint := FighterDrawer.body_tint(f, Color.WHITE)
-	draw_set_transform(Vector2(rx, f.pos_y), 0, Vector2(sprites.scale * f.facing, sprites.scale))
-	draw_texture(tex, -sprites.anchor * tex.get_size(), tint)
-	draw_set_transform(Vector2.ZERO)
+	cv.draw_set_transform(Vector2(rx, f.pos_y), 0, Vector2(sprites.scale * f.facing, sprites.scale))
+	cv.draw_texture(tex, -sprites.anchor * tex.get_size(), tint)
+	cv.draw_set_transform(Vector2.ZERO)
 
 
 ## Round intro / result for the rig's intro, victory and defeat poses.
@@ -468,10 +540,10 @@ func _draw_projectiles() -> void:
 				var col := Color(str(spec.get("color", "#141414")))
 				for k in range(4, 0, -1):
 					var back := Vector2(p.pos_x - p.vel_x * k * 0.9, p.pos_y)
-					draw_circle(back, rad * (1.0 - k * 0.15), Color(1, 1, 1, 0.10 * (5 - k)))
-				draw_circle(Vector2(p.pos_x, p.pos_y), rad + 1.5, Color(1, 1, 1, 0.85))
-				draw_circle(Vector2(p.pos_x, p.pos_y), rad, col)
-				draw_circle(Vector2(p.pos_x - rad * 0.35, p.pos_y - rad * 0.35), rad * 0.3, Color(1, 1, 1, 0.5))
+					cv.draw_circle(back, rad * (1.0 - k * 0.15), Color(1, 1, 1, 0.10 * (5 - k)))
+				cv.draw_circle(Vector2(p.pos_x, p.pos_y), rad + 1.5, Color(1, 1, 1, 0.85))
+				cv.draw_circle(Vector2(p.pos_x, p.pos_y), rad, col)
+				cv.draw_circle(Vector2(p.pos_x - rad * 0.35, p.pos_y - rad * 0.35), rad * 0.3, Color(1, 1, 1, 0.5))
 				continue
 			if props.has("projectile"):
 				var at := Vector2(p.pos_x, p.pos_y)
@@ -479,8 +551,8 @@ func _draw_projectiles() -> void:
 					var o := p.owner
 					var hand := rig.joint_world(RigPoses.pose_for(o, rig.id), "near_hand", Vector2(o.pos_x, o.pos_y), o.facing)
 					var sag := Vector2(0, minf(40.0, absf(at.x - hand.x) * 0.08))
-					draw_polyline(PackedVector2Array([hand, (hand + at) / 2 + sag, at]), Color(1, 1, 1, 0.75), 1.5, true)
-				if rig.draw_part(self, str(props["projectile"]), at, p.age * 0.45, int(signf(p.vel_x)), 1.6):
+					cv.draw_polyline(PackedVector2Array([hand, (hand + at) / 2 + sag, at]), Color(1, 1, 1, 0.75), 1.5, true)
+				if rig.draw_part(cv, str(props["projectile"]), at, p.age * 0.45, int(signf(p.vel_x)), 1.6):
 					continue
 		var sprites := SpriteSet.for_character(p.owner.character.id)
 		var tex: Texture2D = null
@@ -492,30 +564,39 @@ func _draw_projectiles() -> void:
 					tex = null
 		if tex:
 			var dir := signf(p.vel_x)
-			draw_set_transform(Vector2(p.pos_x, p.pos_y), 0, Vector2(sprites.scale * dir, sprites.scale))
-			draw_texture(tex, -tex.get_size() / 2)
-			draw_set_transform(Vector2.ZERO)
+			cv.draw_set_transform(Vector2(p.pos_x, p.pos_y), 0, Vector2(sprites.scale * dir, sprites.scale))
+			cv.draw_texture(tex, -tex.get_size() / 2)
+			cv.draw_set_transform(Vector2.ZERO)
 		else:
 			var c := p.owner.character.color("accent", Color.CYAN)
 			var pulse := 1.0 + sin(p.age * 0.5) * 0.15
-			draw_circle(Vector2(p.pos_x, p.pos_y), 24 * pulse, Color(c, 0.35))
-			draw_circle(Vector2(p.pos_x, p.pos_y), 15 * pulse, c)
-			draw_circle(Vector2(p.pos_x, p.pos_y), 7, Color.WHITE)
+			cv.draw_circle(Vector2(p.pos_x, p.pos_y), 24 * pulse, Color(c, 0.35))
+			cv.draw_circle(Vector2(p.pos_x, p.pos_y), 15 * pulse, c)
+			cv.draw_circle(Vector2(p.pos_x, p.pos_y), 7, Color.WHITE)
 
 
 func _draw_fight() -> void:
+	if flash > 0.0:
+		cv.draw_rect(Rect2(-position, get_viewport_rect().size), Color(1, 1, 1, flash))
+	_draw_hud()
+	if show_fps and fps_text != "":
+		_text(fps_text, Vector2(8, FT.SCREEN_H - 8), 14, Color(1, 1, 0.6), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 3)
+
+
+## Stage, fighters, projectiles, sparks and the debug overlay, in world coordinates (drawn by `world`).
+func _draw_world() -> void:
 	var off := Vector2(randf_range(-shake, shake), randf_range(-shake, shake)) if shake > 0.5 else Vector2.ZERO
-	draw_set_transform(off)
+	cv.draw_set_transform(off)
 	_draw_background()
 	if dim > 0.0:
-		draw_rect(Rect2(-50, -50, 1300, 800), Color(0.05, 0.0, 0.1, dim))
+		cv.draw_rect(Rect2(-50, -50, 1300, 800), Color(0.05, 0.0, 0.1, dim))
 	# draw the attacker on top
 	var order: Array[FighterSim] = [sim.f1, sim.f2]
 	if sim.f1.in_attack and not sim.f2.in_attack:
 		order = [sim.f2, sim.f1]
 	for f in order:
 		_draw_fighter(f, f.pos_x + f.shake_x)
-		draw_set_transform(off)
+		cv.draw_set_transform(off)
 	_draw_projectiles()
 	for s in sparks:
 		var k: float = s["t"] / float(s["life"])
@@ -529,37 +610,32 @@ func _draw_fight() -> void:
 					var ang: float = spread * 1.1 + (0.0 if dir > 0 else PI)
 					var reach: float = size * (0.5 + 1.2 * k) * (1.0 - 0.45 * absf(spread))
 					var from: Vector2 = s["pos"] + Vector2.from_angle(ang) * size * k * 0.4
-					draw_line(from, s["pos"] + Vector2.from_angle(ang) * reach, Color(s["color"], 1.0 - k),
+					cv.draw_line(from, s["pos"] + Vector2.from_angle(ang) * reach, Color(s["color"], 1.0 - k),
 						maxf(1.5, 5.0 * (1.0 - k)))
 				# a few short streaks backwards so it reads as an impact, not a jet
 				for i in 3:
 					var ang2: float = (i - 1) * 0.6 + (PI if dir > 0 else 0.0)
-					draw_line(s["pos"], s["pos"] + Vector2.from_angle(ang2) * size * 0.45 * (1.0 - k),
+					cv.draw_line(s["pos"], s["pos"] + Vector2.from_angle(ang2) * size * 0.45 * (1.0 - k),
 						Color(s["color"], 0.8 * (1.0 - k)), 3.0)
-				draw_circle(s["pos"], size * 0.28 * (1.0 - k), Color(1, 1, 1, 0.85 * (1.0 - k)))
+				cv.draw_circle(s["pos"], size * 0.28 * (1.0 - k), Color(1, 1, 1, 0.85 * (1.0 - k)))
 			"ring":
-				draw_arc(s["pos"], s["size"] * (0.4 + k), 0, TAU, 24, Color(s["color"], 1.0 - k), 5.0)
+				cv.draw_arc(s["pos"], s["size"] * (0.4 + k), 0, TAU, 24, Color(s["color"], 1.0 - k), 5.0)
 			"text":
 				_text(s["text"], s["pos"] + Vector2(-30, -k * 40), 26, Color(s["color"], 1.0 - k),
 					HORIZONTAL_ALIGNMENT_CENTER, 60, 4)
 	if debug_overlay:
 		_draw_debug()
-	draw_set_transform(Vector2.ZERO)
-	if flash > 0.0:
-		draw_rect(Rect2(Vector2.ZERO, get_viewport_rect().size), Color(1, 1, 1, flash))
-	_draw_hud()
-	if show_fps and fps_text != "":
-		_text(fps_text, Vector2(8, FT.SCREEN_H - 8), 14, Color(1, 1, 0.6), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 3)
+	cv.draw_set_transform(Vector2.ZERO)
 
 
 func _draw_debug() -> void:
 	for f in sim.fighters():
 		for hb in f.hurtboxes:
-			draw_rect(hb.to_rect(), Color(0.2, 0.5, 1, 0.8), false, 1.5)
+			cv.draw_rect(hb.to_rect(), Color(0.2, 0.5, 1, 0.8), false, 1.5)
 		if f.pushbox:
-			draw_rect(f.pushbox.to_rect(), Color(0.2, 1, 0.3, 0.5), false, 1.0)
+			cv.draw_rect(f.pushbox.to_rect(), Color(0.2, 1, 0.3, 0.5), false, 1.0)
 		if f.active_hitbox:
-			draw_rect(f.active_hitbox.to_rect(), Color(1, 0.2, 0.2, 0.45))
+			cv.draw_rect(f.active_hitbox.to_rect(), Color(1, 0.2, 0.2, 0.45))
 		var label := FT.state_name(f.state)
 		if f.current_attack:
 			label += " %s f%d" % [f.current_attack.id, f.attack_frame]
@@ -570,15 +646,15 @@ func _draw_debug() -> void:
 			_text("%+d on %s" % [adv, shown["kind"]], Vector2(f.pos_x - 80, f.pos_y - f.current_height - 70), 20,
 				Color.GREEN if adv >= 0 else Color.RED, HORIZONTAL_ALIGNMENT_CENTER, 160, 3)
 	for p in sim.projectiles:
-		draw_rect(p.box().to_rect(), Color(1, 0.2, 0.2, 0.45))
+		cv.draw_rect(p.box().to_rect(), Color(1, 0.2, 0.2, 0.45))
 
 
 func _draw_bar(rect: Rect2, frac: float, color: Color, from_right: bool) -> void:
-	draw_rect(rect.grow(2), Color(0, 0, 0, 0.7))
-	draw_rect(rect, Color("#3a1010"))
+	cv.draw_rect(rect.grow(2), Color(0, 0, 0, 0.7))
+	cv.draw_rect(rect, Color("#3a1010"))
 	var w := rect.size.x * clampf(frac, 0, 1)
 	var x := rect.position.x + (rect.size.x - w if from_right else 0.0)
-	draw_rect(Rect2(x, rect.position.y, w, rect.size.y), color)
+	cv.draw_rect(Rect2(x, rect.position.y, w, rect.size.y), color)
 
 
 func _draw_hud() -> void:
@@ -598,13 +674,13 @@ func _draw_hud() -> void:
 		var score := sim.p1_score if side == 0 else sim.p2_score
 		for i in FT.ROUNDS_TO_WIN:
 			var px := x + bar_w - 20 - i * 22 if side == 0 else x + 20 + i * 22
-			draw_circle(Vector2(px, 85), 7, Color("#ffd23f") if i < score else Color(1, 1, 1, 0.2))
+			cv.draw_circle(Vector2(px, 85), 7, Color("#ffd23f") if i < score else Color(1, 1, 1, 0.2))
 		if f.combo_count >= 2:
 			var cx := 40.0 if side == 0 else FT.SCREEN_W - 240.0
 			_text("%d HITS" % f.combo_count, Vector2(cx, 200), 40, Color("#ffd23f"), align, 200, 6)
 			_text("%d DMG" % f.combo_damage, Vector2(cx, 230), 20, Color.WHITE, align, 200, 4)
 	# timer
-	draw_rect(Rect2(565, 22, 70, 48), Color(0, 0, 0, 0.6))
+	cv.draw_rect(Rect2(565, 22, 70, 48), Color(0, 0, 0, 0.6))
 	_text(str(sim.time_left()), Vector2(0, 60), 38, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 	_text("ROUND %d" % sim.current_round, Vector2(0, 92), 14, Color("#ffd23f"), HORIZONTAL_ALIGNMENT_CENTER, -1, 3)
 
@@ -627,15 +703,15 @@ func _draw_hud() -> void:
 
 
 func _button(rect: Rect2, label: String, focused: bool, action: Callable, size := 26) -> void:
-	draw_rect(rect, Color("#ffd23f") if focused else Color(1, 1, 1, 0.1))
-	draw_rect(rect, Color(1, 1, 1, 0.6), false, 2.0)
+	cv.draw_rect(rect, Color("#ffd23f") if focused else Color(1, 1, 1, 0.1))
+	cv.draw_rect(rect, Color(1, 1, 1, 0.6), false, 2.0)
 	_text(label, Vector2(rect.position.x, rect.position.y + rect.size.y / 2 + size * 0.35), size,
 		Color.BLACK if focused else Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x)
 	_zones.append([rect, action])
 
 
 func _draw_menu_overlay(title: String, items: Array, idx: int, actions: Array, subtitle := "") -> void:
-	draw_rect(Rect2(0, 0, FT.SCREEN_W, FT.SCREEN_H), Color(0, 0, 0, 0.6))
+	cv.draw_rect(Rect2(-position, get_viewport_rect().size), Color(0, 0, 0, 0.6))
 	_text(title, Vector2(0, 230), 64, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, -1, 10)
 	if subtitle != "":
 		_text(subtitle, Vector2(0, 285), 32, Color("#ffd23f"), HORIZONTAL_ALIGNMENT_CENTER, -1, 6)
@@ -645,9 +721,9 @@ func _draw_menu_overlay(title: String, items: Array, idx: int, actions: Array, s
 
 func _draw_select() -> void:
 	var bg_top := Color("#14152a")
-	draw_rect(Rect2(0, 0, FT.SCREEN_W, FT.SCREEN_H), bg_top)
-	for i in 20:
-		draw_line(Vector2(i * 80 - 400 + (tick % 80), 0), Vector2(i * 80 + (tick % 80), FT.SCREEN_H),
+	cv.draw_rect(Rect2(-position, get_viewport_rect().size), bg_top)
+	for i in 28:
+		cv.draw_line(Vector2(i * 80 - 720 + (tick % 80), -position.y), Vector2(i * 80 - 320 + (tick % 80), FT.SCREEN_H + position.y),
 			Color(1, 1, 1, 0.03), 18.0)
 	_text("FIGHTERGAME", Vector2(0, 62), 52, Color("#ffd23f"), HORIZONTAL_ALIGNMENT_CENTER, -1, 8)
 
@@ -661,23 +737,23 @@ func _draw_select() -> void:
 		var c := CharacterDB.get_character(id)
 		var r := Rect2(x0 + i * (card_w + gap), 90, card_w, 290)
 		var chosen: bool = i == sel["fighter"]
-		draw_rect(r, Color(1, 1, 1, 0.12) if chosen else Color(1, 1, 1, 0.04))
-		draw_rect(r, c.color("accent") if chosen else Color(1, 1, 1, 0.2), false, 4.0 if chosen else 1.0)
+		cv.draw_rect(r, Color(1, 1, 1, 0.12) if chosen else Color(1, 1, 1, 0.04))
+		cv.draw_rect(r, c.color("accent") if chosen else Color(1, 1, 1, 0.2), false, 4.0 if chosen else 1.0)
 		var sprites := SpriteSet.for_character(id)
 		var f: FighterSim = preview[id]
 		if sprites and sprites.portrait:
-			draw_texture_rect(sprites.portrait, Rect2(r.position + Vector2(25, 10), Vector2(200, 200)), false)
+			cv.draw_texture_rect(sprites.portrait, Rect2(r.position + Vector2(25, 10), Vector2(200, 200)), false)
 		elif sprites and sprites.pick_named("idle", tick):
 			var t := sprites.pick_named("idle", tick)
 			var feet := Vector2(r.position.x + card_w / 2, r.position.y + 215)
-			draw_set_transform(feet, 0, Vector2(sprites.scale, sprites.scale))
-			draw_texture(t, -sprites.anchor * t.get_size())
-			draw_set_transform(Vector2.ZERO)
+			cv.draw_set_transform(feet, 0, Vector2(sprites.scale, sprites.scale))
+			cv.draw_texture(t, -sprites.anchor * t.get_size())
+			cv.draw_set_transform(Vector2.ZERO)
 		else:
 			f.pos_y = r.position.y + 215
 			f.facing = 1
 			f.state = FT.State.IDLE
-			FighterDrawer.draw(self, f, tick, r.position.x + card_w / 2, f.pos_y)
+			FighterDrawer.draw(cv, f, tick, r.position.x + card_w / 2, f.pos_y)
 		_text(c.display_name.to_upper(), Vector2(r.position.x, r.position.y + 250), 26,
 			c.color("accent"), HORIZONTAL_ALIGNMENT_CENTER, card_w, 5)
 		_text(c.subtitle, Vector2(r.position.x, r.position.y + 276), 15, Color(1, 1, 1, 0.7),
@@ -699,7 +775,7 @@ func _draw_select() -> void:
 		_text(">", rr.position + Vector2(12, 26), 24, col)
 		_text(_option_text(key), Vector2(600, y + 28), 20, col, HORIZONTAL_ALIGNMENT_CENTER, 260)
 		if focused:
-			draw_rect(Rect2(290, y, 620, 42), Color(1, 1, 1, 0.06))
+			cv.draw_rect(Rect2(290, y, 620, 42), Color(1, 1, 1, 0.06))
 		var k := key
 		var ii := i
 		_zones.append([lr, func(): row = ii; _change(k, -1)])

@@ -103,10 +103,13 @@ Mahnaz is designed for these controls, so this comes first.
       auto combos are measured, not guessed (`tests/test_simple_controls.gd` checks every hit connects); the
       soak has a casual "simple" player. Bashir's and Palwasha's combos have no special finisher that connects
       with today's frame data. Double-tap dash and air dash added; players have no overhead (casual players hold forward while mashing, so forward + ATTACK would turn every jab into a slow overhead).
-- [ ] Touch layout: ~~3 buttons~~ (done); ~~the floating stick's ring stays fully on screen~~ (done); wide-phone
-      aspect (`expand`) with the controls in the side margins. ~~Keyboard: arrows + A/S/D (J/K/L); gamepad: 3
-      face buttons~~ (done). Waiting for the user to try it on the phone.
-- [ ] Camera: follows the fighters and zooms so they fill ~half the screen height; punches in on KO and supers.
+- [x] Touch layout: 3 buttons (big ATTACK, SPECIAL, SUPER that glows when ready); the floating stick's ring stays on
+      screen; stretch aspect `expand` (no black bars on wide phones), buttons pinned to the real screen corner.
+      Keyboard: arrows + A/S/D (J/K/L); gamepad: X/A, B, Y/RB. (2026-12-08; the user tries it on the phone at the end.)
+- [x] Camera: follows the fighters, zooms up to 2.2x when they're close (~40 % of the screen height; more would
+      hide too much of the stage), punches in on KO and supers. The world is drawn by a child node
+      (`WorldView` in main.gd) whose transform is the camera; the HUD isn't zoomed. **Stages (Phase 4) must be
+      painted at 2x resolution (2400x1400)** or they blur at full zoom.
 - [ ] Adrenaline pass: per-fighter colour/sparks/trails, combo counter with Roman-Urdu praise, taunt lines at round
       start and KO, super cinematic (dim, zoom, move name, slow motion), "PERFECT".
 - [ ] Adaptive CPU: eases off after two player losses in a row, tightens when the player wins easily.
@@ -146,8 +149,6 @@ Done: wall-bounce projectile (Palwasha: `bounces`, `back`, rear guard), tether p
       rivals with a shared generic moveset. Claude drafts the scripts; the user and family review them.
 - [ ] Practice: free play vs a dummy, plus a 1-minute first-launch tutorial (move, attack, special, super, block).
 - [ ] Options: volume, controls remapping, touch layout size, language placeholder.
-- [ ] Wide phones (19.5:9): the 1200x700 stage is letterboxed with black side bars and the touch buttons cover the
-  fighters. Use `stretch/aspect="expand"` (stage drawn wider) and put the stick/buttons in the side margins.
 - [ ] Pause menu with move list (generated from the character JSON).
 - [ ] Save file for settings and unlock state (`user://`).
 - **Exit:** a full story run with every fighter, on PC and on the phone, without touching a keyboard on the phone.
@@ -209,6 +210,7 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines from `docs/STRATEGY.md`.
 
 ## Progress log
+- 2026-12-08: Double-tap dash; camera zoom (fighters about twice as big) and full-width wide-phone layout.
 - 2026-12-08: Simple controls in (ATTACK auto combo, SPECIAL + direction, SUPER), 3-button touch layout, stick
   kept on screen. 98 tests pass, soak clean.
 - 2026-12-08: Direction change after the user played it on the phone: casual audience, simple controls only,

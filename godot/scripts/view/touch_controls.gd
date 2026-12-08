@@ -22,7 +22,7 @@ var buttons := {
 	"special": {"pos": Vector2(925, 625), "r": 54.0, "label": "SPECIAL", "color": Color("#e8c84a")},
 	"super_btn": {"pos": Vector2(1090, 430), "r": 50.0, "label": "SUPER", "color": Color("#9b5de5")},
 }
-const PAUSE_RECT := Rect2(575, 104, 50, 36)
+const PAUSE_RECT := Rect2(575, 104, 50, 36)    # in the 1200x700 design, centred like the HUD
 
 
 func _ready() -> void:
@@ -42,13 +42,13 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		var pos := _to_local(event.position)
 		if event.pressed:
-			if PAUSE_RECT.has_point(pos):
+			if _pause_rect().has_point(pos):
 				pause_pressed = true
 				return
 			var b := _button_at(pos)
 			if b != "":
 				_held[b] = event.index
-			elif pos.x < 600 and _stick_finger == -1:
+			elif pos.x < _size().x / 2.0 and _stick_finger == -1:
 				_stick_finger = event.index
 				_stick_origin = _clamp_stick(pos)
 				_stick_pos = (pos - _stick_origin).limit_length(STICK_RADIUS)
@@ -73,7 +73,24 @@ func _input(event: InputEvent) -> void:
 ## The stick floats to where the thumb lands, but its ring is kept fully on screen.
 func _clamp_stick(pos: Vector2) -> Vector2:
 	var r := STICK_RADIUS + STICK_MARGIN
-	return Vector2(clampf(pos.x, r, 600.0 - r), clampf(pos.y, r + 120.0, FT.SCREEN_H - r))
+	var sz := _size()
+	return Vector2(clampf(pos.x, r, sz.x / 2.0 - r), clampf(pos.y, r + 120.0, sz.y - r))
+
+
+## Screen size in design units (wider than 1200 on wide phones: stretch aspect "expand").
+func _size() -> Vector2:
+	return get_viewport_rect().size
+
+
+## Buttons are laid out for 1200x700 and pinned to the bottom-right corner of the real screen.
+func _btn_pos(b: String) -> Vector2:
+	return buttons[b]["pos"] + _size() - Vector2(FT.SCREEN_W, FT.SCREEN_H)
+
+
+func _pause_rect() -> Rect2:
+	var r := PAUSE_RECT
+	r.position += (_size() - Vector2(FT.SCREEN_W, FT.SCREEN_H)) / 2.0
+	return r
 
 
 func _to_local(screen_pos: Vector2) -> Vector2:
@@ -91,7 +108,7 @@ func _release(index: int) -> void:
 
 func _button_at(pos: Vector2) -> String:
 	for b in buttons:
-		if pos.distance_to(buttons[b]["pos"]) <= float(buttons[b]["r"]) * 1.15:
+		if pos.distance_to(_btn_pos(b)) <= float(buttons[b]["r"]) * 1.15:
 			return b
 	return ""
 
@@ -141,17 +158,18 @@ func _draw() -> void:
 				var glow := 0.5 + 0.5 * sin(_pulse)
 				c.a = 0.6 + 0.35 * glow
 				ring = Color(1, 0.9, 0.4, 0.7 + 0.3 * glow)
-				draw_circle(spec["pos"], r + 6.0 + 8.0 * glow, Color(1, 0.85, 0.3, 0.25 * glow))
+				draw_circle(_btn_pos(b), r + 6.0 + 8.0 * glow, Color(1, 0.85, 0.3, 0.25 * glow))
 			else:
 				c.a = 0.18
 				ring = Color(1, 1, 1, 0.25)
-		draw_circle(spec["pos"], r, c)
-		draw_arc(spec["pos"], r, 0, TAU, 40, ring, 2.0)
+		draw_circle(_btn_pos(b), r, c)
+		draw_arc(_btn_pos(b), r, 0, TAU, 40, ring, 2.0)
 		var fs := 20 if r > 60.0 else 16
-		draw_string_outline(font, spec["pos"] + Vector2(-r, fs * 0.35), spec["label"], HORIZONTAL_ALIGNMENT_CENTER,
+		draw_string_outline(font, _btn_pos(b) + Vector2(-r, fs * 0.35), spec["label"], HORIZONTAL_ALIGNMENT_CENTER,
 			r * 2.0, fs, 4, Color(0, 0, 0, 0.6))
-		draw_string(font, spec["pos"] + Vector2(-r, fs * 0.35), spec["label"], HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, fs)
+		draw_string(font, _btn_pos(b) + Vector2(-r, fs * 0.35), spec["label"], HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, fs)
 	# pause
-	draw_rect(PAUSE_RECT, Color(0, 0, 0, 0.35))
-	draw_rect(Rect2(PAUSE_RECT.position + Vector2(16, 8), Vector2(6, 20)), Color.WHITE)
-	draw_rect(Rect2(PAUSE_RECT.position + Vector2(28, 8), Vector2(6, 20)), Color.WHITE)
+	var pr := _pause_rect()
+	draw_rect(pr, Color(0, 0, 0, 0.35))
+	draw_rect(Rect2(pr.position + Vector2(16, 8), Vector2(6, 20)), Color.WHITE)
+	draw_rect(Rect2(pr.position + Vector2(28, 8), Vector2(6, 20)), Color.WHITE)
