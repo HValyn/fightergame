@@ -266,11 +266,22 @@
    "heavy": true
   }
  ],
+ "auto_combo": [
+  "bashir_lp_high",
+  "bashir_lk_low",
+  "bashir_hp_straight"
+ ],
+ "auto_combo_low": [
+  "bashir_lp_low",
+  "bashir_lk_low",
+  "bashir_hp_straight"
+ ],
  "specials": [
   {
    "name": "Dhobi Pachhar",
    "motion": "hcf",
    "button": "punch",
+   "simple": "neutral",
    "meter_cost": 0,
    "is_super": false,
    "attack": {
@@ -306,6 +317,7 @@
    "name": "Kushti Charge",
    "motion": "charge_back",
    "button": "punch",
+   "simple": "forward",
    "meter_cost": 0,
    "is_super": false,
    "attack": {
@@ -340,6 +352,7 @@
    "name": "Akhara Pound",
    "motion": "charge_down",
    "button": "kick",
+   "simple": "down",
    "meter_cost": 0,
    "is_super": false,
    "attack": {

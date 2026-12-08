@@ -97,10 +97,15 @@ notes. Tuning tip: one more frame of blockstun or hitstun = one frame more advan
 
 ### Phase 1.5: Casual pivot (added 2026-12-08, before Mahnaz)
 Mahnaz is designed for these controls, so this comes first.
-- [ ] Simple controls in the sim (deterministic, tested, rollback-safe): ATTACK auto-combo per fighter, SPECIAL +
-      direction picks a special (no motions), SUPER button. CPU, tests, soak and frame audit moved to them.
-- [ ] Touch layout: 3 buttons; the floating stick's ring stays fully on screen; wide-phone aspect (`expand`) with the
-      controls in the side margins. Keyboard: arrows + 3 keys; gamepad: 3 face buttons.
+- [x] Simple controls in the sim (deterministic, tested, rollback-safe): ATTACK auto-combo per fighter, SPECIAL +
+      direction picks a special (no motions), SUPER button. Done 2026-12-08 as a per-fighter mode
+      (`simple_controls`): players use it, the CPU keeps the classic inputs (same moves, already balanced). The
+      auto combos are measured, not guessed (`tests/test_simple_controls.gd` checks every hit connects); the
+      soak has a casual "simple" player. Bashir's and Palwasha's combos have no special finisher that connects
+      with today's frame data. Still to do: a double-tap dash (players lost dash, air dash and the overhead).
+- [ ] Touch layout: ~~3 buttons~~ (done); ~~the floating stick's ring stays fully on screen~~ (done); wide-phone
+      aspect (`expand`) with the controls in the side margins. ~~Keyboard: arrows + A/S/D (J/K/L); gamepad: 3
+      face buttons~~ (done). Waiting for the user to try it on the phone.
 - [ ] Camera: follows the fighters and zooms so they fill ~half the screen height; punches in on KO and supers.
 - [ ] Adrenaline pass: per-fighter colour/sparks/trails, combo counter with Roman-Urdu praise, taunt lines at round
       start and KO, super cinematic (dim, zoom, move name, slow motion), "PERFECT".
@@ -204,6 +209,8 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines from `docs/STRATEGY.md`.
 
 ## Progress log
+- 2026-12-08: Simple controls in (ATTACK auto combo, SPECIAL + direction, SUPER), 3-button touch layout, stick
+  kept on screen. 98 tests pass, soak clean.
 - 2026-12-08: Direction change after the user played it on the phone: casual audience, simple controls only,
   bigger fighters, Roman-Urdu praise/taunts, story mode for all six, no ads/IAP/grind. New Phase 1.5 comes before
   Mahnaz. Training mode cut for a tutorial + practice.

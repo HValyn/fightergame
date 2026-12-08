@@ -116,6 +116,9 @@ func start_match() -> void:
 		"CPU VS CPU":
 			sim.ai1 = AIController.new(sim.f1.character, diff, seed_value)
 			sim.ai2 = AIController.new(sim.f2.character, diff, seed_value + 1 if seed_value >= 0 else -1)
+	# humans play with the simple controls; the CPU keeps the classic inputs (same moves)
+	sim.f1.simple_controls = sim.ai1 == null
+	sim.f2.simple_controls = sim.ai2 == null
 	stage = null
 	if sel["stage"] > 0 and sel["stage"] - 1 < stages.size():
 		stage = stages[sel["stage"] - 1]
@@ -128,6 +131,13 @@ func start_match() -> void:
 	_slowmo_skip = 0
 	screen = Screen.FIGHT
 	touch.visible = touch.get_meta("enabled") and sim.ai1 == null
+
+
+static func super_ready(f: FighterSim) -> bool:
+	for sp in f.character.specials:
+		if sp.is_super and f.super_meter >= sp.meter_cost:
+			return true
+	return false
 
 
 func rematch() -> void:
@@ -185,6 +195,7 @@ func _step_fight() -> void:
 		touch.pause_pressed = false
 		_pause()
 		return
+	touch.super_ready = super_ready(sim.f1)
 	var i1 := GameInput.read(1, touch)
 	var i2 := GameInput.read(2)
 	# KO slow motion: for the first frames after a knockout the sim only steps every third physics frame
@@ -611,7 +622,7 @@ func _draw_hud() -> void:
 					Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, -1, 6)
 
 	if not touch.visible and screen == Screen.FIGHT:
-		_text("Arrows move  ·  A punch  S kick  D special  Shift heavy  ·  Esc pause  F1 hitboxes",
+		_text("Arrows move  ·  A attack (hold it)  S special (+ direction)  D super  ·  Esc pause  F1 hitboxes",
 			Vector2(0, FT.SCREEN_H - 12), 14, Color(1, 1, 1, 0.45), HORIZONTAL_ALIGNMENT_CENTER)
 
 

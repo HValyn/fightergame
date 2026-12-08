@@ -261,11 +261,22 @@
    "heavy": true
   }
  ],
+ "auto_combo": [
+  "hamza_lp_high",
+  "hamza_hp_straight",
+  "hamza_charkhi"
+ ],
+ "auto_combo_low": [
+  "hamza_lk_low",
+  "hamza_hp_straight",
+  "hamza_charkhi"
+ ],
  "specials": [
   {
    "name": "Charkhi Toss",
    "motion": "qcf",
    "button": "punch",
+   "simple": "neutral",
    "meter_cost": 0,
    "is_super": false,
    "attack": {
@@ -305,6 +316,7 @@
    "name": "Rooftop Drop",
    "motion": "qcb",
    "button": "kick",
+   "simple": "forward",
    "meter_cost": 0,
    "is_super": false,
    "attack": {
@@ -340,6 +352,7 @@
    "name": "Patang Uppercut",
    "motion": "dpf",
    "button": "punch",
+   "simple": "down",
    "meter_cost": 0,
    "is_super": false,
    "attack": {

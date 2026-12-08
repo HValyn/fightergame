@@ -9,7 +9,7 @@ var motion := MotionDetector.new()
 
 func push(inp: InputFrame, facing: int) -> void:
 	var prev := previous_of(inp)
-	if (inp.punch and not prev.punch) or (inp.kick and not prev.kick) or (inp.special and not prev.special):
+	if _pressed(inp, prev):
 		buffered.append({"input": inp, "frame": frame, "consumed": false})
 	history.append(inp)
 	if history.size() > FT.INPUT_HISTORY:
@@ -30,8 +30,11 @@ func previous_of(_inp: InputFrame) -> InputFrame:
 	return history.back() if history.size() > 0 else InputFrame.new()
 
 func fresh_press(inp: InputFrame) -> bool:
-	var p := previous()
-	return (inp.punch and not p.punch) or (inp.kick and not p.kick) or (inp.special and not p.special)
+	return _pressed(inp, previous())
+
+static func _pressed(inp: InputFrame, p: InputFrame) -> bool:
+	return ((inp.punch and not p.punch) or (inp.kick and not p.kick) or (inp.special and not p.special)
+		or (inp.super_btn and not p.super_btn))
 
 func fresh(button: String) -> bool:
 	return current().button(button) and not previous().button(button)

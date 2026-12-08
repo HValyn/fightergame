@@ -4,21 +4,22 @@
 class_name GameInput
 extends RefCounted
 
-const BUTTONS := ["left", "right", "up", "down", "punch", "kick", "special", "heavy"]
+## Simple controls (decided 2026-12-08): stick + ATTACK / SPECIAL / SUPER. In the sim ATTACK is `punch`,
+## SPECIAL is `special`, SUPER is `super_btn` (FighterSim.simple_controls turns them into moves).
+const BUTTONS := ["left", "right", "up", "down", "punch", "special", "super_btn"]
 
-# Player 1: arrows + A/S/D + Shift (same as the pygame prototype), first gamepad.
-# Player 2: numpad 4/6/8/5 + 1/2/3 + RShift... and second gamepad.
+# Player 1: arrows + A/S/D (or J/K/L), first gamepad. Player 2: numpad 4/6/8/5 + 1/2/3, second gamepad.
 const KEYS := {
 	1: {"left": [KEY_LEFT], "right": [KEY_RIGHT], "up": [KEY_UP], "down": [KEY_DOWN],
-		"punch": [KEY_A], "kick": [KEY_S], "special": [KEY_D], "heavy": [KEY_SHIFT]},
+		"punch": [KEY_A, KEY_J], "special": [KEY_S, KEY_K], "super_btn": [KEY_D, KEY_L]},
 	2: {"left": [KEY_KP_4], "right": [KEY_KP_6], "up": [KEY_KP_8], "down": [KEY_KP_5],
-		"punch": [KEY_KP_1], "kick": [KEY_KP_2], "special": [KEY_KP_3], "heavy": [KEY_KP_0]},
+		"punch": [KEY_KP_1], "special": [KEY_KP_2], "super_btn": [KEY_KP_3]},
 }
 const PAD_BUTTONS := {
 	"left": [JOY_BUTTON_DPAD_LEFT], "right": [JOY_BUTTON_DPAD_RIGHT],
 	"up": [JOY_BUTTON_DPAD_UP], "down": [JOY_BUTTON_DPAD_DOWN],
-	"punch": [JOY_BUTTON_X], "kick": [JOY_BUTTON_A], "special": [JOY_BUTTON_B],
-	"heavy": [JOY_BUTTON_Y, JOY_BUTTON_RIGHT_SHOULDER],
+	"punch": [JOY_BUTTON_X, JOY_BUTTON_A], "special": [JOY_BUTTON_B],
+	"super_btn": [JOY_BUTTON_Y, JOY_BUTTON_RIGHT_SHOULDER],
 }
 const STICK_DEADZONE := 0.5
 

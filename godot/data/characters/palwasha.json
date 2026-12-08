@@ -259,11 +259,22 @@
    "heavy": true
   }
  ],
+ "auto_combo": [
+  "palwasha_lk_straight",
+  "palwasha_lp_high",
+  "palwasha_racquet_rise"
+ ],
+ "auto_combo_low": [
+  "palwasha_lk_low",
+  "palwasha_lp_high",
+  "palwasha_racquet_rise"
+ ],
  "specials": [
   {
    "name": "Boast",
    "motion": "qcf",
    "button": "punch",
+   "simple": "neutral",
    "meter_cost": 0,
    "is_super": false,
    "attack": {
@@ -304,6 +315,7 @@
    "name": "Back Wall Drive",
    "motion": "qcb",
    "button": "punch",
+   "simple": "back",
    "meter_cost": 0,
    "is_super": false,
    "attack": {
@@ -345,6 +357,7 @@
    "name": "Racquet Rise",
    "motion": "dpf",
    "button": "punch",
+   "simple": "down",
    "meter_cost": 0,
    "is_super": false,
    "attack": {

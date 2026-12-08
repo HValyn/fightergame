@@ -87,6 +87,9 @@ var pushbox: Box = null
 
 var input := InputBuffer.new()
 var resolver: MoveResolver
+## Simple controls (ATTACK auto combo / SPECIAL + direction / SUPER). The game turns it on for human players;
+## the CPU and the tools keep the classic inputs, which reach the same moves.
+var simple_controls := false
 
 
 func _init(c: CharacterData, x: float, pid: int = 1) -> void:
@@ -281,8 +284,8 @@ func _check_attack_input(inp: InputFrame) -> bool:
 		var b := input.consume_buffered()
 		if b and _resolve_and_start(b):
 			return true
-	if inp.has_attack() and input.fresh_press(inp):
-		return _resolve_and_start(inp)
+	if inp.has_attack() and (input.fresh_press(inp) or (simple_controls and inp.punch)):
+		return _resolve_and_start(inp)     # simple controls: holding ATTACK keeps attacking
 	return false
 
 
@@ -290,6 +293,7 @@ func resolve_attack(inp: InputFrame) -> AttackData:
 	return resolver.resolve(inp, input.motion, {
 		"facing_right": facing_right, "grounded": is_grounded,
 		"meter": super_meter, "projectile_active": projectile_active,
+		"simple": simple_controls, "current": current_attack.id if current_attack else "",
 	})
 
 
@@ -372,7 +376,7 @@ func _update_attack(opponent: FighterSim, _frame: int) -> void:
 		# Presses made during hitstop are in the buffer, so check it too
 		var cur := input.current()
 		var candidate: InputFrame = null
-		if cur.has_attack() and input.fresh_press(cur):
+		if cur.has_attack() and (input.fresh_press(cur) or (simple_controls and cur.punch)):
 			candidate = cur
 		elif input.has_buffered():
 			candidate = input.consume_buffered()

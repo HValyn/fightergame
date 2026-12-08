@@ -38,19 +38,25 @@ godot --path godot -- --touch           # desktop with the on-screen touch contr
 godot --path godot -- --autoplay        # CPU vs CPU demo; add --mode=0 for VS CPU, --seed=N to fix the AI, --hitboxes
 ```
 
-**Controls** (player 1): arrows move/jump/crouch · **A** punch · **S** kick · **D** special · **Shift** heavy ·
-**Esc** pause · **F1** hitbox/frame-data overlay. Player 2: numpad 4/6/8/5 + 1/2/3, 0 = heavy.
-Gamepads: d-pad/left stick, X punch, A kick, B special, Y/RB heavy, Start pause. On phones: floating stick on the
-left half of the screen, P/K/S/H buttons on the right, pause button top centre, Android back = pause.
+**Controls** (simple controls, the only scheme for players since 2026-12-08): player 1 arrows move/jump/crouch ·
+**A** (or J) ATTACK · **S** (or K) SPECIAL · **D** (or L) SUPER · **Esc** pause · **F1** hitbox/frame-data overlay.
+Player 2: numpad 4/6/8/5 + 1/2/3. Gamepads: d-pad/left stick, X or A = ATTACK, B = SPECIAL, Y or RB = SUPER,
+Start pause. On phones: floating stick on the left half (its ring stays on screen), ATTACK/SPECIAL/SUPER on the
+right, pause button top centre, Android back = pause.
 
 | Input | Result |
 |---|---|
+| ATTACK, again and again (or hold it) | the fighter's auto combo (`auto_combo` in the character JSON); each step needs the last to connect, a whiff starts over |
+| down + ATTACK | the low auto combo (`auto_combo_low`; starts with a low, block it crouching) |
+| ATTACK in the air | jump attack |
+| SPECIAL / forward + SPECIAL / down + SPECIAL / back + SPECIAL | the special on that direction (`"simple"` on each special; an empty direction gives the neutral one) |
+| SUPER | the super, when the meter is full (the button glows) |
 | back (away from opponent) | walk back + standing guard |
 | down + back | crouching guard (plain down does **not** guard) |
-| forward + heavy + punch | overhead (must be blocked standing) |
-| down + button | low (must be blocked crouching) |
-| heavy + forward/back (no button) | dash / back dash (back dash has invincible frames) |
-| up in the air (Shadow) | double jump; heavy in the air = air dash |
+
+The CPU, the tests and the tools still use the classic inputs (punch/kick/heavy buttons, stick motions for
+specials). They reach the same moves; `FighterSim.simple_controls` switches a fighter between the two.
+Players have no dash, air dash or overhead yet (a double-tap dash is planned).
 
 Matches are best of 3, 99-second rounds; on time-out the fighter with more health wins the round. A drawn round
 (equal health, or a double KO) counts for both fighters, so a match can end in a draw.
@@ -58,7 +64,7 @@ Matches are best of 3, 99-second rounds; on time-out the fighter with more healt
 ## Tests
 
 ```bash
-scripts/run_godot_tests.sh                                       # 74 simulation tests (Godot, headless)
+scripts/run_godot_tests.sh                                       # simulation tests (Godot, headless)
 scripts/run_godot_tests.sh test_blocking                         # filter by file / test name
 godot --headless --path godot -s res://tools/soak.gd -- --matches=200        # invariant + rollback soak
 godot --headless --path godot -s res://tools/frame_audit.gd -- --out=/tmp/audit.md     # frame-data audit report

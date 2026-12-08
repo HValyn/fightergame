@@ -10,8 +10,9 @@ var punch := false
 var kick := false
 var special := false
 var heavy := false
+var super_btn := false           # simple controls: the SUPER button (classic controls never press it)
 
-const FIELDS := ["left", "right", "up", "down", "punch", "kick", "special", "heavy"]
+const FIELDS := ["left", "right", "up", "down", "punch", "kick", "special", "heavy", "super_btn"]
 
 ## Build from a string such as "down+right+punch" (handy in tests and the AI).
 static func parse(spec: String) -> InputFrame:
@@ -31,7 +32,7 @@ func copy() -> InputFrame:
 	return f
 
 func has_attack() -> bool:
-	return punch or kick or special
+	return punch or kick or special or super_btn
 
 func attack_buttons() -> Array[String]:
 	var out: Array[String] = []

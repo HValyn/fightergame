@@ -19,10 +19,12 @@ func _init(c: CharacterData) -> void:
 static func _key(button: String, height: int, heavy: bool) -> String:
 	return "%s|%d|%s" % [button, height, heavy]
 
-## ctx: {facing_right, grounded, meter, projectile_active}
+## ctx: {facing_right, grounded, meter, projectile_active, simple, current (move id or "")}
 func resolve(inp: InputFrame, motion: MotionDetector, ctx: Dictionary) -> AttackData:
 	if not inp.has_attack():
 		return null
+	if ctx.get("simple", false):
+		return resolve_simple(inp, ctx)
 	var meter: int = ctx.get("meter", 0)
 	var projectile_active: bool = ctx.get("projectile_active", false)
 	var grounded: bool = ctx.get("grounded", true)
@@ -58,6 +60,57 @@ func resolve(inp: InputFrame, motion: MotionDetector, ctx: Dictionary) -> Attack
 		var a := _lookup(btn, h, inp.heavy)
 		if a: return a
 	return null
+
+## Simple controls (the player's scheme): SUPER = the super, SPECIAL + stick direction = a special (no motions),
+## ATTACK = the next step of the auto combo (down + ATTACK: the low combo). In the air ATTACK is a jump attack.
+## Priority when several are pressed on one frame: SUPER, SPECIAL, ATTACK.
+func resolve_simple(inp: InputFrame, ctx: Dictionary) -> AttackData:
+	var meter: int = ctx.get("meter", 0)
+	var projectile_active: bool = ctx.get("projectile_active", false)
+	var grounded: bool = ctx.get("grounded", true)
+	if grounded and inp.super_btn:
+		for sp in character.specials:
+			if sp.is_super and sp.meter_cost <= meter and not (sp.attack.is_projectile() and projectile_active):
+				return sp.attack
+	if grounded and inp.special:
+		var sp := special_for(simple_direction(inp, ctx.get("facing_right", true)))
+		if sp and not (sp.attack.is_projectile() and projectile_active):
+			return sp.attack
+	if not inp.punch:
+		return null
+	if not grounded:
+		var air := _lookup("kick", FT.Height.MID, true)
+		return air if air else _lookup("punch", FT.Height.MID, false)
+	var combo: Array[String] = character.auto_combo_low if inp.down else character.auto_combo
+	if combo.is_empty():
+		return null
+	var i := combo.find(ctx.get("current", ""))
+	var nxt: AttackData = character.find_attack(combo[i + 1] if i >= 0 and i + 1 < combo.size() else combo[0])
+	if nxt and nxt.is_projectile() and projectile_active:
+		return null
+	return nxt
+
+## neutral / forward / down / back, relative to facing (up counts as neutral: up already jumps).
+static func simple_direction(inp: InputFrame, facing_right: bool) -> String:
+	if inp.down:
+		return "down"
+	if (inp.right and facing_right) or (inp.left and not facing_right):
+		return "forward"
+	if inp.left or inp.right:
+		return "back"
+	return "neutral"
+
+## The special on a stick direction; an empty direction falls back to the neutral special.
+func special_for(dir: String) -> CharacterData.SpecialMove:
+	var fallback: CharacterData.SpecialMove = null
+	for sp in character.specials:
+		if sp.is_super:
+			continue
+		if sp.simple_dir == dir:
+			return sp
+		if sp.simple_dir == "neutral" and fallback == null:
+			fallback = sp
+	return fallback
 
 func _lookup(btn: String, h: int, heavy: bool) -> AttackData:
 	var a: AttackData = _normals.get(_key(btn, h, heavy))

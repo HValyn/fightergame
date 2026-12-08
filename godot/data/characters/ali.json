@@ -259,11 +259,22 @@
    "heavy": true
   }
  ],
+ "auto_combo": [
+  "ali_lp_high",
+  "ali_hp_straight",
+  "ali_hanna_whirlwind"
+ ],
+ "auto_combo_low": [
+  "ali_lk_low",
+  "ali_hp_straight",
+  "ali_hanna_whirlwind"
+ ],
  "specials": [
   {
    "name": "Kiai Wave",
    "motion": "qcf",
    "button": "punch",
+   "simple": "neutral",
    "meter_cost": 0,
    "is_super": false,
    "attack": {
@@ -303,6 +314,7 @@
    "name": "Chiltan Rising",
    "motion": "dpf",
    "button": "punch",
+   "simple": "down",
    "meter_cost": 0,
    "is_super": false,
    "attack": {
@@ -338,6 +350,7 @@
    "name": "Hanna Whirlwind",
    "motion": "qcb",
    "button": "kick",
+   "simple": "forward",
    "meter_cost": 0,
    "is_super": false,
    "attack": {

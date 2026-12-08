@@ -7,7 +7,7 @@
 class_name SoakRunner
 extends RefCounted
 
-const SOURCES := ["random", "masher", "motion", "ai"]
+const SOURCES := ["random", "masher", "motion", "ai", "simple"]   # simple = the player scheme (simple_controls)
 const MAX_MATCH_FRAMES := 3 * (FT.ROUND_TIME_SECONDS * FT.FPS + FT.ROUND_INTRO_FRAMES + FT.ROUND_OUTRO_FRAMES) + 600
 ## A fighter may stay in a state it can't leave by itself (stun, attack, dash, air) at most this long.
 const STUCK_FRAMES := 600
@@ -201,12 +201,15 @@ class InputSource:
 			var ai := AIController.new(me.character, diff, rng.randi())
 			if side == 1: m.ai1 = ai
 			else: m.ai2 = ai
+		elif kind == "simple":
+			(m.f1 if side == 1 else m.f2).simple_controls = true
 
 	func next() -> InputFrame:
 		match kind:
 			"random": return _random()
 			"masher": return _masher()
 			"motion": return _motion()
+			"simple": return _simple()
 		return null
 
 	func _dir_frame(d: String) -> InputFrame:
@@ -223,6 +226,17 @@ class InputSource:
 		for b: String in ["punch", "kick", "special", "heavy"]:
 			# keep a held button down for a bit, otherwise press now and then
 			f.set(b, rng.randf() < (0.6 if held.get(b) else 0.08))
+		held = f
+		return f
+
+	## A casual player: holds or mashes ATTACK, SPECIAL with a direction now and then, SUPER when it feels like it.
+	func _simple() -> InputFrame:
+		if rng.randf() < 0.12:
+			dir = ["neutral", "left", "right", "up", "down", "downleft", "downright"][rng.randi_range(0, 6)]
+		var f := _dir_frame(dir)
+		f.punch = rng.randf() < (0.85 if held.punch else 0.25)
+		f.special = not held.special and rng.randf() < 0.04
+		f.super_btn = not held.super_btn and rng.randf() < 0.02
 		held = f
 		return f
 

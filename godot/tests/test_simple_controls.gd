@@ -1,0 +1,121 @@
+## Simple controls (the player's scheme): ATTACK auto combo, SPECIAL + direction, SUPER button.
+extends TestCase
+
+const SIX := ["hamza", "ali", "bashir", "sana", "palwasha"]   # + mahnaz when she exists
+
+func _fight(c1: String, c2 := "ryokan", x1 := 500.0, x2 := 570.0) -> MatchSim:
+	var m := MatchSim.new(ch(c1), ch(c2))
+	m.f1.reset(x1); m.f2.reset(x2)
+	m.f1.simple_controls = true
+	m.phase = MatchSim.Phase.FIGHT
+	m.step(); m.step()
+	return m
+
+## Steps `frames` frames with `held` held by P1 and returns the ids of the attacks P1 started, in order.
+var max_combo := 0
+
+func _moves_started(m: MatchSim, held: String, frames: int, p2 := "") -> Array[String]:
+	var out: Array[String] = []
+	max_combo = 0
+	var last: AttackData = null
+	for k in frames:
+		m.step(I(held), I(p2))
+		max_combo = maxi(max_combo, m.f1.combo_count)
+		var a := m.f1.current_attack
+		if a and (a != last or m.f1.attack_frame == 0):
+			if a != last or out.is_empty() or out.back() != a.id:
+				out.append(a.id)
+		last = a
+	return out
+
+func test_holding_attack_runs_the_whole_auto_combo() -> void:
+	for id: String in SIX:
+		var m := _fight(id)
+		var got := _moves_started(m, "punch", 150)
+		var want := ch(id).auto_combo
+		eq(got.slice(0, want.size()), Array(want), "(%s auto combo)" % id)
+		check(max_combo >= want.size(), "%s: only %d of %d hits connected" % [id, max_combo, want.size()])
+		check(m.f2.health < m.f2.max_health, "%s: combo did no damage" % id)
+
+func test_low_auto_combo() -> void:
+	for id: String in SIX:
+		var m := _fight(id)
+		var got := _moves_started(m, "down+punch", 120)
+		var want := ch(id).auto_combo_low
+		eq(got.slice(0, want.size()), Array(want), "(%s low combo)" % id)
+		check(max_combo >= want.size(), "%s: only %d of %d low hits connected" % [id, max_combo, want.size()])
+
+func test_whiffed_attacks_restart_the_combo() -> void:
+	var m := _fight("hamza", "ryokan", 200.0, 1000.0)
+	var got := _moves_started(m, "punch", 80)
+	var first := ch("hamza").auto_combo[0]
+	check(got.size() >= 2, "holding ATTACK should keep attacking: %s" % [got])
+	for g in got:
+		eq(g, first, "a whiff must not advance the combo")
+
+func test_special_direction_picks_the_special() -> void:
+	# facing right (P1 on the left): right = forward, left = back
+	var cases := {"neutral": "special", "forward": "right+special", "down": "down+special"}
+	for id: String in SIX:
+		var c := ch(id)
+		for dir: String in cases:
+			var m := _fight(id, "ryokan", 300.0, 900.0)
+			m.step(I(cases[dir]))
+			var want := MoveResolver.new(c).special_for(dir)
+			check(want != null, "%s has no %s special" % [id, dir])
+			if want and m.f1.current_attack:
+				eq(m.f1.current_attack.id, want.attack.id, "(%s %s special)" % [id, dir])
+			else:
+				check(false, "%s: no special came out for %s" % [id, dir])
+
+func test_every_special_is_reachable_and_directions_unique() -> void:
+	for id: String in SIX:
+		var seen := {}
+		for sp in ch(id).specials:
+			if sp.is_super:
+				continue
+			check(sp.simple_dir in CharacterData.SIMPLE_DIRS, "%s %s: bad direction '%s'" % [id, sp.name, sp.simple_dir])
+			check(not seen.has(sp.simple_dir), "%s: two specials on %s" % [id, sp.simple_dir])
+			seen[sp.simple_dir] = true
+		check(seen.has("neutral"), "%s needs a neutral special" % id)
+
+func test_back_special_falls_back_to_neutral_when_unused() -> void:
+	var c := ch("hamza")
+	eq(MoveResolver.new(c).special_for("back").simple_dir, "neutral")
+
+func test_super_needs_full_meter() -> void:
+	var m := _fight("hamza", "ryokan", 300.0, 900.0)
+	m.step(I("super_btn"))
+	eq(m.f1.current_attack, null, "super came out without meter")
+	m.step(); m.step()
+	m.f1.super_meter = 100
+	m.step(I("super_btn"))
+	check(m.f1.current_attack != null and m.f1.current_attack.move_type == FT.MoveType.SUPER, "no super")
+	eq(m.f1.super_meter, 0)
+
+func test_special_needs_a_fresh_press() -> void:
+	var m := _fight("ali", "ryokan", 300.0, 900.0)
+	m.step(I("special"))
+	var first := m.f1.current_attack
+	check(first != null, "no special")
+	for k in 120:
+		m.step(I("special"))
+	check(m.f1.current_attack == null, "holding SPECIAL repeated the special")
+
+func test_classic_fighter_ignores_super_button() -> void:
+	var m := _fight("hamza", "ryokan", 300.0, 900.0)
+	m.f1.simple_controls = false
+	m.f1.super_meter = 100
+	m.step(I("super_btn"))
+	eq(m.f1.current_attack, null)
+
+func test_simple_controls_are_deterministic() -> void:
+	var runs: Array[String] = []
+	for r in 2:
+		var m := _fight("palwasha", "bashir")
+		m.ai2 = AIController.new(m.f2.character, "hard", 7)
+		var script := ["punch", "punch", "down+punch", "special", "right+special", "down+special", "left", "super_btn"]
+		for k in 900:
+			m.step(I(script[(k / 23) % script.size()]))
+		runs.append(SimState.digest(m))
+	eq(runs[0], runs[1])

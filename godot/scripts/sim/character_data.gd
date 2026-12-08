@@ -9,6 +9,7 @@ class SpecialMove:
 	var meter_cost := 0
 	var is_super := false
 	var attack: AttackData
+	var simple_dir := ""          # simple controls: stick direction for SPECIAL (neutral/forward/down/back)
 
 var id := ""
 var display_name := ""
@@ -37,6 +38,15 @@ var armor_hits := 0
 
 var normals: Array[AttackData] = []
 var specials: Array[SpecialMove] = []
+# Simple controls: the moves repeated ATTACK presses run through (each step needs the previous to connect)
+var auto_combo: Array[String] = []
+var auto_combo_low: Array[String] = []
+
+const SIMPLE_DIRS := ["neutral", "forward", "down", "back"]
+## Where a special lands without a "simple" key: by motion, else the first free direction.
+const SIMPLE_BY_MOTION := {FT.Motion.QCF: "neutral", FT.Motion.HCF: "neutral", FT.Motion.DPF: "down",
+	FT.Motion.DPB: "down", FT.Motion.CHARGE_DOWN: "down", FT.Motion.QCB: "forward",
+	FT.Motion.CHARGE_BACK: "forward", FT.Motion.HCB: "back", FT.Motion.ZIGZAG: "back"}
 
 static func from_dict(d: Dictionary) -> CharacterData:
 	var c := CharacterData.new()
@@ -71,8 +81,47 @@ static func from_dict(d: Dictionary) -> CharacterData:
 			sp.attack.move_type = FT.MoveType.SUPER     # is_super wins over the attack's own move_type
 		elif sp.attack.move_type == FT.MoveType.NORMAL:
 			sp.attack.move_type = FT.MoveType.SPECIAL
+		sp.simple_dir = sd.get("simple", "")
 		c.specials.append(sp)
+	_assign_simple_dirs(c)
+	for k in ["auto_combo", "auto_combo_low"]:
+		var ids: Array[String] = []
+		for m in d.get(k, []):
+			ids.append(str(m))
+		c.set(k, ids)
+	if c.auto_combo.is_empty():
+		c.auto_combo = c._default_combo([["punch", FT.Height.MID, false], ["kick", FT.Height.MID, false],
+			["punch", FT.Height.MID, true]])
+	if c.auto_combo_low.is_empty():
+		c.auto_combo_low = c._default_combo([["punch", FT.Height.LOW, false], ["kick", FT.Height.LOW, false],
+			["kick", FT.Height.LOW, true]])
 	return c
+
+static func _assign_simple_dirs(c: CharacterData) -> void:
+	var used := {}
+	for sp in c.specials:
+		if not sp.is_super and sp.simple_dir != "":
+			used[sp.simple_dir] = true
+	for sp in c.specials:
+		if sp.is_super or sp.simple_dir != "":
+			continue
+		var want: String = SIMPLE_BY_MOTION.get(sp.motion, "neutral")
+		if used.has(want):
+			for d: String in SIMPLE_DIRS:
+				if not used.has(d):
+					want = d
+					break
+		sp.simple_dir = want
+		used[want] = true
+
+func _default_combo(steps: Array) -> Array[String]:
+	var out: Array[String] = []
+	for st: Array in steps:
+		for a in normals:
+			if a.button == st[0] and a.height == st[1] and a.heavy == st[2]:
+				out.append(a.id)
+				break
+	return out
 
 func color(key: String, fallback := Color.WHITE) -> Color:
 	return colors.get(key, fallback)
