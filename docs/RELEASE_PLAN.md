@@ -8,6 +8,19 @@ A **free, finished, polished** fighting game with **6 fighters**, released on **
 "Finished" means a stranger can install it, understand it, play a full arcade run and versus matches, and nothing
 looks or feels like a prototype.
 
+## Who it's for (decided 2026-12-08, overrides anything below that disagrees)
+**Casual players blowing off steam**, not the fighting-game community. Someone on a bus or after a hard day picks it
+up, mashes a bit, feels strong and wins. The user's daughter is a target player. Rules that follow from this:
+- **Easy controls everywhere, PC too:** stick + 3 buttons (ATTACK, SPECIAL, SUPER). No motion inputs, no
+  "classic" mode. ATTACK repeated = automatic combo; SPECIAL + direction picks the special; SUPER glows when ready.
+- **Adrenaline:** big fighters (camera zoom), heavy hit-freeze, Roman-Urdu praise and taunts on screen
+  (*Shabash! Zabardast!*), super cinematics, every fighter visibly different (own colours, sparks, trails).
+- **Winning feels good:** the CPU quietly eases off after the player loses twice, free unlimited continues.
+- **No ads, no purchases, no grind. Ever.** Everything unlocks by playing. Say so on the store page.
+- Taunts stay playful and family-friendly, and never about province, ethnicity or language: each fighter
+  represents a province, so a jab there reads as an ethnic insult.
+- If it bombs, it bombs: we make the game we'd enjoy.
+
 The other 10 fighters stay in the repo (art, rigs, roster) and come later as free updates. They are **not** in the
 release build's select screen.
 
@@ -19,11 +32,11 @@ release build's select screen.
 | Price | Free, no ads, no in-app purchases in 1.0 | Ads and IAP bring SDKs, privacy forms and data rules. Free and clean is the fastest way to ship. |
 | PC store | **itch.io** (decided 2026-12-07; Steam dropped) | Free to publish, no fee, upload with `butler`. "Pay what you want" lets players donate. Steam stays possible later. |
 | Online play | **Not in 1.0.** Local versus only (players can still use Parsec themselves) | Rollback netcode is a big job. The sim is already rollback-ready (tested), so it's version 1.1. |
-| Modes | Arcade (6 fights + ending per fighter), Versus (CPU / 2 players), Training, Options | The minimum that feels like a complete fighting game. Story mode is later. |
+| Modes | **Story** (per fighter: ~5 fights with in-engine dialogue scenes, then the 4-image ending; replaces arcade), Versus (CPU / 2 players), Practice (free play vs a dummy + a 1-minute tutorial), Options | Decided 2026-12-08. Story = arcade plus talking, so it's one feature, not two. Training mode with frame data was cut: casual players don't need it. |
 | Stages | 3 (Lahore rooftop at Basant, Karachi/Lyari street, Gwadar coast) | Enough variety; each is one image plus a few animated layers. |
 | Engine/version | Godot 4.7.2, keep the deterministic sim rules in CLAUDE.md | No change. |
-| Input | Keyboard, gamepad, touch (exists). Simple-input mode on by default on Android | Phone players can't do quarter circles on glass reliably. |
-| Languages | English UI in 1.0; Urdu later | Urdu text rendering (Nastaliq, right-to-left) is its own task. |
+| Input | Simple controls only, on every platform (2026-12-08): stick + ATTACK / SPECIAL / SUPER | Casual audience; quarter circles on glass don't work. |
+| Languages | English UI; praise words and taunts in **Roman Urdu** (2026-12-08). Urdu script later | Roman Urdu reads in a split second mid-fight and needs no Nastaliq font work. |
 
 ### The six
 | Fighter | Province, setting | Archetype | Moveset status |
@@ -82,6 +95,19 @@ Each fighter can break one row on purpose as their identity (e.g. Sana's slide i
 notes. Tuning tip: one more frame of blockstun or hitstun = one frame more advantage, almost exactly.
 - **Exit:** a 2-player session with someone who hasn't played it; they say hits feel solid.
 
+### Phase 1.5: Casual pivot (added 2026-12-08, before Mahnaz)
+Mahnaz is designed for these controls, so this comes first.
+- [ ] Simple controls in the sim (deterministic, tested, rollback-safe): ATTACK auto-combo per fighter, SPECIAL +
+      direction picks a special (no motions), SUPER button. CPU, tests, soak and frame audit moved to them.
+- [ ] Touch layout: 3 buttons; the floating stick's ring stays fully on screen; wide-phone aspect (`expand`) with the
+      controls in the side margins. Keyboard: arrows + 3 keys; gamepad: 3 face buttons.
+- [ ] Camera: follows the fighters and zooms so they fill ~half the screen height; punches in on KO and supers.
+- [ ] Adrenaline pass: per-fighter colour/sparks/trails, combo counter with Roman-Urdu praise, taunt lines at round
+      start and KO, super cinematic (dim, zoom, move name, slow motion), "PERFECT".
+- [ ] Adaptive CPU: eases off after two player losses in a row, tightens when the player wins easily.
+- **Exit:** the user's daughter (or any non-gamer) picks it up on the phone with no explanation and wins a fight
+  with a combo and a super in the first two minutes.
+
 ### Phase 2: The six fighters (8–12 sessions, the biggest phase)
 One fighter at a time, **fully finished**, in this order: Hamza (template), Ali, Bashir, Sana, Palwasha, Mahnaz.
 Per fighter, the "done" checklist:
@@ -106,14 +132,17 @@ Done: wall-bounce projectile (Palwasha: `bounces`, `back`, rear guard), tether p
 
 ### Phase 3: Modes and menus (3–4 sessions)
 - [ ] Title screen, main menu, character select with portraits, stage select, VS splash screen.
-- [ ] Arcade mode: 6 fights with rising CPU difficulty, then the ending.
-- [ ] Training mode: dummy settings (stand/crouch/block/jump), hitbox and frame-data display, reset position.
-- [ ] Options: volume, controls remapping, simple-input toggle, touch layout size, language placeholder.
+- [ ] Story mode, all six fighters: ~5 fights each with short dialogue scenes before/after fights, played in-engine
+      (the two rigged fighters on the stage, taunt/intro poses, text boxes; no new art), then the ending images.
+      Opponents: the other five plus some of the 10 non-release roster fighters (already rigged) as one-off
+      rivals with a shared generic moveset. Claude drafts the scripts; the user and family review them.
+- [ ] Practice: free play vs a dummy, plus a 1-minute first-launch tutorial (move, attack, special, super, block).
+- [ ] Options: volume, controls remapping, touch layout size, language placeholder.
 - [ ] Wide phones (19.5:9): the 1200x700 stage is letterboxed with black side bars and the touch buttons cover the
   fighters. Use `stretch/aspect="expand"` (stage drawn wider) and put the stick/buttons in the side margins.
 - [ ] Pause menu with move list (generated from the character JSON).
 - [ ] Save file for settings and unlock state (`user://`).
-- **Exit:** a full arcade run with every fighter, on PC and on the phone, without touching a keyboard on the phone.
+- **Exit:** a full story run with every fighter, on PC and on the phone, without touching a keyboard on the phone.
 
 ### Phase 4: Stages and presentation (2–3 sessions)
 - [ ] 3 stages with parallax layers and light animation (kites, crowd, waves); cosmetic only.
@@ -172,6 +201,9 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines from `docs/STRATEGY.md`.
 
 ## Progress log
+- 2026-12-08: Direction change after the user played it on the phone: casual audience, simple controls only,
+  bigger fighters, Roman-Urdu praise/taunts, story mode for all six, no ads/IAP/grind. New Phase 1.5 comes before
+  Mahnaz. Training mode cut for a tutorial + practice.
 - 2026-12-08: Phase 0 exit test passed on the user's Galaxy A16 (Android 16, Mali-G57): steady 60 fps, no
   dropped frames, touch controls work. New fps meter (`--fps`; always on in mobile debug builds, logs to logcat).
   Install/launch/log: `adb install -r build/android/fightergame-0.1.0.apk`, `adb logcat -s godot`.
