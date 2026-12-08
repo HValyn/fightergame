@@ -102,7 +102,7 @@ Mahnaz is designed for these controls, so this comes first.
       (`simple_controls`): players use it, the CPU keeps the classic inputs (same moves, already balanced). The
       auto combos are measured, not guessed (`tests/test_simple_controls.gd` checks every hit connects); the
       soak has a casual "simple" player. Bashir's and Palwasha's combos have no special finisher that connects
-      with today's frame data. Still to do: a double-tap dash (players lost dash, air dash and the overhead).
+      with today's frame data. Double-tap dash and air dash added; players have no overhead (casual players hold forward while mashing, so forward + ATTACK would turn every jab into a slow overhead).
 - [ ] Touch layout: ~~3 buttons~~ (done); ~~the floating stick's ring stays fully on screen~~ (done); wide-phone
       aspect (`expand`) with the controls in the side margins. ~~Keyboard: arrows + A/S/D (J/K/L); gamepad: 3
       face buttons~~ (done). Waiting for the user to try it on the phone.

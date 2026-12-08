@@ -79,6 +79,10 @@ var dash_speed := 0.0
 var pushback_vel := 0.0               # attacker pushed off a cornered defender (decays every frame)
 var jumps_remaining := 1
 var air_dash_used := false
+## Simple controls dash: tap forward (or back) twice within DOUBLE_TAP_FRAMES.
+const DOUBLE_TAP_FRAMES := 12
+var tap_dir := 0          # +1 forward / -1 back: the last direction tapped
+var tap_timer := 0        # frames left to tap it again
 
 # boxes
 var hurtboxes: Array[Box] = []
@@ -226,9 +230,12 @@ func _update_movement(inp: InputFrame) -> void:
 		else:
 			_set_state(FT.State.IDLE)
 
-		# Dash: heavy + direction (no attack button)
+		# Dash: heavy + direction (no attack button); simple controls: double tap
 		var heavy_pressed := inp.heavy and not prev.heavy
-		if heavy_pressed and not inp.punch and not inp.kick and not inp.down:
+		var tap := _double_tap(inp, prev)
+		if tap != 0 and not inp.down:
+			_start_dash(tap > 0)
+		elif heavy_pressed and not inp.punch and not inp.kick and not inp.down:
 			if is_forward:
 				_start_dash(true)
 			elif is_back:
@@ -241,7 +248,8 @@ func _update_movement(inp: InputFrame) -> void:
 		if inp.up and not prev.up and jumps_remaining > 0:
 			vel_y = character.jump_force * 0.85
 			jumps_remaining -= 1
-		if character.has_air_dash and not air_dash_used and inp.heavy and not prev.heavy:
+		var air_tap := _double_tap(inp, prev)
+		if character.has_air_dash and not air_dash_used and ((inp.heavy and not prev.heavy) or air_tap > 0):
 			_start_dash(true)
 			air_dash_used = true
 
@@ -263,6 +271,30 @@ func _start_dash(forward: bool) -> void:
 		_set_state(FT.State.DASH_BACKWARD)
 		dash_timer = character.back_dash_duration
 		dash_speed = -character.back_dash_speed * facing
+
+
+## Simple controls: +1 / -1 when forward / back is tapped the second time within DOUBLE_TAP_FRAMES, else 0.
+## Called once per movement frame (it also counts the window down).
+func _double_tap(inp: InputFrame, prev: InputFrame) -> int:
+	if not simple_controls:
+		return 0
+	if tap_timer > 0:
+		tap_timer -= 1
+	var dir := 0
+	var fwd_now := (inp.right and facing_right) or (inp.left and not facing_right)
+	var back_now := (inp.left and facing_right) or (inp.right and not facing_right)
+	var fwd_before := (prev.right and facing_right) or (prev.left and not facing_right)
+	var back_before := (prev.left and facing_right) or (prev.right and not facing_right)
+	if fwd_now and not fwd_before: dir = 1
+	elif back_now and not back_before: dir = -1
+	if dir == 0:
+		return 0
+	if tap_timer > 0 and tap_dir == dir:
+		tap_timer = 0
+		return dir
+	tap_dir = dir
+	tap_timer = DOUBLE_TAP_FRAMES
+	return 0
 
 
 func _update_dash() -> void:
@@ -708,6 +740,8 @@ func reset(px: float, keep_meter := false) -> void:
 	dash_timer = 0
 	pushback_vel = 0.0
 	chain_used.clear()
+	tap_dir = 0
+	tap_timer = 0
 	knockdown_timer = 0
 	is_blocking = false
 	block_direction = 0

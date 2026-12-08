@@ -56,7 +56,7 @@ right, pause button top centre, Android back = pause.
 
 The CPU, the tests and the tools still use the classic inputs (punch/kick/heavy buttons, stick motions for
 specials). They reach the same moves; `FighterSim.simple_controls` switches a fighter between the two.
-Players have no dash, air dash or overhead yet (a double-tap dash is planned).
+Double-tap forward/back = dash / back dash (air dash for fighters who have one). Players have no overhead.
 
 Matches are best of 3, 99-second rounds; on time-out the fighter with more health wins the round. A drawn round
 (equal health, or a double KO) counts for both fighters, so a match can end in a draw.

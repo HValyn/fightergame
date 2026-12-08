@@ -119,3 +119,35 @@ func test_simple_controls_are_deterministic() -> void:
 			m.step(I(script[(k / 23) % script.size()]))
 		runs.append(SimState.digest(m))
 	eq(runs[0], runs[1])
+
+func test_double_tap_forward_dashes() -> void:
+	var m := _fight("ali", "ryokan", 300.0, 900.0)
+	for inp: String in ["right", "", "right"]:
+		m.step(I(inp))
+	eq(m.f1.state, FT.State.DASH_FORWARD)
+
+func test_double_tap_back_dashes() -> void:
+	var m := _fight("ali", "ryokan", 300.0, 900.0)
+	for inp: String in ["left", "", "left"]:
+		m.step(I(inp))
+	eq(m.f1.state, FT.State.DASH_BACKWARD)
+
+func test_slow_taps_only_walk() -> void:
+	var m := _fight("ali", "ryokan", 300.0, 900.0)
+	m.step(I("right"))
+	for k in 20: m.step()
+	m.step(I("right"))
+	eq(m.f1.state, FT.State.WALK_FORWARD)
+
+func test_holding_forward_walks() -> void:
+	var m := _fight("ali", "ryokan", 300.0, 900.0)
+	for k in 30: m.step(I("right"))
+	eq(m.f1.state, FT.State.WALK_FORWARD)
+
+func test_hamza_air_dash_by_double_tap() -> void:
+	var m := _fight("hamza", "ryokan", 300.0, 900.0)
+	m.step(I("up"))
+	for k in 6: m.step()
+	for inp: String in ["right", "", "right"]:
+		m.step(I(inp))
+	check(m.f1.air_dash_used, "no air dash")
