@@ -11,6 +11,7 @@
 ##   --hitboxes            start with the F1 hitbox overlay on
 ##   --shot-after-hit=N    with --screenshot: take it N frames after the first hit instead (effects tuning)
 ##   --all-fighters        list every character JSON, not just the release roster (data/roster.json)
+##   --full-meter          both fighters start with a full super meter (for testing supers)
 ##   --fps                 show the fps meter (always on in mobile debug builds; it also prints to the log)
 extends Node2D
 
@@ -47,6 +48,10 @@ var debug_overlay := false
 var touch: TouchControls
 var sound: SoundDirector
 var adv_meter := AdvantageMeter.new()
+var hype := Hype.new()           # praise words, taunt bubbles, super banner (data/hype.json)
+var ghosts := {}                 # FighterSim -> afterimages [{pose, pos, facing}] behind specials and dashes
+var _super_slow := 0             # sim frames left of the super's slow motion
+const SUPER_SLOWMO_FRAMES := 24
 var _slowmo_skip := 0          # KO slow motion: physics frames left to hold before the next sim step
 var preview: Dictionary = {}     # char id -> FighterSim used for menu previews
 
@@ -146,12 +151,18 @@ func start_match() -> void:
 	# humans play with the simple controls; the CPU keeps the classic inputs (same moves)
 	sim.f1.simple_controls = sim.ai1 == null
 	sim.f2.simple_controls = sim.ai2 == null
+	if args.has("full-meter"):
+		sim.f1.super_meter = FT.MAX_SUPER_METER
+		sim.f2.super_meter = FT.MAX_SUPER_METER
 	stage = null
 	if sel["stage"] > 0 and sel["stage"] - 1 < stages.size():
 		stage = stages[sel["stage"] - 1]
 	elif sel["stage"] == 0 and not stages.is_empty() and args.has("autoplay"):
 		stage = stages[0]
 	sparks.clear()
+	ghosts.clear()
+	hype.reset()
+	_super_slow = 0
 	sound.reset()
 	adv_meter.reset()
 	sound.play_fight_music(stage.id if stage else "", p1_id + p2_id)
@@ -268,6 +279,7 @@ func _step_fight() -> void:
 		_pause()
 		return
 	touch.super_ready = super_ready(sim.f1)
+	hype.tick()
 	var i1 := GameInput.read(1, touch)
 	var i2 := GameInput.read(2)
 	# KO slow motion: for the first frames after a knockout the sim only steps every third physics frame
@@ -279,6 +291,9 @@ func _step_fight() -> void:
 	var was_fighting := sim.phase == MatchSim.Phase.FIGHT
 	sim.step(i1, i2)
 	sound.observe(sim)
+	if hype.observe(sim):
+		_super_slow = SUPER_SLOWMO_FRAMES
+	_record_ghosts()
 	for f in sim.fighters():
 		if f.state == FT.State.ATTACK_STARTUP and f.current_attack and f.current_attack.move_type == FT.MoveType.SUPER:
 			dim = 0.55
@@ -292,12 +307,36 @@ func _step_fight() -> void:
 			shake = maxf(shake, 14.0)
 			flash = 0.6
 		_slowmo_skip = 2
+	if _super_slow > 0:
+		_super_slow -= 1
+		_slowmo_skip = maxi(_slowmo_skip, 1)      # the super's start plays at half speed
 	if sim.phase == MatchSim.Phase.MATCH_OVER:
 		screen = Screen.RESULTS
 		results_idx = 0
 		touch.visible = false
 		touch.release_all()
 	_tick_effects()
+
+
+## Afterimages: while a fighter does a special, a super or a dash, every other frame leaves a fading copy behind.
+func _record_ghosts() -> void:
+	for f in sim.fighters():
+		var rig := FighterRig.for_character(f.character.id)
+		if rig == null:
+			continue
+		var trail: Array = ghosts.get(f, [])
+		var showy := f.state == FT.State.DASH_FORWARD or f.state == FT.State.DASH_BACKWARD \
+			or (f.in_attack and f.current_attack != null and f.current_attack.is_special())
+		if sim.frame % 2 == 0:
+			if showy:
+				var pose := RigPoses.pose_for(f, rig.id, _pose_context(f))
+				rig.add_cloth_sway(pose, f)
+				trail.append({"pose": pose, "pos": Vector2(f.pos_x, f.pos_y), "facing": f.facing})
+				if trail.size() > 4:
+					trail.pop_front()
+			elif not trail.is_empty():
+				trail.pop_front()
+		ghosts[f] = trail
 
 
 func _tick_effects() -> void:
@@ -316,7 +355,13 @@ func _spawn_effect(e: Dictionary, victim: FighterSim) -> void:
 			if _first_hit_tick < 0: _first_hit_tick = tick
 			var fx: Dictionary = HIT_FX[SoundDirector.hit_tier(e)]
 			pos.x -= _away_from_attacker(victim) * victim.character.width * 0.4   # the side that got hit
-			sparks.append({"pos": pos, "t": 0, "life": fx["life"], "color": Color("#ffd23f"),
+			var attacker := sim.f2 if victim == sim.f1 else sim.f1
+			var spark_col := Color("#ffd23f")
+			if attacker.current_attack and attacker.current_attack.is_special():
+				spark_col = attacker.character.color("accent", spark_col).lightened(0.25)   # specials in the fighter's colour
+			elif e.get("heavy", false):
+				spark_col = Color("#fff1b8")
+			sparks.append({"pos": pos, "t": 0, "life": fx["life"], "color": spark_col,
 				"size": fx["size"], "kind": "burst", "dir": _away_from_attacker(victim)})
 			sparks.append({"pos": pos + Vector2(0, -40), "t": 0, "life": 40, "color": Color.WHITE,
 				"text": str(e["damage"]), "kind": "text"})
@@ -515,6 +560,17 @@ func _draw_fighter(f: FighterSim, rx: float) -> void:
 	cv.draw_set_transform(Vector2.ZERO)
 
 
+func _draw_ghosts(f: FighterSim) -> void:
+	var trail: Array = ghosts.get(f, [])
+	if trail.is_empty():
+		return
+	var rig := FighterRig.for_character(f.character.id)
+	var col := f.character.color("accent", Color.WHITE).lightened(0.3)
+	for i in trail.size():
+		var g: Dictionary = trail[i]
+		rig.draw_pose(cv, g["pose"], g["pos"], g["facing"], Color(col, 0.10 + 0.07 * i))
+
+
 ## Round intro / result for the rig's intro, victory and defeat poses.
 func _pose_context(f: FighterSim) -> Dictionary:
 	match sim.phase:
@@ -579,6 +635,7 @@ func _draw_fight() -> void:
 	if flash > 0.0:
 		cv.draw_rect(Rect2(-position, get_viewport_rect().size), Color(1, 1, 1, flash))
 	_draw_hud()
+	hype.draw(self, world.transform)
 	if show_fps and fps_text != "":
 		_text(fps_text, Vector2(8, FT.SCREEN_H - 8), 14, Color(1, 1, 0.6), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 3)
 
@@ -594,6 +651,9 @@ func _draw_world() -> void:
 	var order: Array[FighterSim] = [sim.f1, sim.f2]
 	if sim.f1.in_attack and not sim.f2.in_attack:
 		order = [sim.f2, sim.f1]
+	for f in order:
+		_draw_ghosts(f)
+		cv.draw_set_transform(off)
 	for f in order:
 		_draw_fighter(f, f.pos_x + f.shake_x)
 		cv.draw_set_transform(off)

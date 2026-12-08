@@ -1,0 +1,87 @@
+{
+ "_readme": "On-screen words in Roman Urdu (decided 2026-12-08). 'means' is for reviewers only and is never shown. Rules: playful and family-friendly; never about province, ethnicity or language. Edit freely; scripts/view/hype.gd reads this file.",
+ "praise": {
+  "combo_3": {"text": "SHABASH!", "means": "well done"},
+  "combo_4": {"text": "ZABARDAST!", "means": "awesome"},
+  "combo_5": {"text": "KAMAAL!", "means": "amazing"},
+  "combo_6": {"text": "BEMISAAL!", "means": "unmatched"},
+  "first_hit": {"text": "PEHLA WAAR!", "means": "first strike"},
+  "super_hit": {"text": "DHAMAKA!", "means": "a blast"},
+  "perfect": {"text": "PERFECT!", "means": "perfect (English is fine here)"},
+  "perfect_sub": {"text": "Bilkul saaf jeet", "means": "a completely clean win"},
+  "close_call": {"text": "BAAL BAAL BACHE!", "means": "saved by a hair (won with very little health left)"},
+  "match_ko": {"text": "KHEL KHATAM!", "means": "game over"}
+ },
+ "taunts": {
+  "hamza": {
+   "intro": [
+    {"text": "Patang ki tarah uda doon ga!", "means": "I'll send you flying like a kite!"},
+    {"text": "Chhat se seedha tumhare upar!", "means": "Straight off the rooftop and onto you!"},
+    {"text": "Pecha lag gaya, ab dekho!", "means": "Our kites have crossed strings. Now watch!"}
+   ],
+   "win": [
+    {"text": "Bo kaata!", "means": "the kite-flyer's cry when he cuts the other kite loose"},
+    {"text": "Agli baar dor mazboot rakhna.", "means": "Keep a stronger string next time."},
+    {"text": "Hawa mere saath hai!", "means": "The wind is on my side!"}
+   ]
+  },
+  "bashir": {
+   "intro": [
+    {"text": "Akhaaray mein khush aamdeed!", "means": "Welcome to the wrestling pit!"},
+    {"text": "Aao, zor aazmaai ho jaaye!", "means": "Come on, let's test our strength!"},
+    {"text": "Subah do sau dand lagaye hain!", "means": "I did two hundred push-ups this morning!"}
+   ],
+   "win": [
+    {"text": "Mitti ne faisla kar diya.", "means": "The earth has decided."},
+    {"text": "Thoda aur doodh piyo, beta.", "means": "Drink a bit more milk, kid."},
+    {"text": "Ustaad ka daao khaali nahin jaata!", "means": "The master's move never misses!"}
+   ]
+  },
+  "ali": {
+   "intro": [
+    {"text": "Saans lo... phir shuru.", "means": "Breathe... then we begin."},
+    {"text": "Izzat se ladenge.", "means": "We fight with respect."},
+    {"text": "Dojo ka pehla sabaq yaad hai?", "means": "Remember the dojo's first lesson?"}
+   ],
+   "win": [
+    {"text": "Osu! Achha muqabla tha.", "means": "Osu! That was a good match."},
+    {"text": "Mehnat kabhi zaaya nahin jaati.", "means": "Hard work is never wasted."},
+    {"text": "Thodi aur practice, dost.", "means": "A little more practice, friend."}
+   ]
+  },
+  "sana": {
+   "intro": [
+    {"text": "Rasta do, Sana aa rahi hai!", "means": "Make way, Sana's coming!"},
+    {"text": "Ek, do... teen pe giro ge.", "means": "One, two... you'll fall on three."},
+    {"text": "Meri kick dekhi hai? Ab dekho!", "means": "Seen my kick? Watch now!"}
+   ],
+   "win": [
+    {"text": "Bas? Itna hi?", "means": "That's it? That's all?"},
+    {"text": "Kick lagi, kahani khatam.", "means": "Kick landed, story over."},
+    {"text": "Tez hawa, tez kick!", "means": "Fast wind, faster kick!"}
+   ]
+  },
+  "palwasha": {
+   "intro": [
+    {"text": "Deewar meri dost hai.", "means": "The wall is my friend."},
+    {"text": "Serve tayyar hai!", "means": "Serve's ready!"},
+    {"text": "Ball par nazar rakhna!", "means": "Keep your eye on the ball!"}
+   ],
+   "win": [
+    {"text": "Point, game, match!", "means": "Point, game, match!"},
+    {"text": "Ball ko dekhte reh gaye?", "means": "Too busy watching the ball?"},
+    {"text": "Deewar se poocho kya hua.", "means": "Ask the wall what happened."}
+   ]
+  },
+  "_default": {
+   "intro": [
+    {"text": "Aa jao!", "means": "Bring it on!"},
+    {"text": "Tayyar ho?", "means": "Ready?"}
+   ],
+   "win": [
+    {"text": "Phir milenge!", "means": "See you again!"},
+    {"text": "Achha khele!", "means": "Well played!"}
+   ]
+  }
+ }
+}

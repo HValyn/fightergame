@@ -110,8 +110,11 @@ Mahnaz is designed for these controls, so this comes first.
       hide too much of the stage), punches in on KO and supers. The world is drawn by a child node
       (`WorldView` in main.gd) whose transform is the camera; the HUD isn't zoomed. **Stages (Phase 4) must be
       painted at 2x resolution (2400x1400)** or they blur at full zoom.
-- [ ] Adrenaline pass: per-fighter colour/sparks/trails, combo counter with Roman-Urdu praise, taunt lines at round
-      start and KO, super cinematic (dim, zoom, move name, slow motion), "PERFECT".
+- [x] Adrenaline pass (2026-12-08): specials spark in the fighter's colour, afterimages behind specials/supers/
+      dashes, Roman-Urdu praise as the combo climbs (SHABASH / ZABARDAST / KAMAAL / BEMISAAL), PEHLA WAAR, DHAMAKA
+      when a super lands, taunt bubbles at round start and on a win, super banner + half-speed start + camera
+      punch-in, PERFECT / BAAL BAAL BACHE / KHEL KHATAM. Words: `data/hype.json` (with English meanings) for the
+      user and family to review. Not done: a crowd cheer sound (needs a recording or better synthesis).
 - [ ] Adaptive CPU: eases off after two player losses in a row, tightens when the player wins easily.
 - **Exit:** the user's daughter (or any non-gamer) picks it up on the phone with no explanation and wins a fight
   with a combo and a super in the first two minutes.
@@ -210,6 +213,7 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines from `docs/STRATEGY.md`.
 
 ## Progress log
+- 2026-12-08: Adrenaline pass (praise, taunts, super banner, afterimages, coloured sparks); `data/hype.json`.
 - 2026-12-08: Double-tap dash; camera zoom (fighters about twice as big) and full-width wide-phone layout.
 - 2026-12-08: Simple controls in (ATTACK auto combo, SPECIAL + direction, SUPER), 3-button touch layout, stick
   kept on screen. 98 tests pass, soak clean.
