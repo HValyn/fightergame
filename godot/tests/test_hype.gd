@@ -14,8 +14,6 @@ func _kinds(h: Hype, kind: String) -> Array:
 func test_every_roster_fighter_has_taunts() -> void:
 	var h := Hype.new()
 	for id: String in CharacterDB.selectable_ids(false):
-		if id == "mahnaz":
-			continue
 		check(h.taunts.has(id), "%s has no taunts in data/hype.json" % id)
 		for kind: String in ["intro", "win"]:
 			check(h.line(id, kind) != "", "%s: no %s line" % [id, kind])

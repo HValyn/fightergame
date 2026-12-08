@@ -26,6 +26,7 @@ var cancel_window := 0
 var properties: PackedStringArray = []
 var projectile: Dictionary = {}  # {speed, lifetime, y_offset} when property "projectile"
 var teleport_behind := false
+var counter := ""               # parry stance ("parry" property): the move started when a melee hit is parried
 var meter_cost := 0             # copied from the SpecialMove that owns this attack
 
 static func from_dict(d: Dictionary) -> AttackData:
@@ -55,6 +56,7 @@ static func from_dict(d: Dictionary) -> AttackData:
 	a.properties = PackedStringArray(d.get("properties", []))
 	a.projectile = d.get("projectile", {})
 	a.teleport_behind = d.get("teleport_behind", false)
+	a.counter = d.get("counter", "")
 	return a
 
 func has(prop: String) -> bool:

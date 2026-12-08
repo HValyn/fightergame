@@ -1,0 +1,450 @@
+{
+ "id": "mahnaz",
+ "name": "Mahnaz",
+ "subtitle": "The Tide of Gwadar",
+ "body_style": "slim",
+ "notes": "Gwadar. Counter-fighter: Tide Turn is a parry stance (SPECIAL with no direction): a hit that lands on it does nothing and she answers with Tide Turn Strike. Crashing Wave is a wave that rolls along the ground, Waterspout a rising anti-air kick. Flowing chained kicks. Frame data started from Ali's (measured), then tuned; targets: docs/RELEASE_PLAN.md.",
+ "stats": {
+  "max_health": 100,
+  "walk_speed": 5.4,
+  "jump_force": -18.0,
+  "gravity": 0.8,
+  "forward_dash_speed": 12.0,
+  "back_dash_speed": 8.0,
+  "dash_duration": 12,
+  "back_dash_duration": 15,
+  "back_dash_invincible_frames": 5,
+  "width": 60,
+  "height": 120,
+  "crouch_height": 80,
+  "head_radius": 20
+ },
+ "colors": {
+  "body": "#1d3f8f",
+  "body_dark": "#142c66",
+  "limb": "#1b1b22",
+  "accent": "#22d3c5",
+  "eye": "#2b2f3a",
+  "outline": "#000000"
+ },
+ "has_air_dash": false,
+ "has_double_jump": false,
+ "armor_hits": 0,
+ "normals": [
+  {
+   "id": "mahnaz_lp_high",
+   "name": "Ripple Jab",
+   "button": "punch",
+   "height": "mid",
+   "move_type": "normal",
+   "damage": 5,
+   "chip": 1,
+   "startup": 3,
+   "active": 3,
+   "recovery": 6,
+   "hitstun": 14,
+   "blockstun": 11,
+   "knockback_x": 2.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 40,
+    "h": 22,
+    "x": 0,
+    "y": 0
+   },
+   "hitstop": 6,
+   "cancel_window": 6,
+   "properties": [
+    "chain_cancel",
+    "special_cancel"
+   ],
+   "heavy": false
+  },
+  {
+   "id": "mahnaz_lp_low",
+   "name": "Shell Pick",
+   "button": "punch",
+   "height": "low",
+   "move_type": "normal",
+   "damage": 4,
+   "chip": 1,
+   "startup": 4,
+   "active": 3,
+   "recovery": 6,
+   "hitstun": 13,
+   "blockstun": 10,
+   "knockback_x": 1.5,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 45,
+    "h": 20,
+    "x": 0,
+    "y": 40
+   },
+   "hitstop": 6,
+   "cancel_window": 6,
+   "properties": [
+    "chain_cancel",
+    "special_cancel"
+   ],
+   "heavy": false
+  },
+  {
+   "id": "mahnaz_hp_straight",
+   "name": "Breaker Palm",
+   "button": "punch",
+   "height": "mid",
+   "move_type": "normal",
+   "damage": 12,
+   "chip": 1,
+   "startup": 8,
+   "active": 3,
+   "recovery": 12,
+   "hitstun": 18,
+   "blockstun": 13,
+   "knockback_x": 5.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 50,
+    "h": 28,
+    "x": 0,
+    "y": 0
+   },
+   "hitstop": 8,
+   "cancel_window": 10,
+   "properties": [
+    "special_cancel"
+   ],
+   "heavy": true
+  },
+  {
+   "id": "mahnaz_hp_high",
+   "name": "Tidefall Elbow",
+   "button": "punch",
+   "height": "overhead",
+   "move_type": "normal",
+   "damage": 13,
+   "chip": 1,
+   "startup": 13,
+   "active": 3,
+   "recovery": 16,
+   "hitstun": 22,
+   "blockstun": 16,
+   "knockback_x": 6.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 45,
+    "h": 25,
+    "x": 0,
+    "y": -30
+   },
+   "hitstop": 9,
+   "cancel_window": 0,
+   "properties": [],
+   "heavy": true
+  },
+  {
+   "id": "mahnaz_lk_straight",
+   "name": "Swell Kick",
+   "button": "kick",
+   "height": "mid",
+   "move_type": "normal",
+   "damage": 7,
+   "chip": 1,
+   "startup": 5,
+   "active": 3,
+   "recovery": 8,
+   "hitstun": 15,
+   "blockstun": 11,
+   "knockback_x": 3.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 45,
+    "h": 28,
+    "x": 0,
+    "y": 0
+   },
+   "hitstop": 6,
+   "cancel_window": 6,
+   "properties": [
+    "chain_cancel",
+    "special_cancel"
+   ],
+   "heavy": false
+  },
+  {
+   "id": "mahnaz_lk_low",
+   "name": "Sand Sweep",
+   "button": "kick",
+   "height": "low",
+   "move_type": "normal",
+   "damage": 6,
+   "chip": 1,
+   "startup": 6,
+   "active": 3,
+   "recovery": 9,
+   "hitstun": 15,
+   "blockstun": 11,
+   "knockback_x": 2.5,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 45,
+    "h": 25,
+    "x": 0,
+    "y": 35
+   },
+   "hitstop": 6,
+   "cancel_window": 6,
+   "properties": [
+    "chain_cancel",
+    "special_cancel"
+   ],
+   "heavy": false
+  },
+  {
+   "id": "mahnaz_hk_straight",
+   "name": "Lighthouse Kick",
+   "button": "kick",
+   "height": "mid",
+   "move_type": "normal",
+   "damage": 14,
+   "chip": 1,
+   "startup": 10,
+   "active": 4,
+   "recovery": 15,
+   "hitstun": 21,
+   "blockstun": 15,
+   "knockback_x": 8.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 55,
+    "h": 32,
+    "x": 0,
+    "y": 0
+   },
+   "hitstop": 9,
+   "cancel_window": 12,
+   "properties": [
+    "special_cancel",
+    "super_cancel"
+   ],
+   "heavy": true
+  },
+  {
+   "id": "mahnaz_hk_low",
+   "name": "Undertow",
+   "button": "kick",
+   "height": "low",
+   "move_type": "normal",
+   "damage": 12,
+   "chip": 1,
+   "startup": 10,
+   "active": 4,
+   "recovery": 20,
+   "hitstun": 20,
+   "blockstun": 15,
+   "knockback_x": 6.0,
+   "knockback_y": 0.0,
+   "hitbox": {
+    "w": 45,
+    "h": 25,
+    "x": 0,
+    "y": 35
+   },
+   "hitstop": 8,
+   "cancel_window": 0,
+   "properties": [
+    "launcher"
+   ],
+   "heavy": true
+  }
+ ],
+ "auto_combo": [
+  "mahnaz_lk_straight",
+  "mahnaz_lp_high",
+  "mahnaz_hk_straight"
+ ],
+ "auto_combo_low": [
+  "mahnaz_lk_low",
+  "mahnaz_lp_high",
+  "mahnaz_waterspout"
+ ],
+ "specials": [
+  {
+   "name": "Tide Turn",
+   "motion": "dpb",
+   "button": "punch",
+   "simple": "neutral",
+   "meter_cost": 0,
+   "is_super": false,
+   "attack": {
+    "button": "special",
+    "height": "mid",
+    "move_type": "special",
+    "chip": 0,
+    "cancel_window": 0,
+    "id": "mahnaz_tide_turn",
+    "name": "Tide Turn",
+    "damage": 0,
+    "startup": 2,
+    "active": 22,
+    "recovery": 16,
+    "hitstun": 0,
+    "blockstun": 0,
+    "knockback_x": 0.0,
+    "knockback_y": 0.0,
+    "hitbox": {
+     "w": 1,
+     "h": 1,
+     "x": 0,
+     "y": 0
+    },
+    "hitstop": 0,
+    "properties": [
+     "parry"
+    ],
+    "counter": "mahnaz_tide_strike"
+   }
+  },
+  {
+   "name": "Crashing Wave",
+   "motion": "qcf",
+   "button": "punch",
+   "simple": "forward",
+   "meter_cost": 0,
+   "is_super": false,
+   "attack": {
+    "button": "special",
+    "height": "mid",
+    "move_type": "special",
+    "chip": 2,
+    "cancel_window": 0,
+    "id": "mahnaz_crashing_wave",
+    "name": "Crashing Wave",
+    "damage": 9,
+    "startup": 13,
+    "active": 1,
+    "recovery": 20,
+    "hitstun": 18,
+    "blockstun": 12,
+    "knockback_x": 7.0,
+    "knockback_y": 0.0,
+    "hitbox": {
+     "w": 40,
+     "h": 34,
+     "x": 0,
+     "y": 0
+    },
+    "hitstop": 8,
+    "properties": [
+     "projectile"
+    ],
+    "projectile": {
+     "speed": 6.5,
+     "lifetime": 140,
+     "y_offset": -40
+    }
+   }
+  },
+  {
+   "name": "Waterspout",
+   "motion": "dpf",
+   "button": "kick",
+   "simple": "down",
+   "meter_cost": 0,
+   "is_super": false,
+   "attack": {
+    "button": "special",
+    "height": "mid",
+    "move_type": "special",
+    "chip": 2,
+    "cancel_window": 0,
+    "id": "mahnaz_waterspout",
+    "name": "Waterspout",
+    "damage": 14,
+    "startup": 4,
+    "active": 6,
+    "recovery": 26,
+    "hitstun": 28,
+    "blockstun": 10,
+    "knockback_x": 4.0,
+    "knockback_y": -14.0,
+    "hitbox": {
+     "w": 45,
+     "h": 65,
+     "x": 0,
+     "y": -45
+    },
+    "hitstop": 10,
+    "properties": [
+     "invincible_startup",
+     "launcher"
+    ]
+   }
+  },
+  {
+   "name": "Storm Surge",
+   "motion": "double_qcf",
+   "button": "punch",
+   "meter_cost": 100,
+   "is_super": true,
+   "attack": {
+    "button": "special",
+    "height": "mid",
+    "move_type": "special",
+    "chip": 6,
+    "cancel_window": 0,
+    "id": "mahnaz_super",
+    "name": "Storm Surge",
+    "damage": 30,
+    "startup": 4,
+    "active": 12,
+    "recovery": 30,
+    "hitstun": 40,
+    "blockstun": 20,
+    "knockback_x": 7.0,
+    "knockback_y": -15.0,
+    "hitbox": {
+     "w": 80,
+     "h": 80,
+     "x": 0,
+     "y": -20
+    },
+    "hitstop": 14,
+    "properties": [
+     "invincible_startup",
+     "launcher"
+    ]
+   }
+  }
+ ],
+ "extras": [
+  {
+   "button": "special",
+   "height": "mid",
+   "move_type": "special",
+   "chip": 2,
+   "cancel_window": 0,
+   "id": "mahnaz_tide_strike",
+   "name": "Tide Turn Strike",
+   "damage": 14,
+   "startup": 5,
+   "active": 4,
+   "recovery": 16,
+   "hitstun": 30,
+   "blockstun": 14,
+   "knockback_x": 6.0,
+   "knockback_y": -12.0,
+   "hitbox": {
+    "w": 60,
+    "h": 45,
+    "x": 0,
+    "y": -10
+   },
+   "hitstop": 12,
+   "properties": [
+    "launcher"
+   ]
+  }
+ ]
+}

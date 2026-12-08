@@ -4,7 +4,7 @@
 class_name AIController
 extends RefCounted
 
-enum Behavior { IDLE, APPROACH, RETREAT, ATTACK, BLOCK, WAIT, JUMP_IN, MIXUP, USE_SPECIAL }
+enum Behavior { IDLE, APPROACH, RETREAT, ATTACK, BLOCK, WAIT, JUMP_IN, MIXUP, USE_SPECIAL, PARRY }
 
 const DIFFICULTIES := {
 	"BEGINNER": {"reaction_frames": 30, "decision_interval": 45, "block_chance": 0.1, "punish_chance": 0.05,
@@ -66,6 +66,11 @@ var meter := 0                        # my super meter, refreshed every think()
 ## for it (decided once per projectile, like block_decision): 0 = let it hit, 1 = block, 2 = jump over.
 var _threat_spawn := -1
 var _threat_plan := 0
+var _parrying := false          # a parry stance's stick motion is being entered (finish it, don't block)
+## Parry (counter-fighters): the chance to answer a slow attack with the stance instead of blocking, as a share of
+## block_chance; and the chance per close-range decision to stand in the stance against pressure.
+const PARRY_SHARE := 0.45
+const PARRY_PREEMPT := 0.15
 
 
 func _init(c: CharacterData, diff: Variant = "MEDIUM", seed_value: int = -1) -> void:
@@ -223,11 +228,22 @@ func update_from(opp_state: int, opp_x: int, opp_y: float, self_x: int,
 
 func _handle_opponent_attack(a: AttackData, facing_right: bool) -> InputFrame:
 	var inp := InputFrame.new()
+	if _parrying and not queue.is_empty():
+		return queue.pop_front()
+	_parrying = false
 	if a == null:
 		return inp
 	# Decide ONCE per opponent attack (re-rolling every frame made the guard flicker)
 	if block_decision == null:
 		block_decision = rng.randf() < float(cfg["block_chance"])
+		# a counter-fighter parries instead, if the stance can be up before the attack lands
+		var parry := _parry_special()
+		if parry and block_decision and not a.is_throw() and rng.randf() < PARRY_SHARE:
+			var lead := build_motion_inputs(parry.motion, parry.button, facing_right).size() + parry.attack.startup
+			if a.startup - _opp_attack_frames >= lead:
+				block_decision = false
+				_parrying = true
+				return _special_input(parry, facing_right)
 	if not block_decision:
 		return inp
 	if facing_right: inp.left = true
@@ -246,9 +262,16 @@ func _handle_punish(distance: int, facing_right: bool) -> InputFrame:
 		return _special_input(sup, facing_right)    # a whiffed/blocked move is the best time to spend meter
 	if rng.randf() < float(cfg["special_chance"]) and not character.specials.is_empty():
 		var sp: CharacterData.SpecialMove = character.specials[rng.randi_range(0, character.specials.size() - 1)]
-		if sp.meter_cost <= 0:
+		if sp.meter_cost <= 0 and not sp.attack.has("parry"):
 			return _special_input(sp, facing_right)
 	return InputFrame.parse("punch")
+
+
+func _parry_special() -> CharacterData.SpecialMove:
+	for sp in character.specials:
+		if sp.meter_cost <= 0 and sp.attack.has("parry"):
+			return sp
+	return null
 
 
 ## Anti-air with an invincible reversal if I have one (the uppercut), else a launcher, else a jumping punch.
@@ -277,6 +300,10 @@ func _decide(distance: int, _opp_jumping: bool, _opp_crouching: bool) -> void:
 		elif r < agg * 0.8: behavior = Behavior.MIXUP
 		else: behavior = Behavior.WAIT
 	else:
+		if _parry_special() and rng.randf() < PARRY_PREEMPT * float(cfg["block_chance"]):
+			behavior = Behavior.PARRY             # stand in the stance against close pressure
+			behavior_timer = 15
+			return
 		if r < agg * 0.5: behavior = Behavior.ATTACK
 		elif r < 0.65: behavior = Behavior.RETREAT
 		elif r < 0.8: behavior = Behavior.MIXUP
@@ -301,6 +328,9 @@ func _execute(distance: int, facing_right: bool) -> InputFrame:
 			return InputFrame.parse("up+" + fwd)
 		Behavior.ATTACK:
 			return _attack_input(distance)
+		Behavior.PARRY:
+			behavior = Behavior.IDLE
+			return _special_input(_parry_special(), facing_right)
 		Behavior.MIXUP:
 			var inp := _attack_input(distance)
 			if rng.randf() < float(cfg["combo_chance"]):
@@ -333,7 +363,7 @@ func _try_special(distance: int, facing_right: bool) -> InputFrame:
 	var sup := _affordable_super()
 	if sup and distance < MID_RANGE and rng.randf() < float(cfg["special_chance"]) * 0.5:
 		return _special_input(sup, facing_right)
-	var specials := character.specials.filter(func(s): return s.meter_cost <= 0)
+	var specials := character.specials.filter(func(s): return s.meter_cost <= 0 and not s.attack.has("parry"))
 	if specials.is_empty() or rng.randf() > float(cfg["special_chance"]):
 		return _attack_input(distance)
 	var pool := specials

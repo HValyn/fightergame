@@ -1,7 +1,7 @@
 ## Simple controls (the player's scheme): ATTACK auto combo, SPECIAL + direction, SUPER button.
 extends TestCase
 
-const SIX := ["hamza", "ali", "bashir", "sana", "palwasha"]   # + mahnaz when she exists
+const SIX := ["hamza", "ali", "bashir", "sana", "palwasha", "mahnaz"]
 
 func _fight(c1: String, c2 := "ryokan", x1 := 500.0, x2 := 570.0) -> MatchSim:
 	var m := MatchSim.new(ch(c1), ch(c2))

@@ -6,6 +6,12 @@ class_name FighterSim
 extends RefCounted
 
 const COYOTE_TIME_FRAMES := 3
+## Parry (Mahnaz): a stance move with the "parry" property. A melee or projectile hit that lands while the stance is
+## active does nothing; a melee attacker is left reeling for PARRIED_STUN frames and the stance's `counter` move
+## starts at once. Throws beat it (they are unblockable).
+const PARRY_HITSTOP := 12
+const PARRIED_STUN := 24
+const PARRY_METER := 8
 const TELEPORT_BEHIND_GAP := 70.0
 const AIRBORNE_HOP_VY := -7.0
 const AIRBORNE_HOP_VX := 4.0
@@ -460,6 +466,10 @@ func _after_contact(opponent: FighterSim, a: AttackData, r: Dictionary) -> void:
 	var result: int = r["result"]
 	if result == FT.HitResult.WHIFF:
 		return
+	if result == FT.HitResult.PARRY:
+		if not a.is_projectile():
+			_got_parried()
+		return
 	has_hit_opponent = true
 	if result != FT.HitResult.ARMOR and not a.is_projectile():
 		_corner_pushback(opponent, a)
@@ -564,6 +574,10 @@ func receive_attack(a: AttackData, source_x: float, source_facing: int, scaling:
 	if is_throw and (FT.stunned(state) or state == FT.State.BLOCKSTUN):
 		return {"result": FT.HitResult.WHIFF, "damage": 0}
 
+	if not is_throw and in_attack and current_attack != null and current_attack.has("parry") \
+			and state == FT.State.ATTACK_ACTIVE:
+		return _parry(a, source_x)
+
 	if not is_throw and is_block_correct(a, source_x, source_facing):
 		if a.chip > 0:
 			health = maxi(0 if a.has("chip_kills") else 1, health - a.chip)
@@ -607,6 +621,30 @@ func receive_attack(a: AttackData, source_x: float, source_facing: int, scaling:
 	events.append({"type": "hit", "x": pos_x, "y": pos_y - current_height * 0.6,
 		"damage": damage, "heavy": a.heavy or a.is_special()})
 	return {"result": FT.HitResult.HIT, "damage": damage}
+
+
+## I parried `a` (see PARRY_HITSTOP). Melee: turn to face the attacker and start the counter-attack.
+func _parry(a: AttackData, source_x: float) -> Dictionary:
+	hitstop_frames = PARRY_HITSTOP
+	add_meter(PARRY_METER)
+	events.append({"type": "parry", "x": pos_x, "y": pos_y - current_height * 0.6})
+	var counter_move := character.find_attack(current_attack.counter) if current_attack.counter != "" else null
+	if counter_move and not a.is_projectile():
+		facing = -1 if source_x < pos_x else 1      # face_target() refuses mid-attack
+		start_attack(counter_move)
+	return {"result": FT.HitResult.PARRY, "damage": 0}
+
+
+## My melee attack was parried: no hit, no cancel; I reel for PARRIED_STUN frames (the counter-attack's window).
+func _got_parried() -> void:
+	hitstop_frames = PARRY_HITSTOP
+	current_attack = null
+	active_hitbox = null
+	can_cancel_attack = false
+	vel_x = 0.0
+	hitstun_frames = PARRIED_STUN
+	hitstun_direction = -facing
+	_set_state(FT.State.HITSTUN)
 
 
 # ---------------------------------------------------------------------------

@@ -26,3 +26,21 @@ func test_cpu_uses_specials_and_super() -> void:
 			elif sp.is_super:
 				check(false, "%s never used the super %s" % [cid, sp.attack.id])
 		check(specials_used >= mini(2, c.specials.size()), "%s used only %d specials: %s" % [cid, specials_used, str(used.keys())])
+
+func test_cpu_counter_fighter_parries() -> void:
+	var parries := 0
+	var counters := 0
+	for sd: int in [1, 2, 3, 4]:
+		var m := MatchSim.new(ch("mahnaz"), ch("ryokan"))
+		m.ai1 = AIController.new(m.f1.character, "HARD", sd)
+		m.ai2 = AIController.new(m.f2.character, "HARD", sd + 100)
+		for i in 12000:
+			m.step(null, null)
+			for e in m.f1.events:
+				if e["type"] == "parry": parries += 1
+			if m.f1.current_attack and m.f1.current_attack.id == "mahnaz_tide_strike" and m.f1.attack_frame == 1:
+				counters += 1
+			if m.phase == MatchSim.Phase.MATCH_OVER:
+				break
+	check(parries >= 2, "CPU Mahnaz parried only %d times in 4 matches" % parries)
+	check(counters >= 1, "CPU Mahnaz never countered")

@@ -56,6 +56,7 @@ func _initialize() -> void:
 		else:
 			scripted.plan[at] = InputFrame.parse(spec)
 	sim.ai1 = scripted
+	sim.f1.simple_controls = false        # the script enters classic stick motions (the game gives humans simple controls)
 	sim.f1.super_meter = int(args.get("p1-meter", "0"))
 	if args.has("p2-cpu"):
 		sim.ai2 = AIController.new(sim.f2.character, args["p2-cpu"], 2)

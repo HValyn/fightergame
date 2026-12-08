@@ -105,3 +105,24 @@ or pictured.
    crowd with a few green-and-white Pakistan flags. Palwasha in mid-swing hits a winning shot off the back wall;
    in the front row, a group of teenage girls in matching green tracksuits jump to their feet, cheering. The most
    triumphant image of the set.
+
+## Mahnaz (`mahnaz_1.png` ... `mahnaz_4.png`)
+
+Attach Mahnaz's `reference.jpg`. Keep her look exact: dark brown skin, curly black hair tied up high, knee-length
+deep-blue Baloch dress (pashk) with the large embroidered front pocket and embroidered cuffs in red and gold, black
+trousers, white sneakers, a faded denim jacket tied round her waist, sea-salt bracelets. Gwadar should look real and
+everyday: the hammerhead peninsula, fishing boats (lanch) with painted hulls, a wide sandy bay, bright sea light.
+
+1. `mahnaz_1.png`: Night at a crowded festival (mela) ground by the sea, strings of warm bulbs, a ring of cheering
+   people, fishing boats with lights in the dark bay behind. Mahnaz stands in the middle, calm and breathing
+   hard, a simple brass trophy raised in one hand, wet curls falling loose. Low camera looking up at her.
+2. `mahnaz_2.png`: Daytime in Gwadar's old fishing harbour, painted wooden boats pulled up on the sand. Mahnaz
+   and a group of fishermen in shalwar kameez and turbans haul a huge tangle of old green fishing net out of the
+   shallows together; a small new boat with a fresh coat of paint waits behind them. Hard work, good humour.
+3. `mahnaz_3.png`: Dawn on a wide empty beach, soft pink light over the sea. Dozens of tiny turtle hatchlings
+   scramble across the sand toward the waves; children holding buckets and red-filtered torches stand back in a
+   careful line, delighted, while Mahnaz kneels at the waterline watching. Gentle, wondrous.
+4. `mahnaz_4.png`: Underwater in clear turquoise sea, sunbeams from the surface. Mahnaz free-dives (simple
+   swimwear-style clothing with long sleeves, hair tied up, her bracelets) beside a large green sea turtle; above
+   and behind her a girl of about twelve in a long-sleeved swim top follows her down, holding her breath. The most
+   triumphant and peaceful image of the set.

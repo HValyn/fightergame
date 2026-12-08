@@ -135,15 +135,18 @@ Per fighter, the "done" checklist:
 - [ ] Frame-data audit passes (no infinites), `hitbox_check` passes, CPU AI uses the specials sensibly.
 - [ ] Portrait for the select screen, and a 3–4 image arcade ending.
 
-Fighters done: Hamza ◐ (all but the 4 ending images, which need Google Flow) · Ali ◐ (same: ending images) · Bashir ◐ (same: ending images) · Sana ◐ (all but the 4 ending images, which need Google Flow) · Palwasha ◐ (same: ending images) · Mahnaz ☐
+Fighters done: Hamza ◐ (all but the 4 ending images, which need Google Flow) · Ali ◐ (same: ending images) · Bashir ◐ (same: ending images) · Sana ◐ (all but the 4 ending images, which need Google Flow) · Palwasha ◐ (same: ending images) · Mahnaz ◐ (same: ending images)
 
 Shared work done with Hamza, so the next five are cheaper: special poses by kind (`special_projectile`,
 `special_rising`, `special_vanish`, `super`), intro/victory/defeat poses, cloth sway for every cloth bone, rig props
 thrown as projectiles (`props` in `data/poses/<rig>.json`), super/teleport sounds and the super screen dim, the CPU
 spending meter, `tools/move_shot.gd` for scripted screenshots, and `tests/test_ai_moves.gd`.
 
-New sim features this phase needs (with tests, deterministic): parry (Mahnaz).
-Done: wall-bounce projectile (Palwasha: `bounces`, `back`, rear guard), tether pull (Hamza's charkhi = a projectile with negative knockback, no sim change), supers spending meter
+New sim features this phase needs (with tests, deterministic): none left.
+Done: parry (Mahnaz, 2026-12-08: a stance move with the `parry` property turns a melee/projectile hit into
+nothing and starts its `counter` move, a move in the new `extras` list that no input performs; throws beat it;
+the CPU parries slow attacks and sometimes stands in the stance under pressure; `tests/test_parry.gd`),
+wall-bounce projectile (Palwasha: `bounces`, `back`, rear guard), tether pull (Hamza's charkhi = a projectile with negative knockback, no sim change), supers spending meter
 (meter now carries between rounds), zero-damage moves (teleports) never connect.
 
 ### Phase 3: Modes and menus (3–4 sessions)
@@ -220,6 +223,9 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines from `docs/STRATEGY.md`.
 
 ## Progress log
+- 2026-12-08: Mahnaz done but for the ending images: parry (Tide Turn + Tide Turn Strike), Crashing Wave drawn as
+  a breaking wave, Waterspout, Storm Surge; poses, taunts, PALAT WAAR, parry sound, ending text + Flow prompts.
+  CPU vs CPU she's at 52 % (the parry adds ~7 points; CPU parry rates tuned down to keep her in range).
 - 2026-12-08: Adaptive CPU + BEGINNER level; `tools/casual_check.gd`. Phase 1.5 code done; waits for the phone test.
 - 2026-12-08: Adrenaline pass (praise, taunts, super banner, afterimages, coloured sparks); `data/hype.json`.
 - 2026-12-08: Double-tap dash; camera zoom (fighters about twice as big) and full-width wide-phone layout.

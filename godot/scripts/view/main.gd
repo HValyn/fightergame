@@ -390,6 +390,15 @@ func _spawn_effect(e: Dictionary, victim: FighterSim) -> void:
 			sparks.append({"pos": pos, "t": 0, "life": 10, "color": Color("#7fc8ff"), "size": 26.0, "kind": "ring"})
 			sparks.append({"pos": pos, "t": 0, "life": 8, "color": Color("#cfeaff"), "size": 22.0, "kind": "burst",
 				"dir": -_away_from_attacker(victim)})
+		"parry":
+			# the parrier (`victim` = who received the attack) flashes a ring of her colour
+			var c := victim.character.color("accent", Color.WHITE).lightened(0.3)
+			sparks.append({"pos": pos, "t": 0, "life": 16, "color": c, "size": 46.0, "kind": "ring"})
+			sparks.append({"pos": pos, "t": 0, "life": 22, "color": Color.WHITE, "size": 70.0, "kind": "ring"})
+			sparks.append({"pos": pos, "t": 0, "life": 12, "color": c, "size": 40.0, "kind": "burst",
+				"dir": -_away_from_attacker(victim)})
+			shake = maxf(shake, 5.0)
+			flash = maxf(flash, 0.25)
 		"armor":
 			sparks.append({"pos": pos, "t": 0, "life": 12, "color": victim.character.color("accent"),
 				"size": 40.0, "kind": "ring"})
@@ -612,6 +621,9 @@ func _draw_projectiles() -> void:
 		var rig := FighterRig.for_character(p.owner.character.id)
 		if rig:
 			var props: Dictionary = RigPoses.library(rig.id)["props"]
+			if props.has("wave"):    # a breaking wave rolling along the ground ("wave": {"color", "height"})
+				_draw_wave(p, props["wave"])
+				continue
 			if props.has("ball"):    # a small ball with a motion trail ("ball": {"radius", "color"})
 				var spec: Dictionary = props["ball"]
 				var rad := float(spec.get("radius", 7))
@@ -651,6 +663,34 @@ func _draw_projectiles() -> void:
 			cv.draw_circle(Vector2(p.pos_x, p.pos_y), 24 * pulse, Color(c, 0.35))
 			cv.draw_circle(Vector2(p.pos_x, p.pos_y), 15 * pulse, c)
 			cv.draw_circle(Vector2(p.pos_x, p.pos_y), 7, Color.WHITE)
+
+
+## Crashing Wave: a curling crest, foam on its lip and spray behind, in the fighter's sea colour.
+func _draw_wave(p: ProjectileSim, spec: Dictionary) -> void:
+	var col := Color(str(spec.get("color", "#22d3c5")))
+	var h := float(spec.get("height", 64))
+	var dir := signf(p.vel_x) if p.vel_x != 0.0 else 1.0
+	var base := Vector2(p.pos_x, FT.GROUND_Y)
+	var surge := 1.0 + 0.08 * sin(p.age * 0.6)
+	var pts := PackedVector2Array()
+	for i in 13:                                  # back slope up to the crest, then the curl down the front
+		var u := i / 12.0
+		var x := lerpf(-70.0, 22.0, u)
+		var y := -h * surge * pow(sin(u * PI * 0.62), 1.4)
+		pts.append(base + Vector2(x * dir, y))
+	pts.append(base + Vector2(34.0 * dir, -h * 0.55 * surge))
+	pts.append(base + Vector2(26.0 * dir, -h * 0.25))
+	pts.append(base + Vector2(14.0 * dir, 0))
+	cv.draw_colored_polygon(pts, Color(col, 0.82))
+	cv.draw_polyline(pts, col.lightened(0.45), 3.0, true)
+	for k in 6:                                   # foam on the lip
+		var u := (k + 0.5) / 6.0
+		var at := base + Vector2(lerpf(-10.0, 30.0, u) * dir, -h * surge * (0.95 - 0.5 * u * u))
+		cv.draw_circle(at, 5.0 - k * 0.5, Color(1, 1, 1, 0.85))
+	for k in 5:                                   # spray thrown up behind
+		var ph := fmod(p.age * 0.13 + k * 0.37, 1.0)
+		cv.draw_circle(base + Vector2((-40.0 - 50.0 * ph) * dir, -h * (0.3 + 0.7 * ph)), 3.5 * (1.0 - ph),
+			Color(col.lightened(0.5), 0.8 * (1.0 - ph)))
 
 
 func _draw_fight() -> void:

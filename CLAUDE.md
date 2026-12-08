@@ -64,6 +64,15 @@ the first unchecked item of the current phase and tick boxes when done. Read `RE
   behind (only projectiles can come from behind without the fighter turning round, so it never blocks melee).
 - Super meter (max 100) carries over between rounds of a match (reset only at match start). Landing a hit gives
   5 + damage/4, taking one gives 4, blocks give 2-3. Supers cost meter (Hamza's: 100); the CPU spends it.
+- **Players use simple controls** (2026-12-08, casual audience): `FighterSim.simple_controls` = ATTACK (`punch`)
+  runs the fighter's `auto_combo` (hold or mash; each step is a cancel, so it needs the last hit to connect),
+  SPECIAL + direction picks a special by its `"simple"` key, SUPER (`super_btn`), double-tap = dash. The CPU, tests
+  and tools keep the classic inputs (motions); both reach the same moves. Auto combos must be *measured* to connect
+  (`tests/test_simple_controls.gd`). Tools that script a human side must set `simple_controls = false`.
+- Parry (Mahnaz): a stance move with the `parry` property; a melee/projectile hit during its active frames does
+  nothing, and melee starts its `counter` move (in the character's `extras` list). Throws beat it.
+- Adaptive CPU: `AIController.skill` is a float (-1 BEGINNER .. 3 BRUTAL); `MatchSim.adaptive_cpu` moves it
+  between rounds; main.gd carries it between matches.
 - Not simulated yet: `wall_bounce`, `ground_bounce`; `chip_kills` exists.
 
 ## Audio

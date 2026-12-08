@@ -31,7 +31,7 @@ enum MoveType { NORMAL, COMMAND_NORMAL, SPECIAL, SUPER, THROW }
 enum Motion { NONE, QCF, QCB, DPF, DPB, HCF, HCB, CHARGE_BACK, CHARGE_DOWN, DOUBLE_QCF, ZIGZAG }
 
 ## Result of one attack meeting one defender.
-enum HitResult { WHIFF, HIT, BLOCK, ARMOR }
+enum HitResult { WHIFF, HIT, BLOCK, ARMOR, PARRY }
 
 const HEIGHT_NAMES := {"high": Height.HIGH, "mid": Height.MID, "low": Height.LOW, "overhead": Height.OVERHEAD}
 const MOVE_TYPE_NAMES := {

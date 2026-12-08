@@ -1,7 +1,7 @@
 {
  "id": "mahnaz",
  "name": "Mahnaz",
- "moveset": "",
+ "moveset": "mahnaz",
  "scale": 0.5,
  "height": 120.0,
  "far_tint": 0.7,

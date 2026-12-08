@@ -343,6 +343,13 @@ def sfx_all() -> dict[str, np.ndarray]:
     out["menu_select"] = normalize(fade_out(mix((pluck(660, 0.35, r, bright=0.9), 1.0),
                                                 (np.concatenate([np.zeros(int(0.06 * SR)), pluck(990, 0.3, r, bright=0.9)]), 0.8))), 0.6)
     out["menu_back"] = normalize(fade_out(pluck(440, 0.25, r, bright=0.5)), 0.5)
+    r = R(40)  # parry (Mahnaz's Tide Turn): a bright two-tone "shing" over a water swoosh that falls away
+    t = t_axis(0.5)
+    shing = sum(np.sin(2 * np.pi * f * (1 + 0.04 * t) * t) * a for f, a in ((1760, 1.0), (2640, 0.6), (3520, 0.3)))
+    swoosh = swept_band_noise(0.5, 3200, 500, r, q=1.2) * env_exp(0.5, 0.16, 0.02)
+    thud = sweep_sine(0.5, 300, 120, 0.02) * env_exp(0.5, 0.04)
+    out["parry"] = normalize(fade_out(mix((shing * env_exp(0.5, 0.12), 0.5), (swoosh, 0.9), (thud, 0.5)), 0.05), 0.85)
+
     return out
 
 

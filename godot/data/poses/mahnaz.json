@@ -1,0 +1,208 @@
+{
+ "_doc": "Mahnaz's overrides of the shared poses.json. Counter-fighter from Gwadar: Tide Turn = open-palm parry stance with the weight back; Tide Turn Strike = a lunging double palm; Crashing Wave = both palms pushed low then forward; Waterspout = a vertical rising kick; Storm Surge uses the shared super. The crouching jab leans in to reach its hitbox. Intro: hand shading her eyes, looking out to sea; victory: one fist up, other hand on the hip.",
+ "poses": {
+  "punch_low_active": {
+   "chest": 62,
+   "head": -36,
+   "near_upper_arm": 82,
+   "near_forearm": 0,
+   "near_thigh": 100,
+   "near_shin": -110
+  },
+  "tide_stance": {
+   "root_angle": -4,
+   "chest": -10,
+   "head": 4,
+   "near_upper_arm": 72,
+   "near_forearm": 38,
+   "near_hand": -20,
+   "far_upper_arm": 50,
+   "far_forearm": 70,
+   "far_hand": -20,
+   "near_thigh": 26,
+   "near_shin": -34,
+   "far_thigh": -20,
+   "far_shin": -14
+  },
+  "tide_ready": {
+   "root_angle": -2,
+   "chest": -4,
+   "head": 0,
+   "near_upper_arm": 50,
+   "near_forearm": 60,
+   "near_hand": -10,
+   "far_upper_arm": 40,
+   "far_forearm": 85,
+   "near_thigh": 20,
+   "near_shin": -26,
+   "far_thigh": -16,
+   "far_shin": -14
+  },
+  "tide_strike": {
+   "root_angle": 6,
+   "chest": 28,
+   "head": -10,
+   "near_upper_arm": 92,
+   "near_forearm": 0,
+   "near_hand": -25,
+   "far_upper_arm": 80,
+   "far_forearm": 8,
+   "far_hand": -25,
+   "near_thigh": 48,
+   "near_shin": -34,
+   "far_thigh": -34,
+   "far_shin": -6
+  },
+  "wave_gather": {
+   "root_angle": -4,
+   "chest": -12,
+   "head": -4,
+   "near_upper_arm": -38,
+   "near_forearm": 72,
+   "near_hand": 20,
+   "far_upper_arm": -30,
+   "far_forearm": 78,
+   "far_hand": 20,
+   "near_thigh": 24,
+   "near_shin": -40,
+   "far_thigh": -18,
+   "far_shin": -20
+  },
+  "wave_push": {
+   "root_angle": 4,
+   "chest": 22,
+   "head": -8,
+   "near_upper_arm": 82,
+   "near_forearm": 4,
+   "near_hand": -30,
+   "far_upper_arm": 74,
+   "far_forearm": 12,
+   "far_hand": -30,
+   "near_thigh": 40,
+   "near_shin": -30,
+   "far_thigh": -30,
+   "far_shin": -8
+  },
+  "spout_startup": {
+   "chest": 18,
+   "head": -12,
+   "near_upper_arm": 20,
+   "near_forearm": 110,
+   "far_upper_arm": 40,
+   "far_forearm": 100,
+   "near_thigh": 90,
+   "near_shin": -125,
+   "far_thigh": 50,
+   "far_shin": -120
+  },
+  "spout": {
+   "root_angle": -28,
+   "chest": -12,
+   "head": 18,
+   "near_upper_arm": -30,
+   "near_forearm": 40,
+   "far_upper_arm": 85,
+   "far_forearm": 50,
+   "near_thigh": 160,
+   "near_shin": 0,
+   "near_foot": 0,
+   "far_thigh": -10,
+   "far_shin": -4
+  },
+  "intro_1": {
+   "chest": -4,
+   "head": -6,
+   "near_upper_arm": 150,
+   "near_forearm": 95,
+   "near_hand": 20,
+   "far_upper_arm": -8,
+   "far_forearm": 30,
+   "near_thigh": 6,
+   "near_shin": -4,
+   "far_thigh": -6,
+   "far_shin": -4
+  },
+  "intro_2": {
+   "chest": -6,
+   "head": -12,
+   "near_upper_arm": 70,
+   "near_forearm": 20,
+   "far_upper_arm": 60,
+   "far_forearm": 25,
+   "near_thigh": 8,
+   "near_shin": -6,
+   "far_thigh": -8,
+   "far_shin": -4
+  },
+  "victory_1": {
+   "chest": -4,
+   "head": -10,
+   "near_upper_arm": 160,
+   "near_forearm": 25,
+   "far_upper_arm": -35,
+   "far_forearm": 110,
+   "far_hand": 30,
+   "near_thigh": 8,
+   "near_shin": -6,
+   "far_thigh": -8,
+   "far_shin": -4
+  },
+  "victory_2": {
+   "chest": -2,
+   "head": -14,
+   "near_upper_arm": 170,
+   "near_forearm": 10,
+   "far_upper_arm": -35,
+   "far_forearm": 110,
+   "far_hand": 30,
+   "near_thigh": 10,
+   "near_shin": -8,
+   "far_thigh": -10,
+   "far_shin": -4
+  }
+ },
+ "loops": {
+  "intro": {
+   "keys": [
+    "intro_1",
+    "intro_1",
+    "intro_2",
+    "guard"
+   ],
+   "frames": 70
+  },
+  "victory": {
+   "keys": [
+    "victory_1",
+    "victory_1",
+    "victory_2",
+    "victory_2"
+   ],
+   "frames": 90
+  }
+ },
+ "attacks": {
+  "attack:mahnaz_tide_turn": {
+   "startup": "tide_ready",
+   "active": "tide_stance"
+  },
+  "attack:mahnaz_tide_strike": {
+   "startup": "tide_stance",
+   "active": "tide_strike"
+  },
+  "attack:mahnaz_crashing_wave": {
+   "startup": "wave_gather",
+   "active": "wave_push"
+  },
+  "attack:mahnaz_waterspout": {
+   "startup": "spout_startup",
+   "active": "spout"
+  }
+ },
+ "props": {
+  "wave": {
+   "color": "#22d3c5",
+   "height": 64
+  }
+ }
+}

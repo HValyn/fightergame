@@ -176,6 +176,8 @@ func _observe_fighter(f: FighterSim, i: int) -> void:
 				play("block", -3.0, 0.08)
 			"armor":
 				play("armor", -1.0)
+			"parry":
+				play("parry", -1.0)
 
 	var p: Dictionary = _prev[i]
 	var now := {"state": f.state, "grounded": f.is_grounded, "jumps": f.jumps_remaining}

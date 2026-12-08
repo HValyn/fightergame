@@ -97,6 +97,9 @@ func observe(sim: MatchSim) -> bool:
 			if f.combo_count >= 3:
 				_word(word("combo_%d" % mini(f.combo_count, 6)), Color("#ffd23f").lerp(Color("#ff4d4d"),
 					clampf((f.combo_count - 3) / 3.0, 0.0, 1.0)), 44 + mini(f.combo_count, 6) * 4, i + 1)
+		for e in f.events:
+			if e["type"] == "parry":
+				_word(word("parry"), f.character.color("accent", Color("#22d3c5")).lightened(0.3), 52, i + 1)
 		# hits this frame land on the defender's events
 		for e in other.events:
 			if e["type"] != "hit":

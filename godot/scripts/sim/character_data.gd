@@ -38,6 +38,7 @@ var armor_hits := 0
 
 var normals: Array[AttackData] = []
 var specials: Array[SpecialMove] = []
+var extras: Array[AttackData] = []    # moves no input performs (a parry's counter-attack); found by find_attack
 # Simple controls: the moves repeated ATTACK presses run through (each step needs the previous to connect)
 var auto_combo: Array[String] = []
 var auto_combo_low: Array[String] = []
@@ -68,6 +69,11 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	c.armor_hits = int(d.get("armor_hits", 0))
 	for n in d.get("normals", []):
 		c.normals.append(AttackData.from_dict(n))
+	for n in d.get("extras", []):
+		var ex := AttackData.from_dict(n)
+		if ex.move_type == FT.MoveType.NORMAL:
+			ex.move_type = FT.MoveType.SPECIAL
+		c.extras.append(ex)
 	for sd in d.get("specials", []):
 		var sp := SpecialMove.new()
 		sp.name = sd.get("name", "")
@@ -131,6 +137,8 @@ func find_attack(move_id: String) -> AttackData:
 		if a.id == move_id: return a
 	for sp in specials:
 		if sp.attack.id == move_id: return sp.attack
+	for a in extras:
+		if a.id == move_id: return a
 	return null
 
 func find_special(special_name: String) -> SpecialMove:

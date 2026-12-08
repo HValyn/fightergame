@@ -1,0 +1,14 @@
+{
+ "_doc": "Arcade ending (format in hamza.json). Images from tools/rig_art/ENDING_PROMPTS.md.",
+ "fighter": "mahnaz",
+ "panels": [
+  {"image": "res://assets/endings/mahnaz_1.png",
+   "text": "Mahnaz lifts the mela trophy, salt still in her hair. She won every fight the same way: she waited, let them come, and turned the tide."},
+  {"image": "res://assets/endings/mahnaz_2.png",
+   "text": "The prize buys a boat and a pile of net-cutters. With the fishermen of Gwadar's old harbour she hauls the abandoned nets out of the bay, one knot at a time."},
+  {"image": "res://assets/endings/mahnaz_3.png",
+   "text": "On the turtle beach west of town, the children she taught to swim guard the nests all night. At dawn the hatchlings run for the water and nobody touches them."},
+  {"image": "res://assets/endings/mahnaz_4.png",
+   "text": "A year later she dives into clear blue water beside a green turtle. A fisherman's daughter follows her down, holding her breath, eyes wide open."}
+ ]
+}
