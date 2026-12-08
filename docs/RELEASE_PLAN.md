@@ -223,6 +223,11 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines from `docs/STRATEGY.md`.
 
 ## Progress log
+- 2026-12-08 (end of session) **Next session starts here:** (1) install the latest APK on the user's phone
+  (`adb install -r build/android/fightergame-0.1.0.apk`, rebuild first) and run the Phase 1.5 exit test with the user
+  and their daughter; (2) voice grunts (offer a recording script for the user's family; synthesized placeholders
+  otherwise); (3) Phase 3. Waiting on the user: review of `data/hype.json`, ears on the audio (incl. parry.wav),
+  the 24 ending images.
 - 2026-12-08: Mahnaz done but for the ending images: parry (Tide Turn + Tide Turn Strike), Crashing Wave drawn as
   a breaking wave, Waterspout, Storm Surge; poses, taunts, PALAT WAAR, parry sound, ending text + Flow prompts.
   CPU vs CPU she's at 52 % (the parry adds ~7 points; CPU parry rates tuned down to keep her in range).
