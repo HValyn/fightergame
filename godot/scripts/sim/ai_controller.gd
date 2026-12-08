@@ -7,6 +7,8 @@ extends RefCounted
 enum Behavior { IDLE, APPROACH, RETREAT, ATTACK, BLOCK, WAIT, JUMP_IN, MIXUP, USE_SPECIAL }
 
 const DIFFICULTIES := {
+	"BEGINNER": {"reaction_frames": 30, "decision_interval": 45, "block_chance": 0.1, "punish_chance": 0.05,
+		"combo_chance": 0.0, "aggression": 0.2, "special_chance": 0.02},
 	"EASY": {"reaction_frames": 20, "decision_interval": 30, "block_chance": 0.3, "punish_chance": 0.2,
 		"combo_chance": 0.1, "aggression": 0.3, "special_chance": 0.05},
 	"MEDIUM": {"reaction_frames": 12, "decision_interval": 15, "block_chance": 0.6, "punish_chance": 0.5,
@@ -17,6 +19,10 @@ const DIFFICULTIES := {
 		"combo_chance": 0.9, "aggression": 0.7, "special_chance": 0.4},
 }
 const DIFFICULTY_ORDER := ["EASY", "MEDIUM", "HARD", "BRUTAL"]
+## Skill is a number: 0 = EASY, 1 = MEDIUM, 2 = HARD, 3 = BRUTAL, -1 = BEGINNER (below the menu's easiest);
+## fractions blend the neighbouring levels. The adaptive CPU (MatchSim.adaptive_cpu) moves it between rounds.
+const SKILL_MIN := -1.0
+const SKILL_MAX := 3.0
 
 const FAR_RANGE := 250
 const MID_RANGE := 150
@@ -46,6 +52,7 @@ static var MOTION_SEQUENCES := {
 var character: CharacterData
 var difficulty_name := "MEDIUM"
 var cfg: Dictionary
+var skill := 1.0
 var rng := RandomNumberGenerator.new()
 
 var behavior: int = Behavior.IDLE
@@ -67,13 +74,37 @@ func _init(c: CharacterData, diff: Variant = "MEDIUM", seed_value: int = -1) -> 
 		cfg = DIFFICULTIES["MEDIUM"].duplicate()
 		cfg.merge(diff, true)
 		difficulty_name = "CUSTOM"
+	elif diff is float or diff is int:
+		set_skill(float(diff))
 	else:
 		difficulty_name = str(diff)
 		cfg = DIFFICULTIES.get(difficulty_name, DIFFICULTIES["MEDIUM"]).duplicate()
+		skill = -1.0 if difficulty_name == "BEGINNER" else float(maxi(0, DIFFICULTY_ORDER.find(difficulty_name)))
 	if seed_value >= 0:
 		rng.seed = seed_value
 	else:
 		rng.randomize()
+
+
+func set_skill(s: float) -> void:
+	skill = clampf(s, SKILL_MIN, SKILL_MAX)
+	cfg = cfg_for_skill(skill)
+	difficulty_name = "SKILL %.2f" % skill
+
+
+## The AI settings for a skill value, blending the two neighbouring difficulty levels.
+static func cfg_for_skill(s: float) -> Dictionary:
+	var levels := ["BEGINNER"] + DIFFICULTY_ORDER
+	var x := clampf(s, SKILL_MIN, SKILL_MAX) - SKILL_MIN       # 0 .. 4 over levels
+	var i := mini(int(floor(x)), levels.size() - 2)
+	var t := x - i
+	var a: Dictionary = DIFFICULTIES[levels[i]]
+	var b: Dictionary = DIFFICULTIES[levels[i + 1]]
+	var out := {}
+	for k: String in a:
+		var v := lerpf(float(a[k]), float(b[k]), t)
+		out[k] = int(round(v)) if a[k] is int else v
+	return out
 
 
 static func _repeat(item: Array, n: int) -> Array:

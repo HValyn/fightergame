@@ -12,6 +12,13 @@ var f1: FighterSim
 var f2: FighterSim
 var ai1: AIController = null          # set to let the CPU drive a side
 var ai2: AIController = null
+## Adaptive CPU (casual players should win often): with exactly one CPU side, each round's result nudges its
+## skill: the human lost the round -> easier, the human won with lots of health left -> a bit harder.
+## Deterministic (a function of round results only).
+var adaptive_cpu := false
+const ADAPT_LOSS_STEP := -0.5
+const ADAPT_EASY_WIN_STEP := 0.25
+const ADAPT_EASY_WIN_HEALTH := 0.7
 var projectiles: Array[ProjectileSim] = []
 
 var phase: int = Phase.INTRO
@@ -173,6 +180,19 @@ func _check_round_end() -> void:
 
 ## A drawn round (equal health at time-out, or a double KO) counts as a round for BOTH players, so a match
 ## always ends within 3 rounds. If both reach ROUNDS_TO_WIN together, the match is a draw (match_winner 0).
+## Called before the next round starts (round_winner and the healths still describe the round just played).
+func _adapt_cpu() -> void:
+	if not adaptive_cpu or (ai1 == null) == (ai2 == null):
+		return
+	var ai := ai1 if ai1 else ai2
+	var cpu_side := 1 if ai1 else 2
+	var human := f2 if ai1 else f1
+	if round_winner == cpu_side:
+		ai.set_skill(ai.skill + ADAPT_LOSS_STEP)
+	elif round_winner != 0 and human.health >= human.max_health * ADAPT_EASY_WIN_HEALTH:
+		ai.set_skill(ai.skill + ADAPT_EASY_WIN_STEP)
+
+
 func _end_round(winner: int) -> void:
 	round_winner = winner
 	if winner == 1: p1_score += 1
@@ -189,6 +209,7 @@ func _end_round(winner: int) -> void:
 
 
 func next_round() -> void:
+	_adapt_cpu()
 	current_round += 1
 	f1.reset(P1_START_X, true)          # meter carries over between rounds
 	f2.reset(P2_START_X, true)

@@ -28,7 +28,10 @@ var tick := 0
 # menu state
 var char_ids: Array = []
 var row := 0
-var sel := {"fighter": 0, "opponent": 0, "mode": 0, "cpu": 1, "stage": 0}
+var sel := {"fighter": 0, "opponent": 0, "mode": 0, "cpu": 0, "stage": 0}
+## Adaptive CPU across matches (VS CPU): the skill the next match starts at; NAN = start at the menu's level.
+## Changing CPU LEVEL in the menu starts over. Within a match MatchSim.adaptive_cpu moves it round by round.
+var session_skill := NAN
 var pause_idx := 0
 var results_idx := 0
 var _zones: Array = []          # [Rect2, Callable] rebuilt every frame for mouse/touch
@@ -145,6 +148,9 @@ func start_match() -> void:
 	match MODES[sel["mode"]]:
 		"VS CPU":
 			sim.ai2 = AIController.new(sim.f2.character, diff, seed_value)
+			if not is_nan(session_skill):
+				sim.ai2.set_skill(session_skill)
+			sim.adaptive_cpu = true
 		"CPU VS CPU":
 			sim.ai1 = AIController.new(sim.f1.character, diff, seed_value)
 			sim.ai2 = AIController.new(sim.f2.character, diff, seed_value + 1 if seed_value >= 0 else -1)
@@ -311,11 +317,25 @@ func _step_fight() -> void:
 		_super_slow -= 1
 		_slowmo_skip = maxi(_slowmo_skip, 1)      # the super's start plays at half speed
 	if sim.phase == MatchSim.Phase.MATCH_OVER:
+		_adapt_session()
 		screen = Screen.RESULTS
 		results_idx = 0
 		touch.visible = false
 		touch.release_all()
 	_tick_effects()
+
+
+## After a VS CPU match: a lost match makes the next one easier still; a clean 2-0 win a little harder.
+## Never more than one level above the level picked in the menu.
+func _adapt_session() -> void:
+	if sim.ai2 == null or sim.ai1 != null:
+		return
+	var s := sim.ai2.skill
+	if sim.match_winner == 2:
+		s -= 0.5
+	elif sim.match_winner == 1 and sim.p2_score == 0:
+		s += 0.25
+	session_skill = clampf(s, AIController.SKILL_MIN, float(sel["cpu"]) + 1.0)
 
 
 ## Afterimages: while a fighter does a special, a super or a dash, every other frame leaves a fading copy behind.
@@ -467,6 +487,8 @@ func _option_count(r: String) -> int:
 
 func _change(r: String, d: int) -> void:
 	sel[r] = wrapi(sel[r] + d, 0, _option_count(r))
+	if r == "cpu":
+		session_skill = NAN
 	sound.play("menu_move", -4.0, 0.0)
 
 

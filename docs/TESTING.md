@@ -94,3 +94,9 @@ weighs heavily here; fireball + uppercut fighters do well against it.
   updates, and P2's own update cleared them in the same frame. So P1's melee hits on P2 had no sparks or screen
   shake (P2's hits on P1 were fine), and sound would have had the same problem. `MatchSim.step()` now clears the
   events once per frame (regression test in `test_match.gd`).
+
+## Casual check (`tools/casual_check.gd`, added 2026-12-08)
+`godot --headless --path godot -s res://tools/casual_check.gd -- --matches=30` plays a casual bot (simple controls:
+walks in, mashes ATTACK, specials now and then, SUPER when ready, blocks a third of attacks) against the CPU at each
+skill, with the adaptive CPU off and on, and prints the human win rate. Target: easy levels lose to it, hard ones
+beat it.

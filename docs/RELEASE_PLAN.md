@@ -115,7 +115,12 @@ Mahnaz is designed for these controls, so this comes first.
       when a super lands, taunt bubbles at round start and on a win, super banner + half-speed start + camera
       punch-in, PERFECT / BAAL BAAL BACHE / KHEL KHATAM. Words: `data/hype.json` (with English meanings) for the
       user and family to review. Not done: a crowd cheer sound (needs a recording or better synthesis).
-- [ ] Adaptive CPU: eases off after two player losses in a row, tightens when the player wins easily.
+- [x] Adaptive CPU (2026-12-08): CPU skill is a number that blends difficulty levels (new BEGINNER below EASY);
+      `MatchSim.adaptive_cpu` eases it 0.5 after a round the human loses and raises it 0.25 after an easy human
+      win; across matches the session remembers it (never above the menu level + 1). Menu default is EASY.
+      Measured with `tools/casual_check.gd` (a casual bot that mashes ATTACK): it beats EASY 87 %, MEDIUM 70 %,
+      HARD 57 %. Good for winning; **too easy at the top**: in Phase 5 the higher CPU levels must learn to
+      block/punish a held ATTACK, or the game becomes "hold A to win".
 - **Exit:** the user's daughter (or any non-gamer) picks it up on the phone with no explanation and wins a fight
   with a combo and a super in the first two minutes.
 
@@ -164,6 +169,8 @@ Done: wall-bounce projectile (Palwasha: `bounces`, `back`, rear guard), tether p
 
 ### Phase 5: Playtest and balance (2–3 sessions + waiting time)
 - [ ] Balance soak across all 36 matchups; fix anything outside 40–60 % win rate or any dominant move.
+- [ ] CPU vs the casual bot (`tools/casual_check.gd`): HARD/BRUTAL should beat a masher; EASY/BEGINNER should lose
+      to one. Today a masher beats HARD 57 % (2026-12-08).
 - [ ] Human playtests (target: 10+ people, mix of phone and PC, some in Pakistan); short survey.
 - [ ] Cultural read of names, clothes and endings by someone from each province.
 - [ ] Performance on the weakest phone we can get.
@@ -213,6 +220,7 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines from `docs/STRATEGY.md`.
 
 ## Progress log
+- 2026-12-08: Adaptive CPU + BEGINNER level; `tools/casual_check.gd`. Phase 1.5 code done; waits for the phone test.
 - 2026-12-08: Adrenaline pass (praise, taunts, super banner, afterimages, coloured sparks); `data/hype.json`.
 - 2026-12-08: Double-tap dash; camera zoom (fighters about twice as big) and full-width wide-phone layout.
 - 2026-12-08: Simple controls in (ATTACK auto combo, SPECIAL + direction, SUPER), 3-button touch layout, stick
