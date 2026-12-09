@@ -24,7 +24,8 @@ the first unchecked item of the current phase and tick boxes when done. Read `RE
   `tools/model_art/run_pilot.sh <id>` does everything unattended (re-runnable; log in `~/opt/pilot.log`).
   Pitfalls hit while setting it up: mixing conda-forge into a defaults env swapped Python for **GraalPy** (no ssl,
   no torch); always pin `"python=3.10.*=*_cpython"`. Plain `cuda-toolkit` from conda-forge gives CUDA 13; pin
-  `cuda-version=12.4`. GitHub git clones drop on this network: use codeload tarballs with curl retries.
+  `cuda-version=12.4`. kaolin 0.17 needs **numpy<2** (opencv-python-headless<4.11). GitHub git clones drop on
+  this network: use codeload tarballs with curl retries.
   GPU: RTX 4070 Ti SUPER, 16 GB (just enough for TRELLIS); other people's jobs sometimes use it, so
   `make_model.py` waits for 13 GB free.
 - GDScript is strictly typed here: `:=` on an untyped value (Dictionary/Array element, untyped loop var) is a

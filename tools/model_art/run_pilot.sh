@@ -14,6 +14,7 @@ EXT="$HOME/opt/ext"
 RUN="conda run --no-capture-output -n trellis"
 PIP="$RUN pip install --retries 20 --timeout 120"
 export TORCH_CUDA_ARCH_LIST="8.9"   # RTX 4070 Ti SUPER (Ada); speeds up the extension builds
+export ATTN_BACKEND=xformers       # flash-attn is not built in this env (make_model.py sets the same)
 stamp() { echo "[$(date +%H:%M:%S)] $*"; }
 retry() { local n; for n in 1 2 3 4 5 6; do "$@" && return 0; stamp "retry $n: $*"; sleep 30; done; return 1; }
 fail() { stamp "FAILED: $*"; exit 1; }
@@ -23,7 +24,7 @@ while pgrep -f "envs/trellis/bin/pip install" >/dev/null; do sleep 20; done
 
 stamp "1/6 python packages"
 retry $PIP torch==2.4.0 torchvision==0.19.0 xformers==0.0.27.post2 --index-url https://download.pytorch.org/whl/cu121 || fail "torch"
-retry $PIP pillow imageio imageio-ffmpeg tqdm easydict opencv-python-headless scipy rembg onnxruntime trimesh \
+retry $PIP pillow imageio imageio-ffmpeg tqdm easydict "opencv-python-headless<4.11" "numpy<2" scipy rembg onnxruntime trimesh \
     open3d xatlas pyvista pymeshfix igraph "transformers<5" huggingface_hub spconv-cu120 || fail "basic packages"
 retry $PIP kaolin==0.17.0 -f https://nvidia-kaolin.s3.us-east-2.amazonaws.com/torch-2.4.0_cu121.html || fail "kaolin"
 retry $PIP "$EXT/utils3d" || fail "utils3d"

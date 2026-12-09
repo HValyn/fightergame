@@ -236,6 +236,12 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines from `docs/STRATEGY.md`.
 
 ## Progress log
+- 2026-12-09 (end) **Next session starts here:** the pilot run got through steps 1–3 (packages, GPU extensions,
+  weights) and failed at 4/6 (import check): kaolin is built against numpy 1.x but the env has numpy 2.2.6.
+  `run_pilot.sh` now pins `"numpy<2"` + `"opencv-python-headless<4.11"` and exports `ATTN_BACKEND=xformers`; the
+  numpy downgrade download was too slow and was stopped at session end, so nothing changed in the env yet. Start:
+  `nohup setsid tools/model_art/run_pilot.sh hamza > ~/opt/pilot.log 2>&1 &` (it re-installs with the pins, skips
+  finished steps). First failed log: `~/opt/pilot.failed1.log`. Briefs in `docs/briefs/` still wait for the user.
 - 2026-12-09 (later) **Next session starts here:** Hamza's model sheet is in (front/side/back, good match; red
   cloth is on his *right* forearm, roster updated). Blender and the TRELLIS env are set up (see CLAUDE.md);
   `tools/model_art/run_pilot.sh hamza` was left running detached. Check `tail ~/opt/pilot.log`: on DONE, show the
