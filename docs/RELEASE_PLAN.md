@@ -155,6 +155,7 @@ similar**. Phase 2's ◐ marks stay as history, but the six are redone. Recommen
 model sheet per fighter → rigged, motion-captured clips → toon-rendered 2D sprites (consistent frames, real motion,
 cloth), behind a go/no-go pilot. Movesets: one signature mechanic per fighter, same direction = same role.
 - [ ] Fighter briefs: one page per fighter (signature, auto combo, 4 specials, super, movement, clip list). User reviews.
+  Drafted 2026-12-09 in `docs/briefs/` (README = cast overview + new sim features); waiting for the user's review.
 - [ ] Art pilot: Hamza as a toon-rendered 3D model in game (6 clips) + side-by-side screenshot. **User decides.**
 - [ ] New sim features for the movesets (command grab, hold-to-charge, air specials/air combo, run, wall/ground
       bounce, projectile catch), with tests and the soak.
@@ -235,6 +236,14 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines from `docs/STRATEGY.md`.
 
 ## Progress log
+- 2026-12-09 (later) **Next session starts here:** Hamza's model sheet is in (front/side/back, good match; red
+  cloth is on his *right* forearm, roster updated). Blender and the TRELLIS env are set up (see CLAUDE.md);
+  `tools/model_art/run_pilot.sh hamza` was left running detached. Check `tail ~/opt/pilot.log`: on DONE, show the
+  user `tools/model_art/models/hamza/preview/sheet.png` and judge the model (face, kurta, hands). On FAILED, fix
+  the step and re-run the script (finished steps are skipped). Then: cleanup + rig in Blender, 6 clips, toon
+  render. The fighter briefs in `docs/briefs/` still wait for the user's answers.
+- 2026-12-09 **Next session starts here:** fighter briefs drafted in `docs/briefs/` (one per fighter + a cast
+  overview); apply the user's review answers, then the Hamza art pilot (still needs Blender and Hamza's model sheet).
 - 2026-12-08 (late) **Next session starts here:** Phase 2R, item 1 (fighter briefs from the identity table in
   `docs/REDO_PLAN.md`), then the Hamza art pilot (needs Blender installed and Hamza's model sheet from the user:
   prompts in `tools/model_art/MODEL_PROMPTS.md`, images go in `tools/model_art/model_raw/hamza/`). The user played the build on the phone: feels OK, but the art looks cut-and-paste and the movesets too

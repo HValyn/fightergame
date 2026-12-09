@@ -16,3 +16,6 @@ tools/rig_art/rigs/*/_*
 
 # Export output
 build/
+
+# Phase 2R generated models (big; check in only the final sprites)
+tools/model_art/models/

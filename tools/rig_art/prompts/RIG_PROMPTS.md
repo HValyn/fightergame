@@ -25,25 +25,25 @@ Rig the `easy` fighters first. `hard` ones have a lot of loose cloth that needs 
 <a id="hamza"></a>
 ### Hamza: The Rooftop Runner (`hamza`)
 
-*Urban male, Walled City, Lahore.* Rig: **medium**. Takes over `shadow.json` frame data.
+*Urban male, Walled City, Lahore.* Rig: **medium**. Takes over `hamza.json` frame data.
 
 Style: fast rushdown, double jump, air dash; vanishes over a rooftop edge and drops behind you; throws a weighted kite-string spool (charkhi) instead of a kunai
 
 Separate pieces: kurta hem, charkhi spool
 
-- [ ] `rig_raw/hamza/reference.png`
+- [x] `rig_raw/hamza/reference.png`
 
   ```
-  2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Character design reference for a rigged 2D fighter: Hamza, a wiry Lahori rooftop runner in his early twenties from the Walled City, messy black hair, light stubble, warm brown skin, faded black kurta cut short at the hip with sleeves rolled to the elbow, olive cargo joggers, worn grey sneakers, a yellow-and-pink kite-string spool (charkhi) clipped to his belt, a red cloth tied around his left forearm, mischievous grin. full body from head to feet, strict side view (profile) facing to the RIGHT of the image, neutral rig pose: standing upright, feet a little apart, arms held slightly away from the body with elbows a little bent, hands relaxed, no limb overlapping the torso, no cast shadows, no floor, no text, no watermark, no other characters, flat solid pure magenta #FF00FF background.
+  2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Character design reference for a rigged 2D fighter: Hamza, a wiry Lahori rooftop runner in his early twenties from the Walled City, messy black hair, light stubble, warm brown skin, faded black kurta cut short at the hip with sleeves rolled to the elbow, olive cargo joggers, worn grey sneakers, a yellow-and-pink kite-string spool (charkhi) clipped to his belt, a red cloth tied around his right forearm, mischievous grin. full body from head to feet, strict side view (profile) facing to the RIGHT of the image, neutral rig pose: standing upright, feet a little apart, arms held slightly away from the body with elbows a little bent, hands relaxed, no limb overlapping the torso, no cast shadows, no floor, no text, no watermark, no other characters, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/hamza/parts.png`
+- [x] `rig_raw/hamza/parts.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Character parts sheet for 2D cutout animation, the character broken into separate body parts: head, chest, pelvis, near upper arm, near forearm, near hand, near thigh, near shin, near foot, plus these as their own separate pieces: kurta hem, charkhi spool. The head piece includes the neck; the chest piece runs from shoulders to waist; the pelvis piece carries the waistband and the top of the lower garment. each part drawn in strict side view facing right at the same scale as the reference, laid out flat in a loose grid with wide empty gaps so that no two parts touch or overlap, every part has extra rounded material at its joint ends so it can tuck under the neighbouring part when rotated (round shoulder cap, round elbow, round knee, round hip), exactly one of each part, no duplicates, no faded or ghost copy of the whole character in the background, nothing cropped, no labels, no text, no arrows, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/hamza/portrait.png`
+- [x] `rig_raw/hamza/portrait.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Head and shoulders portrait, three-quarter view, determined expression, flat solid pure magenta #FF00FF background, no text.
@@ -58,19 +58,19 @@ Style: kickboxing: long-range kicks, strong anti-airs, footsies specialist
 
 Separate pieces: kurti side panels, dupatta sash ends, ponytail
 
-- [ ] `rig_raw/ayesha/reference.png`
+- [x] `rig_raw/ayesha/reference.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Character design reference for a rigged 2D fighter: Ayesha, an athletic Lahori university student and amateur kickboxer in her early twenties, warm light-brown skin, shoulder-length black hair in a high ponytail, short fitted teal kurti with side slits over black athletic leggings, a white dupatta tied tightly around her waist as a sash, fingerless red MMA gloves, white running shoes, focused fierce expression. full body from head to feet, strict side view (profile) facing to the RIGHT of the image, neutral rig pose: standing upright, feet a little apart, arms held slightly away from the body with elbows a little bent, hands relaxed, no limb overlapping the torso, no cast shadows, no floor, no text, no watermark, no other characters, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/ayesha/parts.png`
+- [x] `rig_raw/ayesha/parts.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Character parts sheet for 2D cutout animation, the character broken into separate body parts: head, chest, pelvis, near upper arm, near forearm, near hand, near thigh, near shin, near foot, plus these as their own separate pieces: kurti side panels, dupatta sash ends, ponytail. The head piece includes the neck; the chest piece runs from shoulders to waist; the pelvis piece carries the waistband and the top of the lower garment. each part drawn in strict side view facing right at the same scale as the reference, laid out flat in a loose grid with wide empty gaps so that no two parts touch or overlap, every part has extra rounded material at its joint ends so it can tuck under the neighbouring part when rotated (round shoulder cap, round elbow, round knee, round hip), exactly one of each part, no duplicates, no faded or ghost copy of the whole character in the background, nothing cropped, no labels, no text, no arrows, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/ayesha/portrait.png`
+- [x] `rig_raw/ayesha/portrait.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Head and shoulders portrait, three-quarter view, determined expression, flat solid pure magenta #FF00FF background, no text.
@@ -79,25 +79,25 @@ Separate pieces: kurti side panels, dupatta sash ends, ponytail
 <a id="bashir"></a>
 ### Bashir Pehlwan: The Akhara Lion (`bashir`)
 
-*Rural male, village akhara near Gujranwala.* Rig: **easy**. Takes over `titan.json` frame data.
+*Rural male, village akhara near Gujranwala.* Rig: **easy**. Takes over `bashir.json` frame data.
 
 Style: heavyweight kushti grappler with armor; Ground Pound slams the akhara clay, Mega Slam is a dhobi pachhar shoulder throw
 
 Separate pieces: tehmat hem, mugdar club on back
 
-- [ ] `rig_raw/bashir/reference.png`
+- [x] `rig_raw/bashir/reference.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Character design reference for a rigged 2D fighter: Bashir, a massive Punjabi pehlwan (traditional kushti wrestler) in his thirties, huge shoulders and thick neck, shaved head, thick handlebar mustache, warm brown skin dusted with reddish akhara clay, red cotton langot wrestling loincloth with a short white cotton tehmat wrapped over it, black thread tied on one wrist, bare feet, a heavy wooden mugdar club strapped diagonally across his back. full body from head to feet, strict side view (profile) facing to the RIGHT of the image, neutral rig pose: standing upright, feet a little apart, arms held slightly away from the body with elbows a little bent, hands relaxed, no limb overlapping the torso, no cast shadows, no floor, no text, no watermark, no other characters, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/bashir/parts.png`
+- [x] `rig_raw/bashir/parts.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Character parts sheet for 2D cutout animation, the character broken into separate body parts: head, chest, pelvis, near upper arm, near forearm, near hand, near thigh, near shin, near foot, plus these as their own separate pieces: tehmat hem, mugdar club on back. The head piece includes the neck; the chest piece runs from shoulders to waist; the pelvis piece carries the waistband and the top of the lower garment. each part drawn in strict side view facing right at the same scale as the reference, laid out flat in a loose grid with wide empty gaps so that no two parts touch or overlap, every part has extra rounded material at its joint ends so it can tuck under the neighbouring part when rotated (round shoulder cap, round elbow, round knee, round hip), exactly one of each part, no duplicates, no faded or ghost copy of the whole character in the background, nothing cropped, no labels, no text, no arrows, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/bashir/portrait.png`
+- [x] `rig_raw/bashir/portrait.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Head and shoulders portrait, three-quarter view, determined expression, flat solid pure magenta #FF00FF background, no text.
@@ -112,19 +112,19 @@ Style: staff fighter: long-reach lathi pokes and sweeps, zoning, pole-vault jump
 
 Separate pieces: kurta hem, shalwar legs, phulkari dupatta ends, braid with paranda, lathi staff
 
-- [ ] `rig_raw/rani/reference.png`
+- [x] `rig_raw/rani/reference.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Character design reference for a rigged 2D fighter: Rani, a sturdy, confident Punjabi farm woman in her late twenties, sun-warmed brown skin, long black hair in a thick braid ending in a colourful paranda tassel, mustard-yellow cotton kurta with sleeves pushed up, loose white shalwar tucked at the ankle, a red-and-orange phulkari dupatta tied crosswise around her chest and waist, silver jhumka earrings, plain leather khussa shoes, holding a long bamboo lathi staff. full body from head to feet, strict side view (profile) facing to the RIGHT of the image, neutral rig pose: standing upright, feet a little apart, arms held slightly away from the body with elbows a little bent, hands relaxed, no limb overlapping the torso, no cast shadows, no floor, no text, no watermark, no other characters, flat solid pure green #00FF00 background.
   ```
 
-- [ ] `rig_raw/rani/parts.png`
+- [x] `rig_raw/rani/parts.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Character parts sheet for 2D cutout animation, the character broken into separate body parts: head, chest, pelvis, near upper arm, near forearm, near hand, near thigh, near shin, near foot, plus these as their own separate pieces: kurta hem, shalwar legs, phulkari dupatta ends, braid with paranda, lathi staff. The head piece includes the neck; the chest piece runs from shoulders to waist; the pelvis piece carries the waistband and the top of the lower garment. each part drawn in strict side view facing right at the same scale as the reference, laid out flat in a loose grid with wide empty gaps so that no two parts touch or overlap, every part has extra rounded material at its joint ends so it can tuck under the neighbouring part when rotated (round shoulder cap, round elbow, round knee, round hip), exactly one of each part, no duplicates, no faded or ghost copy of the whole character in the background, nothing cropped, no labels, no text, no arrows, flat solid pure green #00FF00 background.
   ```
 
-- [ ] `rig_raw/rani/portrait.png`
+- [x] `rig_raw/rani/portrait.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Head and shoulders portrait, three-quarter view, determined expression, flat solid pure green #00FF00 background, no text.
@@ -139,19 +139,19 @@ Separate pieces: kurta hem, shalwar legs, phulkari dupatta ends, braid with para
 
 Style: boxer: fast jabs, weaving, short dashes, body-blow combos, no kicks
 
-- [ ] `rig_raw/shahzaib/reference.png`
+- [x] `rig_raw/shahzaib/reference.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Character design reference for a rigged 2D fighter: Shahzaib, a compact, quick Lyari boxer from Karachi in his mid-twenties, dark brown skin, short curly black hair, thin mustache, sleeveless sweat-darkened green-and-white football jersey with the number 10, black boxing shorts over grey track pants, blue boxing gloves, battered sneakers, a thin black cord necklace, cocky southpaw stance energy. full body from head to feet, strict side view (profile) facing to the RIGHT of the image, neutral rig pose: standing upright, feet a little apart, arms held slightly away from the body with elbows a little bent, hands relaxed, no limb overlapping the torso, no cast shadows, no floor, no text, no watermark, no other characters, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/shahzaib/parts.png`
+- [x] `rig_raw/shahzaib/parts.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Character parts sheet for 2D cutout animation, the character broken into separate body parts: head, chest, pelvis, near upper arm, near forearm, near hand, near thigh, near shin, near foot. The head piece includes the neck; the chest piece runs from shoulders to waist; the pelvis piece carries the waistband and the top of the lower garment. each part drawn in strict side view facing right at the same scale as the reference, laid out flat in a loose grid with wide empty gaps so that no two parts touch or overlap, every part has extra rounded material at its joint ends so it can tuck under the neighbouring part when rotated (round shoulder cap, round elbow, round knee, round hip), exactly one of each part, no duplicates, no faded or ghost copy of the whole character in the background, nothing cropped, no labels, no text, no arrows, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/shahzaib/portrait.png`
+- [x] `rig_raw/shahzaib/portrait.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Head and shoulders portrait, three-quarter view, determined expression, flat solid pure magenta #FF00FF background, no text.
@@ -160,25 +160,25 @@ Style: boxer: fast jabs, weaving, short dashes, body-blow combos, no kicks
 <a id="sana"></a>
 ### Sana: Full Throttle (`sana`)
 
-*Urban female, Karachi.* Rig: **medium**. Moves not designed yet.
+*Urban female, Karachi.* Rig: **medium**. Takes over `sana.json` frame data.
 
 Style: taekwondo: spinning and axe kicks, fast air game, slide under highs
 
 Separate pieces: kurti hem, denim jacket tails, helmet on hip
 
-- [ ] `rig_raw/sana/reference.png`
+- [x] `rig_raw/sana/reference.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Character design reference for a rigged 2D fighter: Sana, a Karachi motorbike delivery rider and taekwondo black belt in her mid-twenties, light-brown skin, short wavy hair under a sporty black headband, oversized faded denim jacket with sleeves pushed up over a fitted maroon kurti, black jeans, chunky white high-top sneakers, an indigo-and-red ajrak-print bandana tied around her neck, a scratched open-face helmet clipped to her hip, quick confident smirk. full body from head to feet, strict side view (profile) facing to the RIGHT of the image, neutral rig pose: standing upright, feet a little apart, arms held slightly away from the body with elbows a little bent, hands relaxed, no limb overlapping the torso, no cast shadows, no floor, no text, no watermark, no other characters, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/sana/parts.png`
+- [x] `rig_raw/sana/parts.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Character parts sheet for 2D cutout animation, the character broken into separate body parts: head, chest, pelvis, near upper arm, near forearm, near hand, near thigh, near shin, near foot, plus these as their own separate pieces: kurti hem, denim jacket tails, helmet on hip. The head piece includes the neck; the chest piece runs from shoulders to waist; the pelvis piece carries the waistband and the top of the lower garment. each part drawn in strict side view facing right at the same scale as the reference, laid out flat in a loose grid with wide empty gaps so that no two parts touch or overlap, every part has extra rounded material at its joint ends so it can tuck under the neighbouring part when rotated (round shoulder cap, round elbow, round knee, round hip), exactly one of each part, no duplicates, no faded or ghost copy of the whole character in the background, nothing cropped, no labels, no text, no arrows, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/sana/portrait.png`
+- [x] `rig_raw/sana/portrait.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Head and shoulders portrait, three-quarter view, determined expression, flat solid pure magenta #FF00FF background, no text.
@@ -193,19 +193,19 @@ Style: malakhro wrestler: belt-grab throws, command grabs at two ranges, slow bu
 
 Separate pieces: shalwar legs
 
-- [ ] `rig_raw/mureed/reference.png`
+- [x] `rig_raw/mureed/reference.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Character design reference for a rigged 2D fighter: Mureed, a broad-chested Sindhi malakhro wrestler in his late thirties, dark brown skin, thick curled mustache and short beard, a round Sindhi topi cap with mirror-work embroidery, bare muscular torso, a twisted indigo-and-red ajrak cloth tied tightly around his waist as the malakhro grip belt, loose white shalwar, barefoot. full body from head to feet, strict side view (profile) facing to the RIGHT of the image, neutral rig pose: standing upright, feet a little apart, arms held slightly away from the body with elbows a little bent, hands relaxed, no limb overlapping the torso, no cast shadows, no floor, no text, no watermark, no other characters, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/mureed/parts.png`
+- [x] `rig_raw/mureed/parts.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Character parts sheet for 2D cutout animation, the character broken into separate body parts: head, chest, pelvis, near upper arm, near forearm, near hand, near thigh, near shin, near foot, plus these as their own separate pieces: shalwar legs. The head piece includes the neck; the chest piece runs from shoulders to waist; the pelvis piece carries the waistband and the top of the lower garment. each part drawn in strict side view facing right at the same scale as the reference, laid out flat in a loose grid with wide empty gaps so that no two parts touch or overlap, every part has extra rounded material at its joint ends so it can tuck under the neighbouring part when rotated (round shoulder cap, round elbow, round knee, round hip), exactly one of each part, no duplicates, no faded or ghost copy of the whole character in the background, nothing cropped, no labels, no text, no arrows, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/mureed/portrait.png`
+- [x] `rig_raw/mureed/portrait.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Head and shoulders portrait, three-quarter view, determined expression, flat solid pure magenta #FF00FF background, no text.
@@ -220,19 +220,19 @@ Style: shepherd's staff and shawl: hooking pulls, shawl whip at mid range, refus
 
 Separate pieces: ghagra skirt (front and back panels), chunri shawl tail, shepherd's staff
 
-- [ ] `rig_raw/marvi/reference.png`
+- [x] `rig_raw/marvi/reference.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Character design reference for a rigged 2D fighter: Marvi, a fierce young Thari woman in her early twenties from the Thar desert, deep brown sun-weathered skin, kohl-lined eyes, a small gold nose ring, a long red-and-black block-printed chunri shawl draped over her head and across her body, a mirror-work embroidered bodice, a full ankle-length flared skirt (ghagra) in deep red with patchwork rilli borders, rows of white bangles on both forearms, barefoot, holding a curved wooden shepherd's staff. full body from head to feet, strict side view (profile) facing to the RIGHT of the image, neutral rig pose: standing upright, feet a little apart, arms held slightly away from the body with elbows a little bent, hands relaxed, no limb overlapping the torso, no cast shadows, no floor, no text, no watermark, no other characters, flat solid pure green #00FF00 background.
   ```
 
-- [ ] `rig_raw/marvi/parts.png`
+- [x] `rig_raw/marvi/parts.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Character parts sheet for 2D cutout animation, the character broken into separate body parts: head, chest, pelvis, near upper arm, near forearm, near hand, near thigh, near shin, near foot, plus these as their own separate pieces: ghagra skirt (front and back panels), chunri shawl tail, shepherd's staff. The head piece includes the neck; the chest piece runs from shoulders to waist; the pelvis piece carries the waistband and the top of the lower garment. each part drawn in strict side view facing right at the same scale as the reference, laid out flat in a loose grid with wide empty gaps so that no two parts touch or overlap, every part has extra rounded material at its joint ends so it can tuck under the neighbouring part when rotated (round shoulder cap, round elbow, round knee, round hip), exactly one of each part, no duplicates, no faded or ghost copy of the whole character in the background, nothing cropped, no labels, no text, no arrows, flat solid pure green #00FF00 background.
   ```
 
-- [ ] `rig_raw/marvi/portrait.png`
+- [x] `rig_raw/marvi/portrait.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Head and shoulders portrait, three-quarter view, determined expression, flat solid pure green #00FF00 background, no text.
@@ -249,19 +249,19 @@ Style: all-rounder with spinning attan-inspired footwork; chadar snap as a mid-r
 
 Separate pieces: kameez hem (front and back), shalwar legs, chadar
 
-- [ ] `rig_raw/asfandyar/reference.png`
+- [x] `rig_raw/asfandyar/reference.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Character design reference for a rigged 2D fighter: Asfandyar, a tall Peshawari in his late twenties who runs his family's chai stall in Qissa Khwani Bazaar, wheatish skin, neat full black beard, grey-brown pakol wool cap, starched off-white shalwar kameez with sleeves rolled up, black embroidered waistcoat, leather Peshawari chappals, a brown chequered chadar slung over one shoulder, calm intense eyes. full body from head to feet, strict side view (profile) facing to the RIGHT of the image, neutral rig pose: standing upright, feet a little apart, arms held slightly away from the body with elbows a little bent, hands relaxed, no limb overlapping the torso, no cast shadows, no floor, no text, no watermark, no other characters, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/asfandyar/parts.png`
+- [x] `rig_raw/asfandyar/parts.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Character parts sheet for 2D cutout animation, the character broken into separate body parts: head, chest, pelvis, near upper arm, near forearm, near hand, near thigh, near shin, near foot, plus these as their own separate pieces: kameez hem (front and back), shalwar legs, chadar. The head piece includes the neck; the chest piece runs from shoulders to waist; the pelvis piece carries the waistband and the top of the lower garment. each part drawn in strict side view facing right at the same scale as the reference, laid out flat in a loose grid with wide empty gaps so that no two parts touch or overlap, every part has extra rounded material at its joint ends so it can tuck under the neighbouring part when rotated (round shoulder cap, round elbow, round knee, round hip), exactly one of each part, no duplicates, no faded or ghost copy of the whole character in the background, nothing cropped, no labels, no text, no arrows, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/asfandyar/portrait.png`
+- [x] `rig_raw/asfandyar/portrait.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Head and shoulders portrait, three-quarter view, determined expression, flat solid pure magenta #FF00FF background, no text.
@@ -270,25 +270,25 @@ Separate pieces: kameez hem (front and back), shalwar legs, chadar
 <a id="palwasha"></a>
 ### Palwasha: Off the Back Wall (`palwasha`)
 
-*Urban female, Peshawar.* Rig: **easy**. Moves not designed yet.
+*Urban female, Peshawar.* Rig: **easy**. Takes over `palwasha.json` frame data.
 
 Style: squash champion: racquet strikes, ricochets a ball off the stage edge as a projectile, fast reads
 
 Separate pieces: squash racquet
 
-- [ ] `rig_raw/palwasha/reference.png`
+- [x] `rig_raw/palwasha/reference.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Character design reference for a rigged 2D fighter: Palwasha, a lean, explosive squash champion from Peshawar in her early twenties, wheatish skin, dark hair tightly tied back under a black sports headwrap, fitted white-and-green squash polo, black track pants with white side stripes, white court shoes, a squash racquet in her right hand, a white sweatband on the wrist, determined stare. full body from head to feet, strict side view (profile) facing to the RIGHT of the image, neutral rig pose: standing upright, feet a little apart, arms held slightly away from the body with elbows a little bent, hands relaxed, no limb overlapping the torso, no cast shadows, no floor, no text, no watermark, no other characters, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/palwasha/parts.png`
+- [x] `rig_raw/palwasha/parts.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Character parts sheet for 2D cutout animation, the character broken into separate body parts: head, chest, pelvis, near upper arm, near forearm, near hand, near thigh, near shin, near foot, plus these as their own separate pieces: squash racquet. The head piece includes the neck; the chest piece runs from shoulders to waist; the pelvis piece carries the waistband and the top of the lower garment. each part drawn in strict side view facing right at the same scale as the reference, laid out flat in a loose grid with wide empty gaps so that no two parts touch or overlap, every part has extra rounded material at its joint ends so it can tuck under the neighbouring part when rotated (round shoulder cap, round elbow, round knee, round hip), exactly one of each part, no duplicates, no faded or ghost copy of the whole character in the background, nothing cropped, no labels, no text, no arrows, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/palwasha/portrait.png`
+- [x] `rig_raw/palwasha/portrait.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Head and shoulders portrait, three-quarter view, determined expression, flat solid pure magenta #FF00FF background, no text.
@@ -303,19 +303,19 @@ Style: slow heavy grappler; swings his woollen patu shawl to catch and throw
 
 Separate pieces: patu shawl (back drape and hanging end), kameez hem, shalwar legs
 
-- [ ] `rig_raw/zarghun/reference.png`
+- [x] `rig_raw/zarghun/reference.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Character design reference for a rigged 2D fighter: Zarghun, a rugged shepherd from the mountains of upper Swat in his early forties, weathered wheatish skin, grey-streaked beard, a brown Chitrali pakol cap, a thick oatmeal-coloured woollen patu shawl wrapped around his shoulders and body, dark brown shalwar kameez, heavy leather chappals, gnarled strong hands. full body from head to feet, strict side view (profile) facing to the RIGHT of the image, neutral rig pose: standing upright, feet a little apart, arms held slightly away from the body with elbows a little bent, hands relaxed, no limb overlapping the torso, no cast shadows, no floor, no text, no watermark, no other characters, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/zarghun/parts.png`
+- [x] `rig_raw/zarghun/parts.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Character parts sheet for 2D cutout animation, the character broken into separate body parts: head, chest, pelvis, near upper arm, near forearm, near hand, near thigh, near shin, near foot, plus these as their own separate pieces: patu shawl (back drape and hanging end), kameez hem, shalwar legs. The head piece includes the neck; the chest piece runs from shoulders to waist; the pelvis piece carries the waistband and the top of the lower garment. each part drawn in strict side view facing right at the same scale as the reference, laid out flat in a loose grid with wide empty gaps so that no two parts touch or overlap, every part has extra rounded material at its joint ends so it can tuck under the neighbouring part when rotated (round shoulder cap, round elbow, round knee, round hip), exactly one of each part, no duplicates, no faded or ghost copy of the whole character in the background, nothing cropped, no labels, no text, no arrows, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/zarghun/portrait.png`
+- [x] `rig_raw/zarghun/portrait.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Head and shoulders portrait, three-quarter view, determined expression, flat solid pure magenta #FF00FF background, no text.
@@ -330,19 +330,19 @@ Style: acrobat: wall-jumps off the stage edge, cartwheel kicks, low-profile slid
 
 Separate pieces: frock kameez skirt, chadar ends, braids
 
-- [ ] `rig_raw/shazia/reference.png`
+- [x] `rig_raw/shazia/reference.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Character design reference for a rigged 2D fighter: Shazia, a nimble young woman in her early twenties from a Swat valley village, fair skin with rosy cheeks, long dark hair in two braids, a black cotton frock-style kameez covered with dense geometric pink-and-red Swati embroidery on the chest and sleeves, black shalwar, a deep-red chadar tied around her head and shoulders, a silver bead necklace, sturdy black jutti shoes. full body from head to feet, strict side view (profile) facing to the RIGHT of the image, neutral rig pose: standing upright, feet a little apart, arms held slightly away from the body with elbows a little bent, hands relaxed, no limb overlapping the torso, no cast shadows, no floor, no text, no watermark, no other characters, flat solid pure green #00FF00 background.
   ```
 
-- [ ] `rig_raw/shazia/parts.png`
+- [x] `rig_raw/shazia/parts.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Character parts sheet for 2D cutout animation, the character broken into separate body parts: head, chest, pelvis, near upper arm, near forearm, near hand, near thigh, near shin, near foot, plus these as their own separate pieces: frock kameez skirt, chadar ends, braids. The head piece includes the neck; the chest piece runs from shoulders to waist; the pelvis piece carries the waistband and the top of the lower garment. each part drawn in strict side view facing right at the same scale as the reference, laid out flat in a loose grid with wide empty gaps so that no two parts touch or overlap, every part has extra rounded material at its joint ends so it can tuck under the neighbouring part when rotated (round shoulder cap, round elbow, round knee, round hip), exactly one of each part, no duplicates, no faded or ghost copy of the whole character in the background, nothing cropped, no labels, no text, no arrows, flat solid pure green #00FF00 background.
   ```
 
-- [ ] `rig_raw/shazia/portrait.png`
+- [x] `rig_raw/shazia/portrait.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Head and shoulders portrait, three-quarter view, determined expression, flat solid pure green #00FF00 background, no text.
@@ -353,25 +353,25 @@ Separate pieces: frock kameez skirt, chadar ends, braids
 <a id="ali"></a>
 ### Ali Changezi: The Quetta Sensei (`ali`)
 
-*Urban male, Quetta.* Rig: **easy**. Takes over `ryokan.json` frame data.
+*Urban male, Quetta.* Rig: **easy**. Takes over `ali.json` frame data.
 
 Style: balanced karateka: fireball, rising uppercut, spinning kick (takes over Ryokan's frame data)
 
 Separate pieces: hoodie sleeves at the waist
 
-- [ ] `rig_raw/ali/reference.png`
+- [x] `rig_raw/ali/reference.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Character design reference for a rigged 2D fighter: Ali Changezi, a disciplined karate instructor from Quetta in his late twenties with Hazara features, light skin, short black hair, clean-shaven, white karate gi top with a worn black belt over dark jeans, taped fists, bare feet, a grey hoodie tied around his waist, calm focused expression. full body from head to feet, strict side view (profile) facing to the RIGHT of the image, neutral rig pose: standing upright, feet a little apart, arms held slightly away from the body with elbows a little bent, hands relaxed, no limb overlapping the torso, no cast shadows, no floor, no text, no watermark, no other characters, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/ali/parts.png`
+- [x] `rig_raw/ali/parts.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Character parts sheet for 2D cutout animation, the character broken into separate body parts: head, chest, pelvis, near upper arm, near forearm, near hand, near thigh, near shin, near foot, plus these as their own separate pieces: hoodie sleeves at the waist. The head piece includes the neck; the chest piece runs from shoulders to waist; the pelvis piece carries the waistband and the top of the lower garment. each part drawn in strict side view facing right at the same scale as the reference, laid out flat in a loose grid with wide empty gaps so that no two parts touch or overlap, every part has extra rounded material at its joint ends so it can tuck under the neighbouring part when rotated (round shoulder cap, round elbow, round knee, round hip), exactly one of each part, no duplicates, no faded or ghost copy of the whole character in the background, nothing cropped, no labels, no text, no arrows, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/ali/portrait.png`
+- [x] `rig_raw/ali/portrait.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Head and shoulders portrait, three-quarter view, determined expression, flat solid pure magenta #FF00FF background, no text.
@@ -380,25 +380,25 @@ Separate pieces: hoodie sleeves at the waist
 <a id="mahnaz"></a>
 ### Mahnaz: The Tide of Gwadar (`mahnaz`)
 
-*Urban female, Gwadar.* Rig: **medium**. Moves not designed yet.
+*Urban female, Gwadar.* Rig: **medium**. Takes over `mahnaz.json` frame data.
 
 Style: fluid counter-fighter: parries, flowing chained kicks, a crashing-wave special
 
 Separate pieces: pashk hem, jacket sleeves at the waist
 
-- [ ] `rig_raw/mahnaz/reference.png`
+- [x] `rig_raw/mahnaz/reference.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Character design reference for a rigged 2D fighter: Mahnaz, a marine-biology student and free-diver from Gwadar in her mid-twenties, dark brown skin, curly black hair tied up high, a modern knee-length Baloch dress (pashk) in deep blue with the traditional large embroidered front pocket (pudo) and embroidered cuffs in red and gold, fitted black trousers, white sneakers, a faded denim jacket tied around her waist, sea-salt bracelets. full body from head to feet, strict side view (profile) facing to the RIGHT of the image, neutral rig pose: standing upright, feet a little apart, arms held slightly away from the body with elbows a little bent, hands relaxed, no limb overlapping the torso, no cast shadows, no floor, no text, no watermark, no other characters, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/mahnaz/parts.png`
+- [x] `rig_raw/mahnaz/parts.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Character parts sheet for 2D cutout animation, the character broken into separate body parts: head, chest, pelvis, near upper arm, near forearm, near hand, near thigh, near shin, near foot, plus these as their own separate pieces: pashk hem, jacket sleeves at the waist. The head piece includes the neck; the chest piece runs from shoulders to waist; the pelvis piece carries the waistband and the top of the lower garment. each part drawn in strict side view facing right at the same scale as the reference, laid out flat in a loose grid with wide empty gaps so that no two parts touch or overlap, every part has extra rounded material at its joint ends so it can tuck under the neighbouring part when rotated (round shoulder cap, round elbow, round knee, round hip), exactly one of each part, no duplicates, no faded or ghost copy of the whole character in the background, nothing cropped, no labels, no text, no arrows, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/mahnaz/portrait.png`
+- [x] `rig_raw/mahnaz/portrait.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Head and shoulders portrait, three-quarter view, determined expression, flat solid pure magenta #FF00FF background, no text.
@@ -413,19 +413,19 @@ Style: long-reach herding stick, turban-cloth whip, big slow swings that control
 
 Separate pieces: turban tail, long kameez (front and back panels), wide shalwar legs, herding stick
 
-- [ ] `rig_raw/chakar/reference.png`
+- [x] `rig_raw/chakar/reference.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Character design reference for a rigged 2D fighter: Chakar, a towering Baloch camel herder from the Makran desert in his forties, deep bronze skin, shoulder-length curly black hair, full beard, a large white Baloch turban (pag) with a long trailing end, a long white kameez reaching below the knee, very wide white Baloch shalwar gathered at the ankle, an embroidered black waistcoat, leather sandals, a wooden herding stick. full body from head to feet, strict side view (profile) facing to the RIGHT of the image, neutral rig pose: standing upright, feet a little apart, arms held slightly away from the body with elbows a little bent, hands relaxed, no limb overlapping the torso, no cast shadows, no floor, no text, no watermark, no other characters, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/chakar/parts.png`
+- [x] `rig_raw/chakar/parts.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Character parts sheet for 2D cutout animation, the character broken into separate body parts: head, chest, pelvis, near upper arm, near forearm, near hand, near thigh, near shin, near foot, plus these as their own separate pieces: turban tail, long kameez (front and back panels), wide shalwar legs, herding stick. The head piece includes the neck; the chest piece runs from shoulders to waist; the pelvis piece carries the waistband and the top of the lower garment. each part drawn in strict side view facing right at the same scale as the reference, laid out flat in a loose grid with wide empty gaps so that no two parts touch or overlap, every part has extra rounded material at its joint ends so it can tuck under the neighbouring part when rotated (round shoulder cap, round elbow, round knee, round hip), exactly one of each part, no duplicates, no faded or ghost copy of the whole character in the background, nothing cropped, no labels, no text, no arrows, flat solid pure magenta #FF00FF background.
   ```
 
-- [ ] `rig_raw/chakar/portrait.png`
+- [x] `rig_raw/chakar/portrait.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Head and shoulders portrait, three-quarter view, determined expression, flat solid pure magenta #FF00FF background, no text.
@@ -440,19 +440,19 @@ Style: chadar fighter: long cloth wraps that pull and trip, heavy silver-bangle 
 
 Separate pieces: dress skirt (front and back panels), black chadar tail
 
-- [ ] `rig_raw/haani/reference.png`
+- [x] `rig_raw/haani/reference.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Character design reference for a rigged 2D fighter: Haani, a proud Baloch woman from the hills near Kalat in her thirties, deep brown skin, kohl-lined eyes, long braided hair, a full-length crimson Baloch dress densely covered in mirror-work and geometric embroidery with the large embroidered front pocket (pudo), a long black chadar over her head trailing behind her, heavy silver jewellery on her wrists and neck, barefoot. full body from head to feet, strict side view (profile) facing to the RIGHT of the image, neutral rig pose: standing upright, feet a little apart, arms held slightly away from the body with elbows a little bent, hands relaxed, no limb overlapping the torso, no cast shadows, no floor, no text, no watermark, no other characters, flat solid pure green #00FF00 background.
   ```
 
-- [ ] `rig_raw/haani/parts.png`
+- [x] `rig_raw/haani/parts.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Character parts sheet for 2D cutout animation, the character broken into separate body parts: head, chest, pelvis, near upper arm, near forearm, near hand, near thigh, near shin, near foot, plus these as their own separate pieces: dress skirt (front and back panels), black chadar tail. The head piece includes the neck; the chest piece runs from shoulders to waist; the pelvis piece carries the waistband and the top of the lower garment. each part drawn in strict side view facing right at the same scale as the reference, laid out flat in a loose grid with wide empty gaps so that no two parts touch or overlap, every part has extra rounded material at its joint ends so it can tuck under the neighbouring part when rotated (round shoulder cap, round elbow, round knee, round hip), exactly one of each part, no duplicates, no faded or ghost copy of the whole character in the background, nothing cropped, no labels, no text, no arrows, flat solid pure green #00FF00 background.
   ```
 
-- [ ] `rig_raw/haani/portrait.png`
+- [x] `rig_raw/haani/portrait.png`
 
   ```
   2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature. Use the attached reference image: the exact same character, same outfit, colours, proportions and art style. Head and shoulders portrait, three-quarter view, determined expression, flat solid pure green #00FF00 background, no text.

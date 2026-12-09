@@ -17,7 +17,7 @@ Attach Hamza's `reference.jpg` (from `tools/rig_art/rig_raw/hamza/`) to every Ha
 
 1. `hamza_1.png`: Night at a crowded festival (mela) in a dusty open ground in old Lahore, strings of warm bulbs,
    food stalls, a ring of cheering people. Hamza (young wiry man, messy black hair, faded black kurta, red cloth
-   on his left forearm) stands in the middle of the ring, tired and grinning, a small cut over one eye, holding up
+   on his right forearm) stands in the middle of the ring, tired and grinning, a small cut over one eye, holding up
    a simple brass trophy. Camera low, looking up at him.
 2. `hamza_2.png`: Daytime in a narrow bazaar of the Walled City of Lahore. Hamza carries a huge stack of plain white
    cotton kite-string spools (charkhi) in his arms, wobbling, grinning, as a shopkeeper stares in disbelief.

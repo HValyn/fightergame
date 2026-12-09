@@ -17,6 +17,16 @@ the first unchecked item of the current phase and tick boxes when done. Read `RE
   = the user's 19.5:9 phone (stretch aspect is `expand`).
 - After adding a new `class_name` script or new PNGs, run `godot --headless --path godot --import`
   or the test runner fails with "Could not find type".
+- **3D pilot tools (Phase 2R, set up 2026-12-09)**, outside the repo in `~/opt`: Blender 5.2.5 LTS (portable,
+  `~/opt/blender-5.2.5-linux-x64`, linked as `blender` in ~/.local/bin), TRELLIS source in `~/opt/TRELLIS`
+  (tarball, not a git clone), extension sources in `~/opt/ext`. Conda env **`trellis`**: CPython 3.10, torch 2.4.0
+  cu121, xformers, cuda-nvcc **12.4** and gcc 12 from conda-forge (system gcc 15 is too new for nvcc).
+  `tools/model_art/run_pilot.sh <id>` does everything unattended (re-runnable; log in `~/opt/pilot.log`).
+  Pitfalls hit while setting it up: mixing conda-forge into a defaults env swapped Python for **GraalPy** (no ssl,
+  no torch); always pin `"python=3.10.*=*_cpython"`. Plain `cuda-toolkit` from conda-forge gives CUDA 13; pin
+  `cuda-version=12.4`. GitHub git clones drop on this network: use codeload tarballs with curl retries.
+  GPU: RTX 4070 Ti SUPER, 16 GB (just enough for TRELLIS); other people's jobs sometimes use it, so
+  `make_model.py` waits for 13 GB free.
 - GDScript is strictly typed here: `:=` on an untyped value (Dictionary/Array element, untyped loop var) is a
   parse error. Use `var x: T = ...` or typed loops `for p: int in [...]`.
 

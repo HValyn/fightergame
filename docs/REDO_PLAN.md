@@ -55,6 +55,7 @@ The open question the pilot answers is quality: does image-to-3D give a fighter 
 Pakistani clothes, after a toon render? If it doesn't, don't go further down this route.
 
 ### Pilot first (1–2 sessions), then decide
+Status 2026-12-09: model sheet done; image-to-3D running via `tools/model_art/run_pilot.sh` (TRELLIS, multi-view).
 Hamza only: model, rig, 6 clips (idle, walk, jab, kick, hit, knockdown), toon render, in-game. Output: a side-by-side
 screenshot of old rig vs new sprites on the phone resolution, and an APK to play. **The user decides go / no-go.**
 
@@ -83,6 +84,9 @@ have to differ, by *mechanic*, not by damage numbers.
 - Trim the normals to what the auto combos, the CPU and the tutorial use. Fewer moves, more distinct.
 
 ### Draft identities (for the user to react to; nothing is built yet)
+**Superseded by `docs/briefs/` (2026-12-09)**, which fixes overlaps in this table (Hamza/Sana double jump and
+side-switch, Hamza/Mahnaz pull, Bashir's down special). Kept for history.
+
 | Fighter | Signature | Auto combo | Movement | Specials (neutral / fwd / down / back) |
 |---|---|---|---|---|
 | Hamza, rooftop runner | **Kite string tether**: the charkhi hit *pulls* the opponent to him (exists; make it the centre of his game) | fast 5-hit flurry, low damage, ends in a knockdown kick | runs instead of walking, air dash | tether pull / rooftop dive kick / patang uppercut (invincible) / wall-run flip over the opponent |
