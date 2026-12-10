@@ -237,6 +237,8 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines from `docs/STRATEGY.md`.
 
 ## Progress log
+- 2026-12-10 (end) **Next session starts here:** ask the user for their go / no-go on the Hamza pilot (they are
+  playing the APK and the PC build). Then follow docs/REDO_PLAN.md (go) or its fallbacks (no-go).
 - 2026-12-10 (later): the user fixed the model sheet (front.jpg had been the side view). Re-ran TRELLIS: 3 views put
   the red cloth on both wrists (the back view has it on the other arm), front+side too; **front only** gave the
   cleanest model and face (`make_model.py --views front --tag f1`, now `hamza_raw.glb`; v1 kept as
