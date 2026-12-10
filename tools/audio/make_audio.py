@@ -509,8 +509,9 @@ def music_gwadar() -> np.ndarray:
     return render_loop(bars, bpb, bpm, fill)
 
 
-MUSIC = {"menu": music_menu, "stage_lahore": music_lahore, "stage_karachi": music_karachi,
-         "stage_gwadar": music_gwadar}
+# menu and Lahore now use Gemini's recorded "basant" track (tools/audio/import_music.py); music_menu and
+# music_lahore are kept in case a synthesized fallback is wanted again.
+MUSIC = {"stage_karachi": music_karachi, "stage_gwadar": music_gwadar}
 
 
 # --------------------------------------------------------------------------- output

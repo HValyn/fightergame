@@ -16,3 +16,13 @@ Left out: `tools/fighter_inspector.html`. It can't read our character JSON (expe
 built-in numbers are invented (Hamza 950 HP, "zoner"). Use `godot/tools/frame_lab.gd` and `scripts/balance.sh`.
 
 AI-generated: list these in the itch.io/Play AI-content disclosure and the credits.
+
+## Second batch (same day, from `inbox/PROMPTS_2026-12-10.md`)
+| File | Used? |
+|---|---|
+| `art/stage_karachi_street.jpg` | **Yes**: the Karachi stage. |
+| `art/stage_gwadar_coast.jpg` | No: crates and oars in the front corners where fighters stand (ChatGPT's is used). |
+| `art/lahore_rooftop_empty.jpg` | Spare: the Lahore stage without people; candidate for menu backgrounds. |
+
+Audio: done. Music = `godot/assets/audio/music/basant.ogg`, announcer = `godot/assets/audio/voice/` (see the
+importers in `tools/audio/`).

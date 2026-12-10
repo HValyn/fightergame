@@ -19,6 +19,8 @@ enum Screen { SELECT, FIGHT, PAUSED, RESULTS }
 const MODES := ["VS CPU", "2 PLAYERS", "CPU VS CPU"]
 const KO_SLOWMO_FRAMES := 40     # sim frames shown at 1/3 speed after a knockout
 const ROWS := ["fighter", "opponent", "mode", "cpu", "stage"]
+const DEFAULT_STAGE := "lahore_rooftop"
+const STAGE_WASH := Color(0.06, 0.05, 0.10, 0.22)
 const ROW_LABELS := {"fighter": "FIGHTER", "opponent": "OPPONENT", "mode": "MODE", "cpu": "CPU LEVEL", "stage": "STAGE"}
 
 var screen: int = Screen.SELECT
@@ -101,6 +103,12 @@ func _ready() -> void:
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	char_ids = CharacterDB.selectable_ids(args.has("all-fighters"))
 	stages = StageArt.list()
+	# default: the stage named by --stage=<id>, else Lahore, else the first painted one (0 = procedural arena)
+	var want_stage: String = args.get("stage", DEFAULT_STAGE)
+	sel["stage"] = 0 if stages.is_empty() else 1
+	for i in stages.size():
+		if stages[i].id == want_stage:
+			sel["stage"] = i + 1
 	for id in char_ids:
 		var f := FighterSim.new(CharacterDB.get_character(id), 0, 1)
 		preview[id] = f
@@ -112,7 +120,7 @@ func _ready() -> void:
 	add_child(world)
 	sound = SoundDirector.new()
 	add_child(sound)
-	sound.play_music("menu")
+	sound.play_menu_music()
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	touch = TouchControls.new()
@@ -129,6 +137,8 @@ func _ready() -> void:
 		sel["mode"] = int(args.get("mode", "2"))
 		sel["cpu"] = 2
 		start_match()
+	else:
+		sound.say("select_your_fighter")
 
 
 # ---------------------------------------------------------------------------
@@ -166,8 +176,6 @@ func start_match() -> void:
 	stage = null
 	if sel["stage"] > 0 and sel["stage"] - 1 < stages.size():
 		stage = stages[sel["stage"] - 1]
-	elif sel["stage"] == 0 and not stages.is_empty() and args.has("autoplay"):
-		stage = stages[0]
 	sparks.clear()
 	ghosts.clear()
 	hype.reset()
@@ -195,7 +203,8 @@ func rematch() -> void:
 func to_select() -> void:
 	sim = null
 	sound.set_paused(false)
-	sound.play_music("menu")
+	sound.play_menu_music()
+	sound.say("select_your_fighter")
 	screen = Screen.SELECT
 	touch.visible = false
 	touch.release_all()
@@ -589,6 +598,8 @@ func _draw_background() -> void:
 	if stage and not stage.layers.is_empty():
 		for t in stage.layers:
 			cv.draw_texture_rect(t, Rect2(0, 0, FT.SCREEN_W, FT.SCREEN_H), false)
+		# a light wash so the fighters stand out from busy painted backgrounds
+		cv.draw_rect(Rect2(0, 0, FT.SCREEN_W, FT.SCREEN_H), STAGE_WASH)
 		return
 	# procedural "basic arena" (used when no generated stage is selected)
 	var top := Color("#1b1d2e")
@@ -799,6 +810,11 @@ func _draw_bar(rect: Rect2, frac: float, color: Color, from_right: bool) -> void
 
 
 func _draw_hud() -> void:
+	# a soft dark band so the HUD reads on bright painted stages (wider than the design for wide phones)
+	var band := PackedVector2Array([Vector2(-400, -50), Vector2(FT.SCREEN_W + 400, -50),
+		Vector2(FT.SCREEN_W + 400, 125), Vector2(-400, 125)])
+	var dark := Color(0, 0, 0, 0.55)
+	cv.draw_polygon(band, PackedColorArray([dark, dark, Color(0, 0, 0, 0), Color(0, 0, 0, 0)]))
 	var bar_w := 440.0
 	for side in [0, 1]:
 		var f: FighterSim = sim.f1 if side == 0 else sim.f2

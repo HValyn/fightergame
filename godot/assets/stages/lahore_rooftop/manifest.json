@@ -1,0 +1,9 @@
+{
+  "name": "Lahore Rooftop",
+  "layers": [
+    {
+      "image": "background.png",
+      "parallax": 0.0
+    }
+  ]
+}

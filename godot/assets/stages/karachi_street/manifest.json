@@ -1,0 +1,9 @@
+{
+  "name": "Karachi Street",
+  "layers": [
+    {
+      "image": "background.png",
+      "parallax": 0.0
+    }
+  ]
+}

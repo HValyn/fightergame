@@ -1,0 +1,9 @@
+{
+  "name": "Gwadar Coast",
+  "layers": [
+    {
+      "image": "background.png",
+      "parallax": 0.0
+    }
+  ]
+}

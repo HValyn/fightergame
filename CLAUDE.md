@@ -86,6 +86,12 @@ Don't trust their claims about the code without checking (Gemini's frame-data in
 - `scripts/view/sound_director.gd` plays them from `FighterSim.events` and frame-to-frame state changes. Sound must
   stay out of `scripts/sim/`. Hit tiers (`SoundDirector.hit_tier`) are shared with the hit sparks in `main.gd`.
 - I can't hear: check generated audio by plotting waveforms/spectrograms, and ask the user to listen.
+- Speech: transcribe with faster-whisper (medium, CPU, cached) in the `whiteaurat` conda env, which also has ffmpeg;
+  its PyAV is too old for faster-whisper's own decoder, so decode with ffmpeg to 16 kHz float32 and pass the array
+  (`aurat project/YoutubeVS/tools/captions.py` does the same). The `pygame` env has no ffmpeg or scipy.
+- Delivered assets (Gemini, ChatGPT) land in `inbox/<who>/<date>/` untouched; importer scripts
+  (`tools/audio/import_music.py`, `cut_announcer.py`, `tools/stages/import_stage.py`) turn them into game files,
+  so a better delivery is a re-run, not hand work.
 
 ## Art pipeline
 - A held prop drawn the wrong way round: `"rotate": 180` on the part in `tools/rig_art/rigs/<id>/pivots.json`, then

@@ -29,7 +29,9 @@ godot/                        the game (open this folder in Godot 4.7)
   scripts/sim/                pure simulation: no nodes, no rendering, deterministic, 1 step = 1 frame @ 60 Hz
   scripts/view/               presentation: menus, HUD, input (keyboard/gamepad/touch), rigs, effects, sound
   assets/rigs/<id>/           built cutout rigs (rig.json + parts)
-  assets/audio/               synthesized sfx and music (tools/audio/make_audio.py)
+  assets/audio/               sfx + Karachi/Gwadar music synthesized (tools/audio/make_audio.py); Basant
+                              music and announcer voice from Gemini (import_music.py, cut_announcer.py)
+  assets/stages/              painted stages (tools/stages/import_stage.py)
   tests/                      headless GDScript tests (run_tests.gd runner)
   tools/                      soak, frame-data audit, frame lab, balance, hitbox check, pose gallery
 tools/rig_art/                parts sheet -> rig pipeline (cut.py, pivots.py, build_rig.py, extras.py), roster.toml

@@ -8,12 +8,32 @@ func test_round_flow_sounds() -> void:
 	d.record = true
 	while m.phase != MatchSim.Phase.FIGHT:
 		m.step(null, null); d.observe(m)
-	eq(d.played.count("round"), 1, "one round call per intro")
+	eq(d.played.count("round_1"), 1, "one round call per intro")
 	eq(d.played.count("fight"), 1)
 	m.f2.health = 0
 	m.step(null, null); d.observe(m)
 	eq(d.played.back(), "ko")
 	d.free()
+
+
+func test_announcer_lines() -> void:
+	var m := MatchSim.new(ch("ryokan"), ch("shadow"))
+	eq(SoundDirector.round_line(m), "round_1")
+	m.current_round = 3
+	eq(SoundDirector.round_line(m), "final_round")
+	m.round_winner = 1
+	check(SoundDirector.is_perfect(m), "untouched winner = perfect")
+	m.f1.health -= 1
+	check(not SoundDirector.is_perfect(m), "a scratch spoils it")
+	# two humans: the winner's name; one human vs CPU: "you_win" only when the human wins
+	m.match_winner = 2
+	eq(SoundDirector.winner_line(m), "shadow")
+	m.ai1 = AIController.new(m.f1.character, "MEDIUM", 7)
+	eq(SoundDirector.winner_line(m), "you_win")
+	m.match_winner = 1
+	eq(SoundDirector.winner_line(m), "", "no gloating when the CPU wins")
+	m.match_winner = 0
+	eq(SoundDirector.winner_line(m), "", "drawn match")
 
 func test_cpu_match_makes_combat_sounds() -> void:
 	var d := SoundDirector.new()

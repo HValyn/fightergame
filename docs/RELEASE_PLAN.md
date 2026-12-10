@@ -159,14 +159,23 @@ new sim features. Each session ends with tests + soak + audit green and a commit
 and 5 playtesters have played it.
 
 Session D1: the first impression
-- [ ] Lahore rooftop stage from Gemini's concept (`inbox/gemini/2026-12-10/`): cut into layers (sky + kites, far
-      city + mosque, near roofs, floor), 1200x700 with the floor on `FT.GROUND_Y`, parallax with the camera, a few
-      drifting kites. Replaces the purple "Basic Arena" as the default stage.
-- [ ] Music and announcer: install ffmpeg into the `pygame` conda env; convert Gemini's track to a looping `.ogg`
-      (menu theme); cut the announcer files into one clip per line (user listens and names them); play
-      "Round 1 / Fight / K.O. / <name> wins" from `sound_director.gd`.
-- [ ] Package name and title (**user picks the game's name**): `com.<you>.<game>` can never change after the first
-      Play upload, so it's fixed now.
+- [x] Lahore rooftop stage from Gemini's concept: `tools/stages/import_stage.py` crops it so the roof floor sits on
+      `FT.GROUND_Y` and writes a 2400x1400 `godot/assets/stages/lahore_rooftop/`. Default stage now (the procedural
+      arena stays selectable). One flat layer: the painting has no separate layers and already has plenty of
+      kites, so no parallax or animated kites; revisit if Gemini sends layered art. A dark band behind the HUD keeps
+      it readable on the bright painting.
+- [x] (bonus) Karachi street (Gemini) and Gwadar coast (ChatGPT) stages the same way; all three paintings get a
+      light wash so fighters stand out. `--stage=<id>` picks one for screenshots; Lahore is the default. The
+      Karachi and Gwadar music is still the synthesized placeholder.
+- [x] Music and announcer. `tools/audio/import_music.py`: Gemini's track = `basant.ogg` (menu + Lahore fights),
+      loops 52.30 s -> 23.85 s (16 bars at 135 BPM, `LOOP_OFFSETS` in `sound_director.gd`); the synth menu and
+      Lahore tracks were retired. `tools/audio/cut_announcer.py`: 16 clips in `godot/assets/audio/voice/`, named by
+      Whisper (`whiteaurat` env has faster-whisper + ffmpeg) and each checked. In game: "Round 1/2", "Final round",
+      "Fight", "Knockout", "Perfect" (winner untouched), "You win" (human beats CPU) or the winner's name (2P/CPU vs
+      CPU), "Select your fighter". The names and "Versus" wait for the VS screen (D2). Whisper hears "Mahnaz" as
+      "Mana's": user to check the pronunciation.
+- [ ] Package name and title (**user picks the game's name**). Only irreversible at the first Play upload, so it
+      moved to D5; if there's no name by then, Claude proposes three.
 
 Session D2: the shell, part 1
 - [ ] Split `main.gd` (922 lines) into fight view + HUD + menu scene. Menus as Godot `Control` scenes.
@@ -233,7 +242,8 @@ toon-rendered sprites) was piloted and rejected on 2026-12-10; the cutout rig st
 - **Exit:** a full story run with every fighter, on PC and on the phone, without touching a keyboard on the phone.
 
 ### Phase 4: Stages and presentation (2–3 sessions)
-- [ ] 3 stages with parallax layers and light animation (kites, crowd, waves); cosmetic only.
+- [ ] 3 stages with parallax layers and light animation (kites, crowd, waves); cosmetic only. (2026-12-10: the 3
+      paintings are in as flat stages; layers and animation still to do.)
 - [ ] HUD final art (health, meter, timer, round markers, names), fonts, game logo.
 - [ ] App icon, splash screen.
 - **Exit:** screenshots good enough to put on a store page.
@@ -291,7 +301,11 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines.
 
 ## Progress log
-- 2026-12-10, second session. **Next session starts here: Phase D, session D1** (the Lahore stage first). Done today:
+- 2026-12-10, third session. **Next session starts here: Phase D, session D2** (split `main.gd`, title screen,
+  menu, select with portraits, VS screen with the announcer's names). D1 done: Lahore stage, Basant music, announcer
+  (see the D1 boxes), plus the Karachi and Gwadar stages from the user's Gemini/ChatGPT images. Title art for D2 is
+  `inbox/chatgpt/2026-12-10/art/title_lahore_sunset.png`. Checks: 124 tests, 50-match soak, frame audit all pass.
+- 2026-12-10, second session. Phase D planned. Done today:
   repo synced to `main` only (old branches deleted); Claude is the architect and main developer (user's decision),
   other AIs only supply assets, so `AGENTS.md` was folded back into `CLAUDE.md`; Gemini's first delivery reviewed
   and stored in `inbox/gemini/2026-12-10/` (stage + 2 portraits good, audio unchecked, its inspector tool rejected);
