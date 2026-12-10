@@ -157,6 +157,7 @@ cloth), behind a go/no-go pilot. Movesets: one signature mechanic per fighter, s
 - [ ] Fighter briefs: one page per fighter (signature, auto combo, 4 specials, super, movement, clip list). User reviews.
   Drafted 2026-12-09 in `docs/briefs/` (README = cast overview + new sim features); waiting for the user's review.
 - [ ] Art pilot: Hamza as a toon-rendered 3D model in game (6 clips) + side-by-side screenshot. **User decides.**
+  3D model done 2026-12-10 (`tools/model_art/models/hamza/`, git-ignored); rig, clips and render next.
 - [ ] New sim features for the movesets (command grab, hold-to-charge, air specials/air combo, run, wall/ground
       bounce, projectile catch), with tests and the soak.
 - [ ] Per fighter (Hamza, Bashir, Ali, Sana, Palwasha, Mahnaz): new JSON, model, clips, render, audit, CPU tuning.
@@ -236,7 +237,12 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines from `docs/STRATEGY.md`.
 
 ## Progress log
-- 2026-12-09 (end) **Next session starts here:** the pilot run got through steps 1–3 (packages, GPU extensions,
+- 2026-12-10: pilot steps 1–6 pass; `models/hamza/hamza_raw.glb` + `preview/sheet.png` (shape and costume match the
+  sheet; faceted surface, rough hair/hands). The numpy<2 pin had been undone by utils3d pulling plyfile>=1.1:
+  `run_pilot.sh` now pins `plyfile<1.1` and installs utils3d `--no-deps`. Note: `model_raw/hamza/side.jpg` is a copy
+  of front.jpg (no real side view yet). Next: Rigify rig + 6 clips in Blender (local; Mixamo only if the user agrees
+  to the upload), toon render to sprites, in-game side-by-side.
+- 2026-12-09 (end): the pilot run got through steps 1–3 (packages, GPU extensions,
   weights) and failed at 4/6 (import check): kaolin is built against numpy 1.x but the env has numpy 2.2.6.
   `run_pilot.sh` now pins `"numpy<2"` + `"opencv-python-headless<4.11"` and exports `ATTN_BACKEND=xformers`; the
   numpy downgrade download was too slow and was stopped at session end, so nothing changed in the env yet. Start:

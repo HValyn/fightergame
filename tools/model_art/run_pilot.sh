@@ -25,9 +25,9 @@ while pgrep -f "envs/trellis/bin/pip install" >/dev/null; do sleep 20; done
 stamp "1/6 python packages"
 retry $PIP torch==2.4.0 torchvision==0.19.0 xformers==0.0.27.post2 --index-url https://download.pytorch.org/whl/cu121 || fail "torch"
 retry $PIP pillow imageio imageio-ffmpeg tqdm easydict "opencv-python-headless<4.11" "numpy<2" scipy rembg onnxruntime trimesh \
-    open3d xatlas pyvista pymeshfix igraph "transformers<5" huggingface_hub spconv-cu120 || fail "basic packages"
+    open3d xatlas pyvista pymeshfix igraph "transformers<5" huggingface_hub spconv-cu120 moderngl "plyfile<1.1" || fail "basic packages"
 retry $PIP kaolin==0.17.0 -f https://nvidia-kaolin.s3.us-east-2.amazonaws.com/torch-2.4.0_cu121.html || fail "kaolin"
-retry $PIP "$EXT/utils3d" || fail "utils3d"
+retry $PIP --no-deps "$EXT/utils3d" || fail "utils3d"  # --no-deps: it would pull plyfile>=1.1 -> numpy 2
 
 stamp "2/6 GPU extensions (compiling, ~10 min)"
 build() {  # $1 = python module to test, $2 = source dir
