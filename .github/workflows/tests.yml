@@ -18,7 +18,7 @@ env:
 
 jobs:
   python:
-    name: Python (prototype + art pipelines)
+    name: Python (rig art tools)
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     env:
@@ -33,15 +33,8 @@ jobs:
           cache: pip
           cache-dependency-path: .github/workflows/tests.yml
       - run: pip install pygame pytest pillow numpy scipy matplotlib
-      - name: Prototype tests
-        working-directory: prototype
-        run: python -m pytest -q
-      - name: Sprite pipeline tests
-        run: python -m pytest -q tools/sprite_pipeline/tests
       - name: Rig art tests
         run: python -m pytest -q tools/rig_art/tests
-      - name: Model-sheet prompt tests
-        run: python -m pytest -q tools/model_art/tests
 
   godot:
     name: Godot (sim tests, soak, frame-data audit)

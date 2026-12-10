@@ -346,23 +346,16 @@ func _adapt_session() -> void:
 func _record_ghosts() -> void:
 	for f in sim.fighters():
 		var rig := FighterRig.for_character(f.character.id)
-		var sprites: SpriteSet = SpriteSet.for_character(f.character.id) if _draws_sprites(f) else null
-		if rig == null and sprites == null:
+		if rig == null:
 			continue
 		var trail: Array = ghosts.get(f, [])
 		var showy := f.state == FT.State.DASH_FORWARD or f.state == FT.State.DASH_BACKWARD \
 			or (f.in_attack and f.current_attack != null and f.current_attack.is_special())
 		if sim.frame % 2 == 0:
 			if showy:
-				var g := {"pos": Vector2(f.pos_x, f.pos_y), "facing": f.facing}
-				if sprites:
-					g["tex"] = sprites.pick(f, tick)
-				else:
-					var pose := RigPoses.pose_for(f, rig.id, _pose_context(f))
-					rig.add_cloth_sway(pose, f)
-					g["pose"] = pose
-				if g.has("pose") or g["tex"] != null:
-					trail.append(g)
+				var pose := RigPoses.pose_for(f, rig.id, _pose_context(f))
+				rig.add_cloth_sway(pose, f)
+				trail.append({"pos": Vector2(f.pos_x, f.pos_y), "facing": f.facing, "pose": pose})
 				if trail.size() > 4:
 					trail.pop_front()
 			elif not trail.is_empty():
@@ -373,7 +366,7 @@ func _record_ghosts() -> void:
 ## Swing smear: while a weapon fighter attacks, keep the weapon's last few positions (view only, like the ghosts).
 func _record_swings() -> void:
 	for f in sim.fighters():
-		var rig: FighterRig = null if _draws_sprites(f) else FighterRig.for_character(f.character.id)
+		var rig := FighterRig.for_character(f.character.id)
 		var trail: Array = swings.get(f, [])
 		if rig == null or rig.weapon < 0 or not f.in_attack:
 			trail.clear()
@@ -612,9 +605,8 @@ func _draw_background() -> void:
 
 
 func _draw_fighter(f: FighterSim, rx: float) -> void:
-	# art fallback order: cutout rig -> generated sprites -> procedural placeholder
-	var sprites := SpriteSet.for_character(f.character.id)
-	var rig: FighterRig = null if _draws_sprites(f) else FighterRig.for_character(f.character.id)
+	# the cutout rig, or a procedural placeholder for a character without one
+	var rig := FighterRig.for_character(f.character.id)
 	if rig:
 		cv.draw_set_transform(Vector2(rx, FT.GROUND_Y + 2), 0, Vector2(1, 0.25))
 		cv.draw_circle(Vector2.ZERO, f.character.width * 0.7, Color(0, 0, 0, 0.35))
@@ -625,29 +617,7 @@ func _draw_fighter(f: FighterSim, rx: float) -> void:
 			ctx["hide"] = [props["projectile"]]          # it's in the air, not on the hip
 		rig.draw(cv, f, rx, ctx)
 		return
-	var tex: Texture2D = sprites.pick(f, tick) if sprites else null
-	if tex == null:
-		FighterDrawer.draw(cv, f, tick, rx)
-		return
-	# shadow
-	cv.draw_set_transform(Vector2(rx, FT.GROUND_Y + 2), 0, Vector2(1, 0.25))
-	cv.draw_circle(Vector2.ZERO, f.character.width * 0.7, Color(0, 0, 0, 0.35))
-	var tint := FighterDrawer.body_tint(f, Color.WHITE)
-	cv.draw_set_transform(Vector2(rx, f.pos_y), 0, Vector2(sprites.scale * f.facing, sprites.scale))
-	cv.draw_texture(tex, -sprites.anchor * tex.get_size(), tint)
-	cv.draw_set_transform(Vector2.ZERO)
-
-
-## True if this fighter is drawn from its sprite set instead of the cutout rig. A manifest with "prefer_over_rig"
-## (Phase 2R pilot) skips the rig; --sprites=1|2|both forces sprites on that side, --sprites=none forces the rig
-## everywhere (side-by-side comparisons).
-func _draws_sprites(f: FighterSim) -> bool:
-	var sprites := SpriteSet.for_character(f.character.id)
-	if sprites == null:
-		return false
-	if not args.has("sprites"):
-		return sprites.prefer_over_rig
-	return args["sprites"] in ["1" if f == sim.f1 else "2", "both"]
+	FighterDrawer.draw(cv, f, tick, rx)
 
 
 func _draw_ghosts(f: FighterSim) -> void:
@@ -658,14 +628,7 @@ func _draw_ghosts(f: FighterSim) -> void:
 	for i in trail.size():
 		var g: Dictionary = trail[i]
 		var c := Color(col, 0.10 + 0.07 * i)
-		if g.has("tex"):        # sprite frame (Phase 2R)
-			var sprites := SpriteSet.for_character(f.character.id)
-			var tex: Texture2D = g["tex"]
-			cv.draw_set_transform(g["pos"], 0, Vector2(sprites.scale * g["facing"], sprites.scale))
-			cv.draw_texture(tex, -sprites.anchor * tex.get_size(), c)
-			cv.draw_set_transform(Vector2.ZERO)
-		else:
-			FighterRig.for_character(f.character.id).draw_pose(cv, g["pose"], g["pos"], g["facing"], c)
+		FighterRig.for_character(f.character.id).draw_pose(cv, g["pose"], g["pos"], g["facing"], c)
 
 
 ## Round intro / result for the rig's intro, victory and defeat poses.
@@ -713,25 +676,11 @@ func _draw_projectiles() -> void:
 					cv.draw_polyline(PackedVector2Array([hand, (hand + at) / 2 + sag, at]), Color(1, 1, 1, 0.75), 1.5, true)
 				if rig.draw_part(cv, str(props["projectile"]), at, p.age * 0.45, int(signf(p.vel_x)), 1.6):
 					continue
-		var sprites := SpriteSet.for_character(p.owner.character.id)
-		var tex: Texture2D = null
-		if sprites:
-			tex = sprites.pick_named("projectile:" + p.attack.id, p.age)
-			if tex == sprites.pick_named("idle", p.age):
-				tex = sprites.pick_named("projectile", p.age)
-				if tex == sprites.pick_named("idle", p.age):
-					tex = null
-		if tex:
-			var dir := signf(p.vel_x)
-			cv.draw_set_transform(Vector2(p.pos_x, p.pos_y), 0, Vector2(sprites.scale * dir, sprites.scale))
-			cv.draw_texture(tex, -tex.get_size() / 2)
-			cv.draw_set_transform(Vector2.ZERO)
-		else:
-			var c := p.owner.character.color("accent", Color.CYAN)
-			var pulse := 1.0 + sin(p.age * 0.5) * 0.15
-			cv.draw_circle(Vector2(p.pos_x, p.pos_y), 24 * pulse, Color(c, 0.35))
-			cv.draw_circle(Vector2(p.pos_x, p.pos_y), 15 * pulse, c)
-			cv.draw_circle(Vector2(p.pos_x, p.pos_y), 7, Color.WHITE)
+		var c := p.owner.character.color("accent", Color.CYAN)
+		var pulse := 1.0 + sin(p.age * 0.5) * 0.15
+		cv.draw_circle(Vector2(p.pos_x, p.pos_y), 24 * pulse, Color(c, 0.35))
+		cv.draw_circle(Vector2(p.pos_x, p.pos_y), 15 * pulse, c)
+		cv.draw_circle(Vector2(p.pos_x, p.pos_y), 7, Color.WHITE)
 
 
 ## Crashing Wave: a curling crest, foam on its lip and spray behind, in the fighter's sea colour.
@@ -921,8 +870,9 @@ func _draw_select() -> void:
 
 	# character cards
 	var n := char_ids.size()
-	var card_w := 250.0
-	var gap := 30.0
+	var gap := 14.0
+	var card_w := minf(250.0, (FT.SCREEN_W - 40.0 - (n - 1) * gap) / n)   # six cards fit the screen
+	var name_size := 26 if card_w >= 240.0 else 19
 	var x0 := (FT.SCREEN_W - (n * card_w + (n - 1) * gap)) / 2.0
 	for i in n:
 		var id: String = char_ids[i]
@@ -931,22 +881,18 @@ func _draw_select() -> void:
 		var chosen: bool = i == sel["fighter"]
 		cv.draw_rect(r, Color(1, 1, 1, 0.12) if chosen else Color(1, 1, 1, 0.04))
 		cv.draw_rect(r, c.color("accent") if chosen else Color(1, 1, 1, 0.2), false, 4.0 if chosen else 1.0)
-		var sprites := SpriteSet.for_character(id)
 		var f: FighterSim = preview[id]
-		if sprites and sprites.portrait:
-			cv.draw_texture_rect(sprites.portrait, Rect2(r.position + Vector2(25, 10), Vector2(200, 200)), false)
-		elif sprites and sprites.pick_named("idle", tick):
-			var t := sprites.pick_named("idle", tick)
-			var feet := Vector2(r.position.x + card_w / 2, r.position.y + 215)
-			cv.draw_set_transform(feet, 0, Vector2(sprites.scale, sprites.scale))
-			cv.draw_texture(t, -sprites.anchor * t.get_size())
-			cv.draw_set_transform(Vector2.ZERO)
+		var card_rig := FighterRig.for_character(id)
+		if card_rig:
+			var feet := Vector2(r.position.x + card_w / 2, r.position.y + 228)
+			card_rig.draw_pose(cv, RigPoses.loop("idle", tick, card_rig.id), feet, 1, Color.WHITE,
+				180.0 / maxf(1.0, card_rig.height_px()))
 		else:
 			f.pos_y = r.position.y + 215
 			f.facing = 1
 			f.state = FT.State.IDLE
 			FighterDrawer.draw(cv, f, tick, r.position.x + card_w / 2, f.pos_y)
-		_text(c.display_name.to_upper(), Vector2(r.position.x, r.position.y + 250), 26,
+		_text(c.display_name.to_upper(), Vector2(r.position.x, r.position.y + 250), name_size,
 			c.color("accent"), HORIZONTAL_ALIGNMENT_CENTER, card_w, 5)
 		_text(c.subtitle, Vector2(r.position.x, r.position.y + 276), 15, Color(1, 1, 1, 0.7),
 			HORIZONTAL_ALIGNMENT_CENTER, card_w)

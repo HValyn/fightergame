@@ -156,10 +156,10 @@ toon-rendered sprites) was piloted and rejected on 2026-12-10; the cutout rig st
 - [ ] Fighter briefs: one page per fighter (signature, auto combo, 4 specials, super, movement, clip list). User reviews.
   Drafted 2026-12-09 in `docs/briefs/` (README = cast overview + new sim features); waiting for the user's review.
 - [x] Art pilot: Hamza as a toon-rendered 3D model in game (6 clips) + side-by-side screenshot. **User decides.**
-  Built 2026-12-10, screenshots in `docs/pilot/`. **No-go** (2026-12-10): cutouts feel more personal. Kept in git.
+  **No-go** (2026-12-10): cutouts feel more personal. Code removed from the tree (git history keeps it).
 - [x] Cutout polish pilot: Hamza with overlapping joints, one silhouette outline, eased/stretchy motion
   (`docs/REDO_PLAN.md`, "Cutout polish pilot") + side-by-side. Grew into **weapons** the same day (user's call):
-  Hamza's bamboo pole is in the game (`docs/WEAPONS.md`, `docs/pilot/hamza_weapon_side_by_side.png`).
+  Hamza's bamboo pole is in the game (`docs/WEAPONS.md`). The hands sheet was rejected (user hated the hands).
 - [ ] Weapons for the other five (`docs/WEAPONS.md`): user answers the open questions, sends a hands sheet per
   fighter; then extras.json, poses, weapon moves, audit, balance.
 - [ ] New sim features for the movesets (command grab, hold-to-charge, air specials/air combo, run, wall/ground
@@ -238,48 +238,19 @@ Accounts, payments and identity forms are the user's to do; Claude can prepare e
 
 ## After 1.0 (not now)
 Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 10 fighters as free updates · Urdu UI · story mode (the mela road trip) ·
-simple tournament/lobby features · golden replay tests and visual baselines from `docs/STRATEGY.md`.
+simple tournament/lobby features · golden replay tests and visual baselines.
 
 ## Progress log
-- 2026-12-10 (end) **Next session starts here:** ask the user for their go / no-go on the Hamza pilot (they are
-  playing the APK and the PC build). Then follow docs/REDO_PLAN.md (go) or its fallbacks (no-go).
-- 2026-12-10 (later): the user fixed the model sheet (front.jpg had been the side view). Re-ran TRELLIS: 3 views put
-  the red cloth on both wrists (the back view has it on the other arm), front+side too; **front only** gave the
-  cleanest model and face (`make_model.py --views front --tag f1`, now `hamza_raw.glb`; v1 kept as
-  `hamza_raw_v1.glb`). New joints, hair-top grey patch painted out in the shader, sprites + APK rebuilt,
-  `docs/pilot/` refreshed. User: keep the cloth on his **left wrist** (roster + prompts updated). Then the user
-  asked for the cutout face on the 3D model: `face_decal` in `clips/hamza.json` projects the cutout head piece
-  (`tools/rig_art/rigs/hamza/_pieces/1.png`) onto the head from the render camera, pinned by eye + chin
-  (`docs/pilot/hamza_faces.png`: v1, v2, v3 with the decal). Still waiting for go / no-go.
-- 2026-12-10: pilot steps 1–6 pass; `models/hamza/hamza_raw.glb` + `preview/sheet.png` (shape and costume match the
-  sheet; faceted surface, rough hair/hands). The numpy<2 pin had been undone by utils3d pulling plyfile>=1.1:
-  `run_pilot.sh` now pins `plyfile<1.1` and installs utils3d `--no-deps`. Note: `model_raw/hamza/side.jpg` is a copy
-  of front.jpg (no real side view yet). Later the same day: rig, 9 clips (idle, walk, crouch, block, jump, jab, kick,
-  hit, knockdown), toon render, in-game side-by-side (`docs/pilot/`) and a debug APK. **Next: the user plays the APK
-  and decides go / no-go.** Go → face fix (hand-paint or re-roll the model), Mixamo or phone-mocap clips, then the
-  other five. No-go → fallbacks in docs/REDO_PLAN.md. `prefer_over_rig` in the manifest switches the pilot off.
-- 2026-12-09 (end): the pilot run got through steps 1–3 (packages, GPU extensions,
-  weights) and failed at 4/6 (import check): kaolin is built against numpy 1.x but the env has numpy 2.2.6.
-  `run_pilot.sh` now pins `"numpy<2"` + `"opencv-python-headless<4.11"` and exports `ATTN_BACKEND=xformers`; the
-  numpy downgrade download was too slow and was stopped at session end, so nothing changed in the env yet. Start:
-  `nohup setsid tools/model_art/run_pilot.sh hamza > ~/opt/pilot.log 2>&1 &` (it re-installs with the pins, skips
-  finished steps). First failed log: `~/opt/pilot.failed1.log`. Briefs in `docs/briefs/` still wait for the user.
-- 2026-12-10 (evening) **Next session starts here:** 3D pilot = no-go (cutouts are more personal; experiment kept,
-  `prefer_over_rig: false`). Then weapons: Hamza fights with a kite-catcher's bamboo pole (hands from the user's
-  `hands.jpg`, pole painted by `tools/rig_art/extras.py`, IK two-handed grip, outline, swing smear, `weapon`
-  hurtbox). 123 tests pass, 100-match soak clean, audit clean, Hamza 29 % CPU vs CPU (28 % before). Ask the user
-  how it plays, and for answers to the questions in `docs/WEAPONS.md`; then the next fighter's weapon.
-- 2026-12-09 (later) **Next session starts here:** Hamza's model sheet is in (front/side/back, good match; red
-  cloth is on his *right* forearm, roster updated). Blender and the TRELLIS env are set up (see CLAUDE.md);
-  `tools/model_art/run_pilot.sh hamza` was left running detached. Check `tail ~/opt/pilot.log`: on DONE, show the
-  user `tools/model_art/models/hamza/preview/sheet.png` and judge the model (face, kurta, hands). On FAILED, fix
-  the step and re-run the script (finished steps are skipped). Then: cleanup + rig in Blender, 6 clips, toon
-  render. The fighter briefs in `docs/briefs/` still wait for the user's answers.
+- 2026-12-10 (night) **Next session starts here:** repo cleaned and merged into `main` (prototype, sprite pipeline,
+  3D pilot, unused roster rigs removed; history keeps them). Outside-eye review in `docs/REVIEW.md`: start with its
+  "What to do next" list. The user may hand the project to Codex / Antigravity: `AGENTS.md` is the shared brief.
+- 2026-12-10: 3D pilot = no-go; weapons chosen. Hamza fights with a bamboo kite-catcher's pole (two-handed IK grip,
+  outline, swing smear, `weapon` hurtbox). The separately drawn hands were tried and rejected. Tests, soak, audit
+  pass; Hamza 29 % CPU vs CPU (28 % before).
+- 2026-12-09/10: 3D pilot built (TRELLIS → Blender → toon sprites), judged and rejected the same day.
 - 2026-12-09 **Next session starts here:** fighter briefs drafted in `docs/briefs/` (one per fighter + a cast
   overview); apply the user's review answers, then the Hamza art pilot (still needs Blender and Hamza's model sheet).
-- 2026-12-08 (late) **Next session starts here:** Phase 2R, item 1 (fighter briefs from the identity table in
-  `docs/REDO_PLAN.md`), then the Hamza art pilot (needs Blender installed and Hamza's model sheet from the user:
-  prompts in `tools/model_art/MODEL_PROMPTS.md`, images go in `tools/model_art/model_raw/hamza/`). The user played the build on the phone: feels OK, but the art looks cut-and-paste and the movesets too
+- 2026-12-08 (late): The user played the build on the phone: feels OK, but the art looks cut-and-paste and the movesets too
   similar → new Phase 2R. Voice grunts on hold. Test-build distribution written up in `docs/TESTERS.md`.
 - 2026-12-08 (end of session) **Next session starts here:** (1) install the latest APK on the user's phone
   (`adb install -r build/android/fightergame-0.1.0.apk`, rebuild first) and run the Phase 1.5 exit test with the user

@@ -7,15 +7,10 @@ venv/
 godot/.godot/
 godot/export_presets.cfg.local
 *.import.tmp
-# Sprite pipeline working dirs
-tools/sprite_pipeline/_work/
-flow_raw/
+# Raw Flow images (not redistributed)
 rig_raw/
-model_raw/
 tools/rig_art/rigs/*/_*
 
 # Export output
 build/
 
-# Phase 2R generated models (big; check in only the final sprites)
-tools/model_art/models/

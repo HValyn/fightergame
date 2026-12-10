@@ -109,12 +109,12 @@ You can edit `.gd` files in VS Code as well. Install the *godot-tools* extension
 
 **Add a new move to a character**: add an entry to `normals` (or `specials`) in the character's JSON.
 `button`, `height` (`high/mid/low/overhead`), `heavy`, frame data (`startup/active/recovery`, `hitstun`,
-`blockstun`), `hitbox`, `properties` (e.g. `chain_cancel`, `launcher`, `armor`, `projectile`). Then
-re-run `pipeline.py prompts` so the art checklist includes it.
+`blockstun`), `hitbox`, `properties` (e.g. `chain_cancel`, `launcher`, `armor`, `projectile`, `weapon`). Then
+give it poses in `data/poses/<rig>.json` (an `attack:<move id>` entry) and check it with `tools/hitbox_check.gd`.
 
 **Add a new character**: copy a JSON file in `data/characters/`, change `id`, `name`, stats, colours and moves.
-It shows up on the select screen automatically. Add a `[characters.<id>]` look description to
-`tools/sprite_pipeline/art_spec.toml` for its art.
+Add it to the release roster in `tools/rig_art/roster.toml` to show it on the select screen, and build its rig with
+the `tools/rig_art/` pipeline (README "Art").
 
 **Bigger checks** (each is a Godot script run with `-s`, the Godot equivalent of `python some_tool.py`):
 `godot --headless --path godot -s res://tools/soak.gd -- --matches=200` plays random matches and checks the

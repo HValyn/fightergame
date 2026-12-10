@@ -1,0 +1,11 @@
+08:50:02 | INFO: Data are loaded, start creating Blender stuff
+08:50:02 | INFO: Blender create Mesh node geometry_0
+08:50:02 | INFO: glTF import finished in 0.01s
+00:00.641  render           | Saved: '/home/dslab527/Documents/2DFighter/claude/tools/model_art/models/hamza/preview/front.png'
+00:00.690  render           | Saved: '/home/dslab527/Documents/2DFighter/claude/tools/model_art/models/hamza/preview/three_quarter.png'
+00:00.744  render           | Saved: '/home/dslab527/Documents/2DFighter/claude/tools/model_art/models/hamza/preview/side.png'
+00:00.791  render           | Saved: '/home/dslab527/Documents/2DFighter/claude/tools/model_art/models/hamza/preview/back.png'
+size (m): (0.514, 0.189, 0.999)
+Blender 5.2.5 LTS (hash 5f2fd03c4701 built 2026-11-24 02:15:05)
+
+Blender quit

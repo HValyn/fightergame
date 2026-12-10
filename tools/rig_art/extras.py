@@ -5,25 +5,12 @@ Extra rig parts that don't come from the parts sheet (run after build_rig.py; bu
 
 Reads tools/rig_art/rigs/<id>/extras.json:
 {
-  "hands": {                                  # alternative hand drawings, swapped in by poses ("near_hand_skin")
-    "sheet": "hands.jpg",                     # in tools/rig_art/rig_raw/<id>/
-    "scale": 0.085,                           # sheet px -> texture px
-    "skins": {
-      "fist": {"piece": 1, "wrist": [x, y], "tip": [x, y]},      # sheet px; wrist = pivot, wrist->tip = bone
-      "grip": {"piece": 4, "wrist": [..], "tip": [..],
-               "stick": [[x, y], [x, y]],     # the painted stick's axis (front end, back end): the weapon's angle
-               "erase": [[t0, t1], ...], "erase_width": 32}  # erase the stick along the axis (t in sheet px from
-    }                                          #   the first stick point) where the weapon is drawn instead
-  },
-  "weapon": {                                  # a procedurally painted weapon, held in the near hand's "grip" skin
-    "name": "pole", "kind": "bamboo", "front": 150, "back": 40, "width": 7, "color": [r, g, b], "tip": "thorns"
-  }
+  "weapon": {"name": "pole", "kind": "bamboo", "front": 126, "back": 46, "width": 7, "color": [r, g, b],
+             "tip": "thorns", "grip_along": 0.5}
 }
-Writes godot/assets/rigs/<id>/parts/hand_<skin>.png, parts/<weapon>.png, and adds to rig.json:
-  "skins": {"hand": {"fist": {"texture": ..., "offset": [x, y], "length": l, "grip": [x, y], "grip_angle": deg}}}
-  a weapon bone {"name": "pole", "parent": "near_hand", "rest_angle": deg, "weapon": true, ...}
-Texture px, bone frame: the hand bone points +y (down) from the wrist; rest_angle turns the weapon (Godot sense,
-clockwise on screen) so it lines up with the painted stick.
+A procedurally painted weapon (texture px; front/back = length in front of / behind the grip), added to rig.json as
+a bone {"name": "pole", "parent": "near_hand", "rest_angle": -90, "weapon": true, "back": ...} held halfway down
+the near hand. Poses aim it with "pole_aim" (see godot/data/poses/hamza.json).
 """
 from __future__ import annotations
 
@@ -33,69 +20,13 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-import cut as C  # noqa: E402
 
 ROOT = HERE.parent.parent
 RIGS = ROOT / "godot" / "assets" / "rigs"
 INK = (24, 18, 20, 255)
-
-
-def _rotate(img: Image.Image, pts: list, deg: float):
-    """Rotate counter-clockwise on screen by deg (expand), moving the points along."""
-    a = math.radians(deg)
-    cx, cy = img.width / 2, img.height / 2
-    out = img.rotate(deg, resample=Image.BICUBIC, expand=True)
-    ncx, ncy = out.width / 2, out.height / 2
-    moved = []
-    for x, y in pts:
-        dx, dy = x - cx, y - cy
-        moved.append([ncx + dx * math.cos(a) + dy * math.sin(a), ncy - dx * math.sin(a) + dy * math.cos(a)])
-    return out, moved
-
-
-def _down_angle(p0, p1) -> float:
-    return math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0])) - 90.0
-
-
-def cut_skin(rgba: np.ndarray, spec: dict, scale: float):
-    """One hand drawing: keyed piece, stick erased, rotated so wrist->tip points down, scaled.
-    Returns (image, wrist, tip, stick points) in output texture px."""
-    pieces = {p.n: p for p in C.find_pieces(rgba, min_frac=0.002)}
-    p = pieces[int(spec["piece"])]
-    x0, y0, x1, y1 = p.bbox
-    crop = rgba[y0:y1, x0:x1].copy()
-    pts = [spec["wrist"], spec["tip"]] + list(spec.get("stick", []))
-    pts = [[float(x) - x0, float(y) - y0] for x, y in pts]
-    # keep only this piece (a neighbour can poke into the bbox)
-    solid = crop[..., 3] > 8
-    from scipy import ndimage
-    lab, _ = ndimage.label(ndimage.binary_dilation(solid, iterations=2))
-    cy, cx = int(pts[0][1]), int(pts[0][0])
-    keep = lab == lab[min(max(cy, 0), lab.shape[0] - 1), min(max(cx, 0), lab.shape[1] - 1)]
-    crop[..., 3] *= keep
-    if "stick" in spec and "erase" in spec:
-        s0, s1 = np.array(pts[2]), np.array(pts[3])
-        axis = (s1 - s0) / np.linalg.norm(s1 - s0)
-        yy, xx = np.mgrid[0:crop.shape[0], 0:crop.shape[1]]
-        rel = np.dstack([xx - s0[0], yy - s0[1]])
-        t = rel @ axis
-        d = np.abs(rel @ np.array([-axis[1], axis[0]]))
-        w = float(spec.get("erase_width", 32))
-        for t0, t1 in spec["erase"]:
-            band = (d < w) & (t >= t0) & (t <= t1)
-            crop[band, 3] = 0
-    img = Image.fromarray(crop.clip(0, 255).astype(np.uint8), "RGBA")
-    img, pts = _rotate(img, pts, _down_angle(pts[0], pts[1]))
-    bbox = img.getbbox()
-    img = img.crop(bbox)
-    pts = [[x - bbox[0], y - bbox[1]] for x, y in pts]
-    out = img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
-    pts = [[x * out.width / img.width, y * out.height / img.height] for x, y in pts]
-    return out, pts
 
 
 def paint_bamboo(spec: dict) -> tuple[Image.Image, float]:
@@ -167,46 +98,23 @@ def apply(rig_id: str) -> bool:
     spec = json.loads(spec_path.read_text())
     rig = json.loads((out_dir / "rig.json").read_text())
     rig["bones"] = [b for b in rig["bones"] if not b.get("weapon")]
-    skins: dict = {}
-    grip = None
-    if "hands" in spec:
-        hs = spec["hands"]
-        sheet = Image.open(HERE / "rig_raw" / rig_id / hs["sheet"])
-        rgba, _ = C.key_sheet(sheet)
-        for name, s in hs["skins"].items():
-            img, pts = cut_skin(rgba, s, float(hs["scale"]))
-            img.save(out_dir / "parts" / f"hand_{name}.png")
-            wx, wy = pts[0]
-            entry = {"texture": f"parts/hand_{name}.png", "offset": [round(-wx, 2), round(-wy, 2)],
-                     "length": round(math.dist(pts[0], pts[1]), 2)}
-            if len(pts) >= 4:
-                s0, s1 = pts[2], pts[3]
-                # where the stick crosses the hand: the stick point nearest the tip
-                ax = np.array(s1) - np.array(s0)
-                ax /= np.linalg.norm(ax)
-                t = float(np.dot(np.array(pts[1]) - np.array(s0), ax))
-                g = np.array(s0) + ax * t
-                entry["grip"] = [round(g[0] - wx, 2), round(g[1] - wy, 2)]
-                # the weapon's front points toward the first stick point ("stick": [front end, back end])
-                ax = -ax
-                # Godot rotation that turns +y (down) onto the stick axis, pointing to the front end
-                entry["grip_angle"] = round(math.degrees(math.atan2(ax[1], ax[0])) - 90.0, 2)
-                grip = entry
-            skins[name] = entry
-        rig["skins"] = {"hand": skins}
-    if "weapon" in spec and grip is not None:
+    hand = next(b for b in rig["bones"] if b["name"] == "near_hand")
+    if "weapon" in spec:
         ws = spec["weapon"]
         img, grip_y = paint_bamboo(ws)
         img.save(out_dir / "parts" / f"{ws['name']}.png")
         rig["bones"].append({
-            "name": ws["name"], "parent": "near_hand", "position": grip["grip"], "length": float(ws["front"]),
-            "offset": [round(-img.width / 2, 2), round(-grip_y, 2)], "tint": 1.0, "z": 24,
-            "texture": f"parts/{ws['name']}.png", "rest_angle": grip["grip_angle"], "weapon": True,
+            # held across the palm, halfway down the hand, at right angles to it (pointing forward when the hand
+            # hangs down); poses aim it with "pole_aim" and the hand turns with it
+            "name": ws["name"], "parent": "near_hand",
+            "position": [0.0, round(float(hand["length"]) * float(ws.get("grip_along", 0.5)), 2)],
+            "length": float(ws["front"]), "offset": [round(-img.width / 2, 2), round(-grip_y, 2)], "tint": 1.0,
+            "z": 24, "texture": f"parts/{ws['name']}.png", "rest_angle": -90.0, "weapon": True,
             "back": float(ws["back"]),
         })
         rig["weapon"] = ws["name"]
     (out_dir / "rig.json").write_text(json.dumps(rig, indent=1))
-    print(f"{rig_id}: extras -> {len(skins)} hand skins" + (f", weapon {spec['weapon']['name']}" if "weapon" in spec else ""))
+    print(f"{rig_id}: extras -> weapon {spec['weapon']['name']}" if "weapon" in spec else f"{rig_id}: no extras")
     return True
 
 

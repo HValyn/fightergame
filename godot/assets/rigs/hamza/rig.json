@@ -282,8 +282,8 @@
    "name": "pole",
    "parent": "near_hand",
    "position": [
-    -0.5,
-    22.67
+    0.0,
+    14.24
    ],
    "length": 126.0,
    "offset": [
@@ -293,51 +293,10 @@
    "tint": 1.0,
    "z": 24,
    "texture": "parts/pole.png",
-   "rest_angle": 44.68,
+   "rest_angle": -90.0,
    "weapon": true,
    "back": 46.0
   }
  ],
- "skins": {
-  "hand": {
-   "fist": {
-    "texture": "parts/hand_fist.png",
-    "offset": [
-     -15.21,
-     -12.17
-    ],
-    "length": 32.22
-   },
-   "fist_up": {
-    "texture": "parts/hand_fist_up.png",
-    "offset": [
-     -12.68,
-     -13.98
-    ],
-    "length": 34.37
-   },
-   "palm": {
-    "texture": "parts/hand_palm.png",
-    "offset": [
-     -12.21,
-     -11.36
-    ],
-    "length": 54.82
-   },
-   "grip": {
-    "texture": "parts/hand_grip.png",
-    "offset": [
-     -14.8,
-     -13.74
-    ],
-    "length": 23.16,
-    "grip": [
-     -0.5,
-     22.67
-    ],
-    "grip_angle": 44.68
-   }
-  }
- },
  "weapon": "pole"
 }

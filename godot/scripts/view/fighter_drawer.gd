@@ -1,5 +1,5 @@
 ## Procedural placeholder art (port of prototype/animator.py's three body
-## styles). Used for any character without generated sprites.
+## styles). Used for any character without a cutout rig.
 class_name FighterDrawer
 extends RefCounted
 

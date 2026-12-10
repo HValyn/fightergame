@@ -59,8 +59,7 @@ the limbs exist as `near_*` and `far_*` bones) plus each fighter's `cloth` and `
   pixels taken from the piece) at each joint so bends don't show a notch. Do this for every limb part, shared or not:
   some single pieces also carry extra (e.g. Marvi's forearm includes a bit of upper arm).
 - `pelvis = "none"`: bone with no art, when a hem covers the hips (Asfandyar).
-- Load `rig_raw/<id>/parts.*`. Key the background: median border colour as the key (like `remove_background`
-  in `tools/sprite_pipeline/pipeline.py`, reuse it or move it to a shared module), soft alpha edge, despill edges only.
+- Load `rig_raw/<id>/parts.*`. Key the background: median border colour as the key (done in `cut.py`), soft alpha edge, despill edges only.
 - Connected components on alpha ≥ 128 after a small morphological opening; drop pieces under ~0.2% of the image.
 - Warn when one piece is far larger than the rest (the ghost-body failure) or when the piece count differs from
   the expected part count by more than 2.
@@ -144,7 +143,7 @@ the limbs exist as `near_*` and `far_*` bones) plus each fighter's `cloth` and `
 - `update(f: FighterSim)` each frame: choose a pose from `f.state`, `f.state_timer` and the current move, apply
   bone angles, flip with `scale.x` by facing. Read-only on sim state.
 - Fallback order in the view: rig (if `godot/assets/rigs/<id>/rig.json` exists for the character's moveset)
-  → sprites (`SpriteSet`) → procedural placeholder.
+  → procedural placeholder.
 - Until real art exists, `build_rig.py --placeholder <moveset>` writes a rig made of flat coloured rectangles in
   the character JSON's `colors`, so the rig and poses can be built and tuned with no art at all.
 

@@ -67,7 +67,7 @@ static func blend(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 	for k in b:
 		if k == "plant":
 			continue
-		if b[k] is String:                      # e.g. "near_hand_skin": switch at the halfway point
+		if b[k] is String:                      # a string value switches at the halfway point
 			out[k] = b[k] if t >= 0.5 or not a.has(k) else a[k]
 			continue
 		out[k] = lerpf(float(a.get(k, 0.0)), float(b[k]), t)

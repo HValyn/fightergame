@@ -1,13 +1,12 @@
 # Testing
 
-What runs, where, and what it found. The plan behind it is `docs/STRATEGY.md` Part 1; this page is the
-state of things.
+What runs, where, and what it found.
 
 ## What runs on every push / pull request (GitHub Actions, `.github/workflows/tests.yml`)
 
 | Check | What it answers | Run it yourself |
 |---|---|---|
-| Python tests (prototype, sprite pipeline, rig art) | Do the Python tools still work? | `cd prototype && python -m pytest -q`, `python -m pytest -q tools/sprite_pipeline/tests tools/rig_art/tests` |
+| Python tests (rig art pipeline) | Do the Python tools still work? | `python -m pytest -q tools/rig_art/tests` |
 | Godot simulation tests (`godot/tests/test_*.gd`, 74) | Does each rule/move do what its data says? | `scripts/run_godot_tests.sh` |
 | Soak, 50 matches with new seeds each run | Can any input sequence break the game? Is the state fully saveable (rollback)? | `godot --headless --path godot -s res://tools/soak.gd -- --matches=200 --seed=1` |
 | Frame-data audit | Which moves are unsafe, what punishes them, what combos exist, any infinites? | `godot --headless --path godot -s res://tools/frame_audit.gd -- --out=/tmp/audit.md` |
@@ -76,9 +75,9 @@ weighs heavily here; fireball + uppercut fighters do well against it.
 4. Fighters with an odd width (Titan, 75 px) are clamped at a whole-number half width by `fighter_sim.gd` and a
    fractional one by the pushbox code: half a pixel, harmless, noted so nobody chases it.
 
-5. **CPU balance (2026-12-08, 24 seeds, five fighters):** Ali wins ~75 % of CPU matches, Palwasha ~61 %, Hamza
-   ~24 %; Sana and Bashir sit near 45 %. Ali's fireball + uppercut suit the CPU; Hamza's light damage vs his 85 health does not. Retune in Phase 5
-   with all six fighters in (or earlier if Arcade feels lopsided).
+5. **CPU balance (2026-12-10, 24 seeds, the release six):** Ali 77 %, Palwasha 68 %, Mahnaz 49 %, Sana 46 %,
+   Bashir 32 %, Hamza 29 %. Ali's fireball + uppercut suit the CPU; Hamza's light damage vs his 85 health does not.
+   Find which moves deal the damage before retuning (docs/REVIEW.md).
 
 `frame_audit.gd --allow-infinites` still exists for experiments, but CI no longer uses it: any infinite fails.
 

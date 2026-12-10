@@ -1,4 +1,4 @@
-## Stage backgrounds, produced by tools/sprite_pipeline.
+## Stage backgrounds (layered PNGs under res://assets/stages; none exist yet, so stages are drawn procedurally).
 ##
 ## res://assets/stages/<stage_id>/manifest.json
 ## {"name": "Harbor Dusk", "layers": [{"image": "background.png", "parallax": 0.0}]}
@@ -31,7 +31,7 @@ static func list() -> Array[StageArt]:
 		s.id = d
 		s.display_name = m.get("name", d)
 		for layer in m.get("layers", []):
-			var t := SpriteSet._tex("%s/%s/%s" % [ROOT, d, layer["image"]])
+			var t := FighterRig.load_tex("%s/%s/%s" % [ROOT, d, layer["image"]])
 			if t: s.layers.append(t)
 		if not s.layers.is_empty():
 			out.append(s)

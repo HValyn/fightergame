@@ -1,16 +1,16 @@
 {
- "_doc": "Hand drawings and weapon for Hamza, see tools/rig_art/extras.py. Points are hands.jpg px (2688x1512).",
- "hands": {
-  "sheet": "hands.jpg",
-  "scale": 0.068,
-  "skins": {
-   "fist": {"piece": 1, "wrist": [582, 749], "tip": [109, 764]},
-   "fist_up": {"piece": 2, "wrist": [1061, 1050], "tip": [1076, 541]},
-   "palm": {"piece": 3, "wrist": [1664, 1092], "tip": [1664, 291]},
-   "grip": {"piece": 4, "wrist": [2371, 957], "tip": [2100, 745],
-            "stick": [[2054, 300], [2148, 1040]], "erase": [[-100, 235], [600, 900]], "erase_width": 34}
-  }
- },
- "weapon": {"name": "pole", "kind": "bamboo", "front": 126, "back": 46, "width": 7, "color": [178, 132, 86],
-            "tip": "thorns"}
+ "_doc": "Hamza's weapon, see tools/rig_art/extras.py.",
+ "weapon": {
+  "name": "pole",
+  "kind": "bamboo",
+  "front": 126,
+  "back": 46,
+  "width": 7,
+  "color": [
+   178,
+   132,
+   86
+  ],
+  "tip": "thorns"
+ }
 }
