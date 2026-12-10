@@ -29,7 +29,7 @@ FIGHTERS:
 
 1. id: hamza | Hamza, The Rooftop Runner (Walled City, Lahore, Punjab)
    KEY: pure magenta #FF00FF
-   LOOK: Hamza, a wiry Lahori rooftop runner in his early twenties from the Walled City, messy black hair, light stubble, warm brown skin, faded black kurta cut short at the hip with sleeves rolled to the elbow, olive cargo joggers, worn grey sneakers, a yellow-and-pink kite-string spool (charkhi) clipped to his belt, a red cloth tied around his right forearm, mischievous grin
+   LOOK: Hamza, a wiry Lahori rooftop runner in his early twenties from the Walled City, messy black hair, light stubble, warm brown skin, faded black kurta cut short at the hip with sleeves rolled to the elbow, olive cargo joggers, worn grey sneakers, a yellow-and-pink kite-string spool (charkhi) clipped to his belt, a red cloth tied around his left wrist, mischievous grin
    EXTRA PIECES: kurta hem, charkhi spool
 
 2. id: bashir | Bashir Pehlwan, The Akhara Lion (village akhara near Gujranwala, Punjab)

@@ -1,4 +1,23 @@
 {
+ "face_decal": {
+  "_doc": "cutout head drawing projected onto the model (render_sprites.py add_face_decal); points = [drawing px, py, model h, z]: eye, chin",
+  "image": "tools/rig_art/rigs/hamza/_pieces/1.png",
+  "points": [
+   [
+    325,
+    280,
+    0.035,
+    0.389
+   ],
+   [
+    350,
+    470,
+    0.042,
+    0.319
+   ]
+  ],
+  "min_rest_z": 0.33
+ },
  "poses": {
   "_doc": "see render_sprites.py docstring for the axes; .L = far side (lead), .R = near side (rear)",
   "rest": {},

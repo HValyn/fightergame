@@ -114,6 +114,9 @@ the first unchecked item of the current phase and tick boxes when done. Read `RE
   draw the sprites instead of the cutout rig; `--sprites=1|2|both|none` overrides per side.
   TRELLIS: views that disagree (a prop on different arms) get merged into both; `make_model.py --views front
   --tag x` tries variants. Front-only gave Hamza's best model. Shader colours are linear (mid-grey ~0.1).
+  Faces: TRELLIS faces are weak, so `"face_decal"` in `clips/<id>.json` projects the cutout rig's head drawing
+  onto the camera-facing side of the head (two pinned points: eye, chin, as drawing px -> model h/z). Works
+  because the sprites are always rendered from one camera angle.
 - Sending builds to testers: `docs/TESTERS.md`. Back up the debug keystore (updates need the same key).
 
 ## Rig art (version 4)

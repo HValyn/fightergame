@@ -241,8 +241,10 @@ simple tournament/lobby features · golden replay tests and visual baselines fro
   the red cloth on both wrists (the back view has it on the other arm), front+side too; **front only** gave the
   cleanest model and face (`make_model.py --views front --tag f1`, now `hamza_raw.glb`; v1 kept as
   `hamza_raw_v1.glb`). New joints, hair-top grey patch painted out in the shader, sprites + APK rebuilt,
-  `docs/pilot/` refreshed (incl. `hamza_face_v1_vs_v2.png`). Cloth is on his LEFT wrist in the new front image
-  (roster says right forearm): ask the user. Still waiting for go / no-go.
+  `docs/pilot/` refreshed. User: keep the cloth on his **left wrist** (roster + prompts updated). Then the user
+  asked for the cutout face on the 3D model: `face_decal` in `clips/hamza.json` projects the cutout head piece
+  (`tools/rig_art/rigs/hamza/_pieces/1.png`) onto the head from the render camera, pinned by eye + chin
+  (`docs/pilot/hamza_faces.png`: v1, v2, v3 with the decal). Still waiting for go / no-go.
 - 2026-12-10: pilot steps 1–6 pass; `models/hamza/hamza_raw.glb` + `preview/sheet.png` (shape and costume match the
   sheet; faceted surface, rough hair/hands). The numpy<2 pin had been undone by utils3d pulling plyfile>=1.1:
   `run_pilot.sh` now pins `plyfile<1.1` and installs utils3d `--no-deps`. Note: `model_raw/hamza/side.jpg` is a copy

@@ -48,7 +48,7 @@ GROUND_Z = -0.5              # his soles at rest
 HAIR_TOP_Z = 0.46            # above this rest height, bright texels are a TRELLIS glitch: paint them hair-dark
 
 
-def setup_scene() -> tuple:
+def setup_scene(data: dict) -> tuple:
     bpy.ops.wm.open_mainfile(filepath=str(ROOT / "models" / FIGHTER / f"{FIGHTER}_rig.blend"))
     sc = bpy.context.scene
     rig = bpy.data.objects["rig"]
@@ -111,6 +111,8 @@ def setup_scene() -> tuple:
     nt.links.new(both.outputs["Value"], fix.inputs["Factor"])
     nt.links.new(tex.outputs["Color"], fix.inputs["A"])
     nt.links.new(fix.outputs["Result"], mix.inputs["A"])
+    if "face_decal" in data:
+        add_face_decal(body, nt, fix, mix, data["face_decal"])
     nt.links.new(ramp.outputs["Color"], mix.inputs["B"])
     nt.links.new(mix.outputs["Result"], emit.inputs["Color"])
     nt.links.new(emit.outputs["Emission"], out.inputs["Surface"])
@@ -152,6 +154,69 @@ def setup_scene() -> tuple:
     cam.location = Vector((0, 0, cz)) + side * 4 - right * (ANCHOR[0] - 0.5) * CANVAS[0] / HEIGHT_PX
     cam.rotation_euler = Euler((math.pi / 2, 0, math.radians(-90 + CAM_YAW)))
     return sc, rig, body
+
+
+def add_face_decal(body, nt, src, dst, spec: dict) -> None:
+    """Paint a 2D face drawing (e.g. the cutout rig's head) onto the head, projected from the render camera.
+
+    spec = {"image": repo path, "points": [[px, py, h, z], [px, py, h, z]], "min_rest_z": z}
+    Two drawing pixels (px, py) are pinned to two model points: h = position along the camera's image-right axis
+    (h = x*sin(yaw) - y*cos(yaw)), z = rest height. The UVs are fixed on the rest mesh, so the face moves with the
+    head. Only vertices above min_rest_z whose normal faces the camera get it; the rest keeps the model texture.
+    """
+    import numpy as np
+    img = bpy.data.images.load(str(REPO / spec["image"]))
+    w, h_px = img.size
+    # cutout art was keyed off magenta: its soft edge pixels are pink. Erode the alpha and make it hard (in memory).
+    px_ = np.array(img.pixels[:], dtype=np.float32).reshape(h_px, w, 4)
+    alpha = px_[:, :, 3]
+    for _ in range(spec.get("erode_px", 3)):
+        p_ = np.pad(alpha, 1, mode="constant")
+        alpha = np.minimum.reduce([p_[1:-1, 1:-1], p_[:-2, 1:-1], p_[2:, 1:-1], p_[1:-1, :-2], p_[1:-1, 2:]])
+    px_[:, :, 3] = (alpha > 0.5).astype(np.float32)
+    img.pixels[:] = px_.ravel()
+    (u0, v0, h0, z0), (u1, v1, h1, z1) = spec["points"]
+    s = (z0 - z1) / (v1 - v0)                       # model units per drawing pixel (vertical pair)
+    oh = (h0 - u0 * s + h1 - u1 * s) / 2            # model h at drawing pixel x = 0
+    oz = (z0 + v0 * s + z1 + v1 * s) / 2            # model z at drawing pixel y = 0
+    a = math.radians(CAM_YAW)
+    right = np.array([math.sin(a), -math.cos(a), 0.0])
+    toward_cam = np.array([-math.cos(a), -math.sin(a), 0.0])
+    me = body.data
+    co = np.array([v.co[:] for v in me.vertices])
+    nrm = np.array([v.normal[:] for v in me.vertices])
+    px = (co @ right - oh) / s
+    py = (oz - co[:, 2]) / s
+    uv_v = np.stack([px / w, 1.0 - py / h_px], axis=1)
+    mask = ((co[:, 2] > spec.get("min_rest_z", 0.33)) & (nrm @ toward_cam > 0.1)).astype(np.float32)
+    uv = me.uv_layers.new(name="face_decal")
+    loops_v = np.array([l.vertex_index for l in me.loops])
+    uv.data.foreach_set("uv", uv_v[loops_v].astype(np.float32).ravel())
+    attr = me.attributes.new("face_mask", "FLOAT", "POINT")
+    attr.data.foreach_set("value", mask)
+    # keep the model's own UVs as the active/render map for its texture
+    me.uv_layers.active_index = 0
+    for i, layer in enumerate(me.uv_layers):
+        layer.active_render = i == 0
+
+    uvn = nt.nodes.new("ShaderNodeUVMap")
+    uvn.uv_map = "face_decal"
+    dec = nt.nodes.new("ShaderNodeTexImage")
+    dec.image = img
+    dec.extension = "CLIP"
+    m = nt.nodes.new("ShaderNodeAttribute")
+    m.attribute_name = "face_mask"
+    fac = nt.nodes.new("ShaderNodeMath")
+    fac.operation = "MULTIPLY"
+    mixd = nt.nodes.new("ShaderNodeMix")
+    mixd.data_type = "RGBA"
+    nt.links.new(uvn.outputs["UV"], dec.inputs["Vector"])
+    nt.links.new(dec.outputs["Alpha"], fac.inputs[0])
+    nt.links.new(m.outputs["Fac"], fac.inputs[1])
+    nt.links.new(fac.outputs["Value"], mixd.inputs["Factor"])
+    nt.links.new(src.outputs["Result"], mixd.inputs["A"])
+    nt.links.new(dec.outputs["Color"], mixd.inputs["B"])
+    nt.links.new(mixd.outputs["Result"], dst.inputs["A"])
 
 
 # ----------------------------------------------------------------------------------------------- posing
@@ -254,7 +319,7 @@ def clip_parts(spec: dict) -> list:
 
 def main() -> None:
     data = json.loads((ROOT / "clips" / f"{FIGHTER}.json").read_text())
-    sc, rig, body = setup_scene()
+    sc, rig, body = setup_scene(data)
     local = {n: to_local(rig, resolve(data["poses"], n)) for n in data["poses"] if not n.startswith("_")}
 
     if "--poses" in argv:
