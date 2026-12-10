@@ -1,8 +1,7 @@
 # Fightergame: a reviewer's look (2026-12-10)
 
 Written after a cleanup of the repo, as if reviewing someone else's game: what a player would see today, what's
-strong, what's missing, and what to do next. Also the briefing for any AI agent (Claude Code, Codex, Antigravity)
-picking the project up: read this, then `AGENTS.md`.
+strong, what's missing, and what to do next. Also the briefing for a Claude session picking the project up: read this, then `CLAUDE.md`.
 
 ## The short version
 
@@ -115,6 +114,9 @@ and an AI-content disclosure.
   `scripts/run_godot_tests.sh`, a soak and the audit passing.
 
 ## What to do next (the vertical slice)
+*Update 2026-12-10: replaced by Phase D in `docs/RELEASE_PLAN.md` (ship an itch.io demo of the current six
+first, then the redo as updates). Kept for the reasoning.*
+
 A slice that a stranger could play and enjoy, before any more art-direction changes:
 
 1. **Decide and freeze** (the user, one sitting): weapons for the other five (open questions in `docs/WEAPONS.md`),
@@ -127,8 +129,8 @@ A slice that a stranger could play and enjoy, before any more art-direction chan
 5. **Playtest** with 5 real people on phones (`docs/TESTERS.md`), watch them play, fix the top three complaints.
 6. Then repeat step 2 for the other four fighters, and do the store work.
 
-## Notes for an AI agent taking over
-- Read `AGENTS.md` (the rules that aren't obvious from the code), then `docs/RELEASE_PLAN.md` (the order of work).
+## Notes for a session taking over
+- Read `CLAUDE.md` (the rules that aren't obvious from the code), then `docs/RELEASE_PLAN.md` (the order of work).
 - The user knows Python well and Godot less; explain Godot-specific steps. They play on a 19.5:9 Android phone.
 - Decided, don't re-open without the user: cutout rigs (no 3D, no frame-by-frame AI sprites); weapons; simple
   controls for players; free with no ads; the rig's own hands (a separately drawn hands sheet was rejected).

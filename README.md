@@ -18,7 +18,7 @@ Fighters are **cutout rigs**: one painted parts sheet per fighter (Google Flow),
 simulation state every frame. Weapons are being added fighter by fighter ([docs/WEAPONS.md](docs/WEAPONS.md)).
 
 > **New to Godot?** Start with [docs/GODOT_FOR_PYTHON_DEVS.md](docs/GODOT_FOR_PYTHON_DEVS.md).
-> **AI coding agents:** read [AGENTS.md](AGENTS.md) first.
+> **Claude sessions:** read [CLAUDE.md](CLAUDE.md) first.
 
 ## Repository layout
 

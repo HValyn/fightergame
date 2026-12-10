@@ -149,6 +149,56 @@ the CPU parries slow attacks and sometimes stands in the stance under pressure; 
 wall-bounce projectile (Palwasha: `bounces`, `back`, rear guard), tether pull (Hamza's charkhi = a projectile with negative knockback, no sim change), supers spending meter
 (meter now carries between rounds), zero-damage moves (teleports) never connect.
 
+### Phase D: Basant demo on itch.io (added 2026-12-10, **do this first**; Claude drives)
+**Why:** five weeks of building, 17 of 47 boxes ticked, nothing in a player's hands. Three art directions in three
+weeks. The fights already work (123 tests pass, all six fighters play), so we wrap a game around what exists and
+put it out as a free **early demo** on itch.io. The redo (2R) continues afterwards as updates to a game that exists.
+**Frozen until the demo is out:** art direction (cutout rigs + weapons), the six, simple controls. No pilots, no
+new sim features. Each session ends with tests + soak + audit green and a commit.
+**Exit test:** a stranger downloads the demo from itch.io, gets from title screen to an arcade ending without help,
+and 5 playtesters have played it.
+
+Session D1: the first impression
+- [ ] Lahore rooftop stage from Gemini's concept (`inbox/gemini/2026-12-10/`): cut into layers (sky + kites, far
+      city + mosque, near roofs, floor), 1200x700 with the floor on `FT.GROUND_Y`, parallax with the camera, a few
+      drifting kites. Replaces the purple "Basic Arena" as the default stage.
+- [ ] Music and announcer: install ffmpeg into the `pygame` conda env; convert Gemini's track to a looping `.ogg`
+      (menu theme); cut the announcer files into one clip per line (user listens and names them); play
+      "Round 1 / Fight / K.O. / <name> wins" from `sound_director.gd`.
+- [ ] Package name and title (**user picks the game's name**): `com.<you>.<game>` can never change after the first
+      Play upload, so it's fixed now.
+
+Session D2: the shell, part 1
+- [ ] Split `main.gd` (922 lines) into fight view + HUD + menu scene. Menus as Godot `Control` scenes.
+- [ ] Title screen (logo text, "press any key/tap"), main menu (Arcade, Versus, Practice, Options).
+- [ ] Character select with portraits and a VS splash. Hamza and Mahnaz from Gemini; ask Gemini for the other four
+      with the spec below (colours must match the rigs: Gemini's Hamza wears a green/orange jacket, the rig doesn't).
+
+Session D3: the shell, part 2
+- [ ] Arcade ladder: 5 CPU fights, rising skill (adaptive CPU stays on), free continues, then an ending card per
+      fighter (one painted image + 3 lines of text; the full story mode stays in Phase 3).
+- [ ] Pause menu with the move list (generated from the character JSON), options (music/sfx volume, touch size),
+      save file in `user://` (settings + which endings you've seen).
+
+Session D4: first-time player and fairness
+- [ ] 60-second tutorial on first launch: move, ATTACK, SPECIAL, SUPER, block (hold away).
+- [ ] Balance outliers, **measured first** (which moves deal the damage): Ali 77 %, Palwasha 68 % down; Hamza 29 %,
+      Bashir 32 % up. Target 40–60 % in `scripts/balance.sh`. Casual check: a masher must not beat HARD.
+
+Session D5: out the door
+- [ ] Release keystore (backed up in two places), signed APK, Windows + Linux builds from `scripts/build_all.sh`.
+- [ ] itch.io page (user makes the account): screenshots, a GIF, "early demo, free, no ads", AI-content disclosure,
+      credits (Gemini art/audio). Upload with `butler`.
+- [ ] 5 playtesters (`docs/TESTERS.md`); fix the top three complaints.
+
+Asset spec for Gemini/ChatGPT requests: portraits 1024x1024, fighter centred, colours from the rig; stage art 16:9,
+at least 2400x1400, flat empty floor across the bottom fifth; music loops cleanly, 60–120 s, stereo; voice one line
+per file, named by what it says. Raw deliveries go in `inbox/<who>/<date>/`.
+
+**After the demo:** Phase 2R below (briefs, weapons for the other five, per-fighter redo), then Phases 3–6, each
+shipped as a demo update. Claude's default answers to the open brief questions are the "I lean to" options written in
+each brief; the user can overrule any of them.
+
 ### Phase 2R: Art and moveset redo (added 2026-12-08, before Phase 3; plan in `docs/REDO_PLAN.md`)
 After playing the Phase 1.5 build the user judged the fighters **cut-and-paste looking** and the **movesets too
 similar**. Phase 2's ◐ marks stay as history, but the six are redone. The 3D route (Flow model sheet → TRELLIS →
@@ -241,9 +291,15 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines.
 
 ## Progress log
-- 2026-12-10 (night) **Next session starts here:** repo cleaned and merged into `main` (prototype, sprite pipeline,
+- 2026-12-10, second session. **Next session starts here: Phase D, session D1** (the Lahore stage first). Done today:
+  repo synced to `main` only (old branches deleted); Claude is the architect and main developer (user's decision),
+  other AIs only supply assets, so `AGENTS.md` was folded back into `CLAUDE.md`; Gemini's first delivery reviewed
+  and stored in `inbox/gemini/2026-12-10/` (stage + 2 portraits good, audio unchecked, its inspector tool rejected);
+  checked the game: 123 tests pass, CPU vs CPU still Ali 77 % … Hamza 29 %. New Phase D (itch.io demo) goes before
+  the rest of 2R. **Needs the user:** the game's name, listening to the announcer clips, an itch.io account.
+- 2026-12-10 (night): repo cleaned and merged into `main` (prototype, sprite pipeline,
   3D pilot, unused roster rigs removed; history keeps them). Outside-eye review in `docs/REVIEW.md`: start with its
-  "What to do next" list. The user may hand the project to Codex / Antigravity: `AGENTS.md` is the shared brief.
+  "What to do next" list.
 - 2026-12-10: 3D pilot = no-go; weapons chosen. Hamza fights with a bamboo kite-catcher's pole (two-handed IK grip,
   outline, swing smear, `weapon` hurtbox). The separately drawn hands were tried and rejected. Tests, soak, audit
   pass; Hamza 29 % CPU vs CPU (28 % before).
