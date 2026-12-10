@@ -1,0 +1,115 @@
+{
+  "character": "hamza",
+  "scale": 0.5,
+  "anchor": [
+    0.5,
+    0.96
+  ],
+  "source": "tools/model_art/render_sprites.py (Phase 2R pilot)",
+  "prefer_over_rig": true,
+  "animations": {
+    "idle": {
+      "fps": 8,
+      "loop": true,
+      "frames": [
+        "idle/0.png",
+        "idle/1.png",
+        "idle/2.png",
+        "idle/3.png",
+        "idle/4.png",
+        "idle/5.png",
+        "idle/6.png",
+        "idle/7.png"
+      ]
+    },
+    "walk": {
+      "fps": 12,
+      "loop": true,
+      "frames": [
+        "walk/0.png",
+        "walk/1.png",
+        "walk/2.png",
+        "walk/3.png",
+        "walk/4.png",
+        "walk/5.png",
+        "walk/6.png",
+        "walk/7.png"
+      ]
+    },
+    "crouch": {
+      "fps": 1,
+      "loop": false,
+      "frames": [
+        "crouch/0.png"
+      ]
+    },
+    "block_stand": {
+      "fps": 1,
+      "loop": false,
+      "frames": [
+        "block_stand/0.png"
+      ]
+    },
+    "jump": {
+      "fps": 1,
+      "loop": false,
+      "frames": [
+        "jump/0.png"
+      ]
+    },
+    "punch": {
+      "fps": 12,
+      "loop": false,
+      "startup": [
+        "punch/startup_0.png",
+        "punch/startup_1.png"
+      ],
+      "active": [
+        "punch/active_0.png"
+      ],
+      "recovery": [
+        "punch/recovery_0.png",
+        "punch/recovery_1.png",
+        "punch/recovery_2.png"
+      ]
+    },
+    "kick": {
+      "fps": 12,
+      "loop": false,
+      "startup": [
+        "kick/startup_0.png",
+        "kick/startup_1.png",
+        "kick/startup_2.png"
+      ],
+      "active": [
+        "kick/active_0.png"
+      ],
+      "recovery": [
+        "kick/recovery_0.png",
+        "kick/recovery_1.png",
+        "kick/recovery_2.png"
+      ]
+    },
+    "hit": {
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        "hit/0.png",
+        "hit/1.png",
+        "hit/2.png"
+      ]
+    },
+    "knockdown": {
+      "fps": 12,
+      "loop": false,
+      "frames": [
+        "knockdown/0.png",
+        "knockdown/1.png",
+        "knockdown/2.png",
+        "knockdown/3.png",
+        "knockdown/4.png",
+        "knockdown/5.png"
+      ]
+    }
+  }
+}

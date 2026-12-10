@@ -105,6 +105,13 @@ the first unchecked item of the current phase and tick boxes when done. Read `RE
 ## Art and moveset redo (Phase 2R, 2026-12-08)
 - **`docs/REDO_PLAN.md`** replaces the cutout rig as the art direction if the Hamza pilot passes: 3D model → toon
   render → sprites through the existing `sprite_set.gd` manifest. Until then the rigs below are what ships.
+- Pilot pipeline (2026-12-10), all Blender scripts in `tools/model_art/`: `rig_model.py <id>` (FK skeleton from
+  hand-placed `joints/<id>.json`; `--grid` renders views to read joints off) → `render_sprites.py <id>` (poses and
+  clips in `clips/<id>.json`, `--poses` = contact sheet for tuning, ~6 s for all clips) → `godot/assets/sprites/<id>/`.
+  TRELLIS meshes are ~200 loose fragments, so bone-heat weights fail: rig_model.py computes distance weights itself.
+  Arms are posed from "hanging straight down" (the A-pose is undone in code). His height renders at 110 world px
+  (= character JSON `height`; the game camera zooms ~1.5x). `"prefer_over_rig": true` in a manifest makes the game
+  draw the sprites instead of the cutout rig; `--sprites=1|2|both|none` overrides per side.
 - Sending builds to testers: `docs/TESTERS.md`. Back up the debug keystore (updates need the same key).
 
 ## Rig art (version 4)

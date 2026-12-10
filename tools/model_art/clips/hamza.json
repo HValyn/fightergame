@@ -1,0 +1,799 @@
+{
+ "poses": {
+  "_doc": "see render_sprites.py docstring for the axes; .L = far side (lead), .R = near side (rear)",
+  "rest": {},
+  "stance": {
+   "hips": [
+    0,
+    0,
+    -20
+   ],
+   "spine": [
+    6,
+    0,
+    0
+   ],
+   "chest": [
+    4,
+    0,
+    0
+   ],
+   "neck": [
+    0,
+    0,
+    8
+   ],
+   "head": [
+    6,
+    0,
+    12
+   ],
+   "thigh.L": [
+    -22,
+    4,
+    0
+   ],
+   "shin.L": [
+    22,
+    0,
+    0
+   ],
+   "thigh.R": [
+    18,
+    -4,
+    0
+   ],
+   "shin.R": [
+    28,
+    0,
+    0
+   ],
+   "foot.R": [
+    -12,
+    0,
+    0
+   ],
+   "upper_arm.L": [
+    -50,
+    -8,
+    0
+   ],
+   "forearm.L": [
+    -100,
+    0,
+    0
+   ],
+   "hand.L": [
+    -10,
+    0,
+    0
+   ],
+   "upper_arm.R": [
+    -10,
+    6,
+    0
+   ],
+   "forearm.R": [
+    -115,
+    0,
+    0
+   ],
+   "hand.R": [
+    -10,
+    0,
+    0
+   ]
+  },
+  "stance_b": {
+   "base": "stance",
+   "spine": [
+    9,
+    0,
+    0
+   ],
+   "chest": [
+    6,
+    0,
+    0
+   ],
+   "shin.L": [
+    27,
+    0,
+    0
+   ],
+   "thigh.L": [
+    -24,
+    4,
+    0
+   ],
+   "shin.R": [
+    33,
+    0,
+    0
+   ],
+   "upper_arm.L": [
+    -46,
+    -8,
+    0
+   ],
+   "upper_arm.R": [
+    -17,
+    6,
+    0
+   ]
+  },
+  "step_a": {
+   "base": "stance",
+   "thigh.R": [
+    -5,
+    -4,
+    0
+   ],
+   "shin.R": [
+    45,
+    0,
+    0
+   ],
+   "foot.R": [
+    0,
+    0,
+    0
+   ],
+   "thigh.L": [
+    -12,
+    4,
+    0
+   ],
+   "shin.L": [
+    12,
+    0,
+    0
+   ]
+  },
+  "step_b": {
+   "base": "stance",
+   "thigh.L": [
+    -35,
+    4,
+    0
+   ],
+   "shin.L": [
+    35,
+    0,
+    0
+   ],
+   "thigh.R": [
+    10,
+    -4,
+    0
+   ],
+   "shin.R": [
+    18,
+    0,
+    0
+   ]
+  },
+  "crouch": {
+   "base": "stance",
+   "hips": [
+    10,
+    0,
+    -20
+   ],
+   "spine": [
+    14,
+    0,
+    0
+   ],
+   "thigh.L": [
+    -75,
+    6,
+    0
+   ],
+   "shin.L": [
+    110,
+    0,
+    0
+   ],
+   "foot.L": [
+    -30,
+    0,
+    0
+   ],
+   "thigh.R": [
+    -30,
+    -6,
+    0
+   ],
+   "shin.R": [
+    110,
+    0,
+    0
+   ],
+   "foot.R": [
+    -50,
+    0,
+    0
+   ]
+  },
+  "jump": {
+   "base": "stance",
+   "thigh.L": [
+    -70,
+    4,
+    0
+   ],
+   "shin.L": [
+    100,
+    0,
+    0
+   ],
+   "thigh.R": [
+    -35,
+    -4,
+    0
+   ],
+   "shin.R": [
+    95,
+    0,
+    0
+   ],
+   "foot.R": [
+    -20,
+    0,
+    0
+   ],
+   "upper_arm.L": [
+    -70,
+    -8,
+    0
+   ],
+   "upper_arm.R": [
+    -45,
+    6,
+    0
+   ]
+  },
+  "block": {
+   "base": "stance",
+   "spine": [
+    -4,
+    0,
+    0
+   ],
+   "chest": [
+    0,
+    0,
+    15
+   ],
+   "head": [
+    14,
+    0,
+    0
+   ],
+   "upper_arm.L": [
+    -35,
+    -18,
+    0
+   ],
+   "forearm.L": [
+    -135,
+    0,
+    0
+   ],
+   "upper_arm.R": [
+    -35,
+    18,
+    0
+   ],
+   "forearm.R": [
+    -140,
+    0,
+    0
+   ]
+  },
+  "jab_wind": {
+   "base": "stance",
+   "chest": [
+    4,
+    0,
+    8
+   ],
+   "upper_arm.L": [
+    -40,
+    -8,
+    0
+   ],
+   "forearm.L": [
+    -120,
+    0,
+    0
+   ]
+  },
+  "jab_hit": {
+   "base": "stance",
+   "hips": [
+    0,
+    0,
+    -30
+   ],
+   "spine": [
+    10,
+    0,
+    -5
+   ],
+   "chest": [
+    6,
+    0,
+    -15
+   ],
+   "head": [
+    6,
+    0,
+    30
+   ],
+   "thigh.L": [
+    -28,
+    4,
+    0
+   ],
+   "shin.L": [
+    24,
+    0,
+    0
+   ],
+   "upper_arm.L": [
+    -88,
+    -33,
+    0
+   ],
+   "forearm.L": [
+    -4,
+    0,
+    0
+   ],
+   "hand.L": [
+    0,
+    0,
+    0
+   ]
+  },
+  "kick_chamber": {
+   "base": "stance",
+   "spine": [
+    -6,
+    0,
+    0
+   ],
+   "chest": [
+    -4,
+    0,
+    0
+   ],
+   "thigh.L": [
+    -5,
+    4,
+    0
+   ],
+   "shin.L": [
+    8,
+    0,
+    0
+   ],
+   "thigh.R": [
+    -85,
+    -6,
+    0
+   ],
+   "shin.R": [
+    105,
+    0,
+    0
+   ],
+   "foot.R": [
+    20,
+    0,
+    0
+   ],
+   "upper_arm.R": [
+    10,
+    6,
+    0
+   ],
+   "forearm.R": [
+    -100,
+    0,
+    0
+   ]
+  },
+  "kick_hit": {
+   "base": "kick_chamber",
+   "spine": [
+    -18,
+    0,
+    0
+   ],
+   "chest": [
+    -6,
+    0,
+    0
+   ],
+   "head": [
+    18,
+    0,
+    12
+   ],
+   "thigh.R": [
+    -92,
+    -6,
+    0
+   ],
+   "shin.R": [
+    4,
+    0,
+    0
+   ],
+   "foot.R": [
+    30,
+    0,
+    0
+   ],
+   "upper_arm.R": [
+    25,
+    6,
+    0
+   ],
+   "forearm.R": [
+    -80,
+    0,
+    0
+   ]
+  },
+  "hit": {
+   "base": "stance",
+   "spine": [
+    -14,
+    0,
+    0
+   ],
+   "chest": [
+    -10,
+    0,
+    10
+   ],
+   "neck": [
+    -10,
+    0,
+    8
+   ],
+   "head": [
+    -20,
+    0,
+    12
+   ],
+   "upper_arm.L": [
+    -25,
+    2,
+    0
+   ],
+   "forearm.L": [
+    -70,
+    0,
+    0
+   ],
+   "upper_arm.R": [
+    -5,
+    -2,
+    0
+   ],
+   "forearm.R": [
+    -70,
+    0,
+    0
+   ],
+   "thigh.R": [
+    25,
+    -4,
+    0
+   ],
+   "thigh.L": [
+    -15,
+    4,
+    0
+   ]
+  },
+  "fall": {
+   "base": "hit",
+   "hips": [
+    -45,
+    0,
+    -15
+   ],
+   "spine": [
+    -10,
+    0,
+    0
+   ],
+   "thigh.L": [
+    -60,
+    4,
+    0
+   ],
+   "shin.L": [
+    40,
+    0,
+    0
+   ],
+   "thigh.R": [
+    -35,
+    -4,
+    0
+   ],
+   "shin.R": [
+    50,
+    0,
+    0
+   ],
+   "upper_arm.L": [
+    -60,
+    12,
+    0
+   ],
+   "upper_arm.R": [
+    -50,
+    -12,
+    0
+   ]
+  },
+  "down": {
+   "hips": [
+    -88,
+    0,
+    -10
+   ],
+   "spine": [
+    -2,
+    0,
+    0
+   ],
+   "head": [
+    10,
+    0,
+    20
+   ],
+   "thigh.L": [
+    -20,
+    6,
+    0
+   ],
+   "shin.L": [
+    35,
+    0,
+    0
+   ],
+   "thigh.R": [
+    -8,
+    -6,
+    0
+   ],
+   "shin.R": [
+    10,
+    0,
+    0
+   ],
+   "upper_arm.L": [
+    -10,
+    -28,
+    0
+   ],
+   "forearm.L": [
+    -20,
+    0,
+    0
+   ],
+   "upper_arm.R": [
+    -5,
+    28,
+    0
+   ],
+   "forearm.R": [
+    -30,
+    0,
+    0
+   ]
+  }
+ },
+ "clips": {
+  "idle": {
+   "keys": [
+    [
+     0,
+     "stance"
+    ],
+    [
+     0.5,
+     "stance_b"
+    ]
+   ],
+   "frames": 8,
+   "fps": 8,
+   "loop": true
+  },
+  "walk": {
+   "keys": [
+    [
+     0,
+     "stance"
+    ],
+    [
+     0.25,
+     "step_a"
+    ],
+    [
+     0.5,
+     "stance"
+    ],
+    [
+     0.75,
+     "step_b"
+    ]
+   ],
+   "frames": 8,
+   "fps": 12,
+   "loop": true
+  },
+  "crouch": {
+   "keys": [
+    [
+     0,
+     "crouch"
+    ]
+   ],
+   "frames": 1,
+   "fps": 1
+  },
+  "block_stand": {
+   "keys": [
+    [
+     0,
+     "block"
+    ]
+   ],
+   "frames": 1,
+   "fps": 1
+  },
+  "jump": {
+   "keys": [
+    [
+     0,
+     "jump"
+    ]
+   ],
+   "frames": 1,
+   "fps": 1,
+   "air": true
+  },
+  "punch": {
+   "startup": {
+    "keys": [
+     [
+      0,
+      "stance"
+     ],
+     [
+      1,
+      "jab_wind"
+     ]
+    ],
+    "frames": 2
+   },
+   "active": {
+    "keys": [
+     [
+      0,
+      "jab_wind"
+     ],
+     [
+      0.5,
+      "jab_hit"
+     ]
+    ],
+    "frames": 1
+   },
+   "recovery": {
+    "keys": [
+     [
+      0,
+      "jab_hit"
+     ],
+     [
+      1,
+      "stance"
+     ]
+    ],
+    "frames": 3
+   }
+  },
+  "kick": {
+   "startup": {
+    "keys": [
+     [
+      0,
+      "stance"
+     ],
+     [
+      1,
+      "kick_chamber"
+     ]
+    ],
+    "frames": 3
+   },
+   "active": {
+    "keys": [
+     [
+      0,
+      "kick_chamber"
+     ],
+     [
+      0.5,
+      "kick_hit"
+     ]
+    ],
+    "frames": 1
+   },
+   "recovery": {
+    "keys": [
+     [
+      0,
+      "kick_hit"
+     ],
+     [
+      0.5,
+      "kick_chamber"
+     ],
+     [
+      1,
+      "stance"
+     ]
+    ],
+    "frames": 3
+   }
+  },
+  "hit": {
+   "keys": [
+    [
+     0,
+     "hit"
+    ],
+    [
+     1,
+     "stance"
+    ]
+   ],
+   "frames": 3,
+   "fps": 12
+  },
+  "knockdown": {
+   "keys": [
+    [
+     0,
+     "hit"
+    ],
+    [
+     0.3,
+     "fall"
+    ],
+    [
+     0.6,
+     "down"
+    ],
+    [
+     1,
+     "down"
+    ]
+   ],
+   "frames": 6,
+   "fps": 12
+  }
+ }
+}

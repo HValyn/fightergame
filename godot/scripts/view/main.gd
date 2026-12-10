@@ -135,9 +135,11 @@ func _ready() -> void:
 # ---------------------------------------------------------------------------
 func start_match() -> void:
 	sound.play("menu_select")
-	var p1_id: String = char_ids[sel["fighter"]]
+	var p1_id: String = args.get("p1", char_ids[sel["fighter"]])
 	var p2_id: String
-	if sel["opponent"] == 0:
+	if args.has("p2"):
+		p2_id = args["p2"]
+	elif sel["opponent"] == 0:
 		var others := char_ids.filter(func(i): return i != p1_id)
 		p2_id = others.pick_random() if not others.is_empty() else p1_id
 	else:
@@ -342,16 +344,23 @@ func _adapt_session() -> void:
 func _record_ghosts() -> void:
 	for f in sim.fighters():
 		var rig := FighterRig.for_character(f.character.id)
-		if rig == null:
+		var sprites: SpriteSet = SpriteSet.for_character(f.character.id) if _draws_sprites(f) else null
+		if rig == null and sprites == null:
 			continue
 		var trail: Array = ghosts.get(f, [])
 		var showy := f.state == FT.State.DASH_FORWARD or f.state == FT.State.DASH_BACKWARD \
 			or (f.in_attack and f.current_attack != null and f.current_attack.is_special())
 		if sim.frame % 2 == 0:
 			if showy:
-				var pose := RigPoses.pose_for(f, rig.id, _pose_context(f))
-				rig.add_cloth_sway(pose, f)
-				trail.append({"pose": pose, "pos": Vector2(f.pos_x, f.pos_y), "facing": f.facing})
+				var g := {"pos": Vector2(f.pos_x, f.pos_y), "facing": f.facing}
+				if sprites:
+					g["tex"] = sprites.pick(f, tick)
+				else:
+					var pose := RigPoses.pose_for(f, rig.id, _pose_context(f))
+					rig.add_cloth_sway(pose, f)
+					g["pose"] = pose
+				if g.has("pose") or g["tex"] != null:
+					trail.append(g)
 				if trail.size() > 4:
 					trail.pop_front()
 			elif not trail.is_empty():
@@ -566,7 +575,8 @@ func _draw_background() -> void:
 
 func _draw_fighter(f: FighterSim, rx: float) -> void:
 	# art fallback order: cutout rig -> generated sprites -> procedural placeholder
-	var rig := FighterRig.for_character(f.character.id)
+	var sprites := SpriteSet.for_character(f.character.id)
+	var rig: FighterRig = null if _draws_sprites(f) else FighterRig.for_character(f.character.id)
 	if rig:
 		cv.draw_set_transform(Vector2(rx, FT.GROUND_Y + 2), 0, Vector2(1, 0.25))
 		cv.draw_circle(Vector2.ZERO, f.character.width * 0.7, Color(0, 0, 0, 0.35))
@@ -577,7 +587,6 @@ func _draw_fighter(f: FighterSim, rx: float) -> void:
 			ctx["hide"] = [props["projectile"]]          # it's in the air, not on the hip
 		rig.draw(cv, f, rx, ctx)
 		return
-	var sprites := SpriteSet.for_character(f.character.id)
 	var tex: Texture2D = sprites.pick(f, tick) if sprites else null
 	if tex == null:
 		FighterDrawer.draw(cv, f, tick, rx)
@@ -591,15 +600,34 @@ func _draw_fighter(f: FighterSim, rx: float) -> void:
 	cv.draw_set_transform(Vector2.ZERO)
 
 
+## True if this fighter is drawn from its sprite set instead of the cutout rig. A manifest with "prefer_over_rig"
+## (Phase 2R pilot) skips the rig; --sprites=1|2|both forces sprites on that side, --sprites=none forces the rig
+## everywhere (side-by-side comparisons).
+func _draws_sprites(f: FighterSim) -> bool:
+	var sprites := SpriteSet.for_character(f.character.id)
+	if sprites == null:
+		return false
+	if not args.has("sprites"):
+		return sprites.prefer_over_rig
+	return args["sprites"] in ["1" if f == sim.f1 else "2", "both"]
+
+
 func _draw_ghosts(f: FighterSim) -> void:
 	var trail: Array = ghosts.get(f, [])
 	if trail.is_empty():
 		return
-	var rig := FighterRig.for_character(f.character.id)
 	var col := f.character.color("accent", Color.WHITE).lightened(0.3)
 	for i in trail.size():
 		var g: Dictionary = trail[i]
-		rig.draw_pose(cv, g["pose"], g["pos"], g["facing"], Color(col, 0.10 + 0.07 * i))
+		var c := Color(col, 0.10 + 0.07 * i)
+		if g.has("tex"):        # sprite frame (Phase 2R)
+			var sprites := SpriteSet.for_character(f.character.id)
+			var tex: Texture2D = g["tex"]
+			cv.draw_set_transform(g["pos"], 0, Vector2(sprites.scale * g["facing"], sprites.scale))
+			cv.draw_texture(tex, -sprites.anchor * tex.get_size(), c)
+			cv.draw_set_transform(Vector2.ZERO)
+		else:
+			FighterRig.for_character(f.character.id).draw_pose(cv, g["pose"], g["pos"], g["facing"], c)
 
 
 ## Round intro / result for the rig's intro, victory and defeat poses.

@@ -10,7 +10,8 @@
 ##     "attack:ryokan_lp_high": {"startup": [..], "active": [..], "recovery": [..]},
 ##     "projectile": {"frames": [..], "fps": 12, "loop": true}
 ##   },
-##   "portrait": "portrait.png"
+##   "portrait": "portrait.png",
+##   "prefer_over_rig": true       # optional: draw these sprites even if the fighter has a cutout rig
 ## }
 ## Frames face RIGHT; the view mirrors them for left-facing fighters.
 ## Any animation may be missing: pick() falls back down a chain and finally
@@ -27,6 +28,7 @@ var scale := 1.0
 var anchor := Vector2(0.5, 1.0)
 var anims: Dictionary = {}           # key -> {frames|startup|active|recovery: [Texture2D], fps, loop}
 var portrait: Texture2D = null
+var prefer_over_rig := false         # Phase 2R pilot: the 3D-rendered sprites replace the cutout rig
 
 
 static func for_character(id: String) -> SpriteSet:
@@ -52,6 +54,7 @@ static func clear_cache() -> void:
 func _load(id: String, d: Dictionary) -> void:
 	char_id = id
 	scale = float(d.get("scale", 1.0))
+	prefer_over_rig = bool(d.get("prefer_over_rig", false))
 	var a: Array = d.get("anchor", [0.5, 1.0])
 	anchor = Vector2(a[0], a[1])
 	var base := "%s/%s/" % [ROOT, id]

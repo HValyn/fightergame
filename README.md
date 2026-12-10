@@ -36,6 +36,8 @@ scripts/run_godot_tests.sh headless test runner
 godot --path godot                      # play (or open godot/project.godot in the editor and press F5)
 godot --path godot -- --touch           # desktop with the on-screen touch controls (mouse = finger)
 godot --path godot -- --autoplay        # CPU vs CPU demo; add --mode=0 for VS CPU, --seed=N to fix the AI, --hitboxes
+                                        # --p1=hamza --p2=sana pick fighters; --sprites=1|2|both|none forces the
+                                        # Phase 2R sprites (or the cutout rig) per side, for side-by-sides
 ```
 
 **Controls** (simple controls, the only scheme for players since 2026-12-08): player 1 arrows move/jump/crouch ·

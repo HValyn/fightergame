@@ -55,7 +55,11 @@ The open question the pilot answers is quality: does image-to-3D give a fighter 
 Pakistani clothes, after a toon render? If it doesn't, don't go further down this route.
 
 ### Pilot first (1–2 sessions), then decide
-Status 2026-12-09: model sheet done; image-to-3D running via `tools/model_art/run_pilot.sh` (TRELLIS, multi-view).
+Status 2026-12-10: **pilot built, waiting for the user's verdict.** Model (TRELLIS) → `rig_model.py` (FK skeleton,
+distance weights) → `render_sprites.py` (hand-keyed poses in `clips/hamza.json`, toon render) → 9 animations in
+`godot/assets/sprites/hamza/` with `"prefer_over_rig": true`, so the debug APK shows the new Hamza. Screenshots in
+`docs/pilot/`. Seen so far: consistent volume and real motion; weak spots are the face (TRELLIS gives a flat one)
+and slightly yellow skin. Clips are hand-keyed for now (Mixamo/phone mocap would be the next quality step).
 Hamza only: model, rig, 6 clips (idle, walk, jab, kick, hit, knockdown), toon render, in-game. Output: a side-by-side
 screenshot of old rig vs new sprites on the phone resolution, and an APK to play. **The user decides go / no-go.**
 
