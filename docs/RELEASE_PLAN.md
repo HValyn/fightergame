@@ -237,6 +237,12 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines from `docs/STRATEGY.md`.
 
 ## Progress log
+- 2026-12-10 (later): the user fixed the model sheet (front.jpg had been the side view). Re-ran TRELLIS: 3 views put
+  the red cloth on both wrists (the back view has it on the other arm), front+side too; **front only** gave the
+  cleanest model and face (`make_model.py --views front --tag f1`, now `hamza_raw.glb`; v1 kept as
+  `hamza_raw_v1.glb`). New joints, hair-top grey patch painted out in the shader, sprites + APK rebuilt,
+  `docs/pilot/` refreshed (incl. `hamza_face_v1_vs_v2.png`). Cloth is on his LEFT wrist in the new front image
+  (roster says right forearm): ask the user. Still waiting for go / no-go.
 - 2026-12-10: pilot steps 1–6 pass; `models/hamza/hamza_raw.glb` + `preview/sheet.png` (shape and costume match the
   sheet; faceted surface, rough hair/hands). The numpy<2 pin had been undone by utils3d pulling plyfile>=1.1:
   `run_pilot.sh` now pins `plyfile<1.1` and installs utils3d `--no-deps`. Note: `model_raw/hamza/side.jpg` is a copy

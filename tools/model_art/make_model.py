@@ -28,10 +28,10 @@ VIEWS = ("front", "side", "back")
 MIN_FREE_MB = 13000
 
 
-def find_views(fighter: str, front_only: bool) -> list[Path]:
+def find_views(fighter: str, views: tuple) -> list[Path]:
     raw = HERE / "model_raw" / fighter
     found = []
-    for view in VIEWS[:1] if front_only else VIEWS:
+    for view in views:
         for ext in ("png", "jpg", "jpeg", "webp"):
             p = raw / f"{view}.{ext}"
             if p.exists():
@@ -62,11 +62,14 @@ def main() -> None:
     ap.add_argument("fighter")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--front-only", action="store_true", help="ignore side/back views")
+    ap.add_argument("--views", default=",".join(VIEWS),
+                    help="comma list of views to use, e.g. front,side (leave out one that disagrees)")
+    ap.add_argument("--tag", default="", help="write <id>_raw_<tag>.glb instead of <id>_raw.glb (try variants)")
     ap.add_argument("--texture", type=int, default=2048, help="texture size of the GLB")
     ap.add_argument("--wait", type=int, default=3600, help="seconds to wait for a free GPU")
     args = ap.parse_args()
 
-    views = find_views(args.fighter, args.front_only)
+    views = find_views(args.fighter, ("front",) if args.front_only else tuple(args.views.split(",")))
     out_dir = HERE / "models" / args.fighter
     out_dir.mkdir(parents=True, exist_ok=True)
     wait_for_gpu(args.wait)
@@ -97,7 +100,7 @@ def main() -> None:
 
     glb = postprocessing_utils.to_glb(outputs["gaussian"][0], outputs["mesh"][0],
                                       simplify=0.9, texture_size=args.texture)
-    path = out_dir / f"{args.fighter}_raw.glb"
+    path = out_dir / (f"{args.fighter}_raw_{args.tag}.glb" if args.tag else f"{args.fighter}_raw.glb")
     glb.export(path)
     print("wrote", path)
 

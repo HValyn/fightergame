@@ -147,6 +147,9 @@ def bind(obj: bpy.types.Object, rig: bpy.types.Object) -> None:
         g = obj.vertex_groups.new(name=b.name)
         for i in np.nonzero(w[:, j])[0]:
             g.add([int(i)], float(w[i, j]), "REPLACE")
+    # rest-pose height per vertex, for shader fixes keyed to body regions (render_sprites.py: hair top patch)
+    attr = me.attributes.new("rest_z", "FLOAT", "POINT")
+    attr.data.foreach_set("value", co[:, 2].astype(np.float32))
     obj.parent = rig
     am = obj.modifiers.new("armature", "ARMATURE")
     am.object = rig

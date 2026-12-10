@@ -112,6 +112,8 @@ the first unchecked item of the current phase and tick boxes when done. Read `RE
   Arms are posed from "hanging straight down" (the A-pose is undone in code). His height renders at 110 world px
   (= character JSON `height`; the game camera zooms ~1.5x). `"prefer_over_rig": true` in a manifest makes the game
   draw the sprites instead of the cutout rig; `--sprites=1|2|both|none` overrides per side.
+  TRELLIS: views that disagree (a prop on different arms) get merged into both; `make_model.py --views front
+  --tag x` tries variants. Front-only gave Hamza's best model. Shader colours are linear (mid-grey ~0.1).
 - Sending builds to testers: `docs/TESTERS.md`. Back up the debug keystore (updates need the same key).
 
 ## Rig art (version 4)

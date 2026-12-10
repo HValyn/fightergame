@@ -45,6 +45,7 @@ SUPERSAMPLE = 2
 CAM_YAW = float(argv[argv.index("--yaw") + 1]) if "--yaw" in argv else 20.0   # from pure side toward his front
 OUTLINE = 0.0035             # ink width, model units
 GROUND_Z = -0.5              # his soles at rest
+HAIR_TOP_Z = 0.46            # above this rest height, bright texels are a TRELLIS glitch: paint them hair-dark
 
 
 def setup_scene() -> tuple:
@@ -87,7 +88,29 @@ def setup_scene() -> tuple:
     emit = nt.nodes.new("ShaderNodeEmission")
     nt.links.new(diff.outputs["BSDF"], s2r.inputs["Shader"])
     nt.links.new(s2r.outputs["Color"], ramp.inputs["Fac"])
-    nt.links.new(tex.outputs["Color"], mix.inputs["A"])
+    # hair-top fix: rest_z (rig_model.py) above HAIR_TOP_Z and a bright texel -> near black
+    rz = nt.nodes.new("ShaderNodeAttribute")
+    rz.attribute_name = "rest_z"
+    above = nt.nodes.new("ShaderNodeMath")
+    above.operation = "GREATER_THAN"
+    above.inputs[1].default_value = HAIR_TOP_Z
+    bw = nt.nodes.new("ShaderNodeRGBToBW")
+    bright = nt.nodes.new("ShaderNodeMath")
+    bright.operation = "GREATER_THAN"
+    bright.inputs[1].default_value = 0.035     # linear colour: hair is ~0.01, the grey patch ~0.1
+    both = nt.nodes.new("ShaderNodeMath")
+    both.operation = "MULTIPLY"
+    fix = nt.nodes.new("ShaderNodeMix")
+    fix.data_type = "RGBA"
+    fix.inputs["B"].default_value = (0.035, 0.03, 0.035, 1)
+    nt.links.new(rz.outputs["Fac"], above.inputs[0])
+    nt.links.new(tex.outputs["Color"], bw.inputs["Color"])
+    nt.links.new(bw.outputs["Val"], bright.inputs[0])
+    nt.links.new(above.outputs["Value"], both.inputs[0])
+    nt.links.new(bright.outputs["Value"], both.inputs[1])
+    nt.links.new(both.outputs["Value"], fix.inputs["Factor"])
+    nt.links.new(tex.outputs["Color"], fix.inputs["A"])
+    nt.links.new(fix.outputs["Result"], mix.inputs["A"])
     nt.links.new(ramp.outputs["Color"], mix.inputs["B"])
     nt.links.new(mix.outputs["Result"], emit.inputs["Color"])
     nt.links.new(emit.outputs["Emission"], out.inputs["Surface"])
