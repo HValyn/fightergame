@@ -6,7 +6,7 @@
     0.96
   ],
   "source": "tools/model_art/render_sprites.py (Phase 2R pilot)",
-  "prefer_over_rig": true,
+  "prefer_over_rig": false,
   "animations": {
     "idle": {
       "fps": 8,

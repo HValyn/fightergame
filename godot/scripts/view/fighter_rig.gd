@@ -14,6 +14,13 @@ const UP_BONES := ["chest", "head"]    # bones pointing up the body: "forward" i
 const CLOTH_WORDS := ["hem", "skirt", "panel", "kameez", "ghagra", "chadar", "shawl", "tail", "braid", "ponytail",
 	"sash", "dupatta", "drape", "shalwar"]
 
+## Far limbs are lit as if in shadow: a cool multiply instead of a plain darkening (which read as a brown glove).
+const FAR_SHADE := Color(0.56, 0.6, 0.74)
+## One ink line around the whole assembled fighter, so the seams between parts don't each get an edge.
+const OUTLINE_COLOR := Color(0.08, 0.06, 0.07)
+const OUTLINE_PX := 1.6                # world px at zoom 1
+static var outline := true
+
 static var _by_char: Dictionary = {}   # character id (moveset) -> FighterRig or null
 
 var id := ""
@@ -30,6 +37,12 @@ var draw_order: PackedInt32Array = []
 var index: Dictionary = {}             # bone name -> index
 var rest_ankle_y := 0.0                # near ankle height in the rest pose (texture px, negative = above ground)
 var cloth: PackedInt32Array = []       # indices of cloth bones (CLOTH_WORDS)
+var rest_angle: PackedFloat32Array = [] # radians added to a bone's rotation (a held weapon lines up with the grip)
+## Alternative drawings per part (tools/rig_art/extras.py): "hand" -> skin name -> {tex, offset, length, grip}.
+## A pose picks one with "near_hand_skin" / "far_hand_skin".
+var skins: Dictionary = {}
+var weapon := -1                       # bone index of the held weapon, or -1
+var weapon_back := 0.0                 # texture px of weapon behind the grip
 
 
 ## The rig whose rig.json names this character as its moveset, or null.
@@ -80,6 +93,10 @@ static func from_dict(rig_id: String, d: Dictionary) -> FighterRig:
 		var o: Array = b.get("offset", [0, 0])
 		r.offset.append(Vector2(float(o[0]), float(o[1])))
 		r.tint.append(float(b.get("tint", 1.0)))
+		r.rest_angle.append(deg_to_rad(float(b.get("rest_angle", 0.0))))
+		if b.get("weapon", false):
+			r.weapon = i
+			r.weapon_back = float(b.get("back", 0.0))
 		var plain := name.trim_prefix("near_").trim_prefix("far_")
 		r.sense.append(1.0 if plain in UP_BONES else -1.0)
 		var t: Texture2D = null
@@ -90,6 +107,17 @@ static func from_dict(rig_id: String, d: Dictionary) -> FighterRig:
 			if name.contains(w):
 				r.cloth.append(i)
 				break
+	var sk: Dictionary = d.get("skins", {})
+	for part: String in sk:
+		var by_name := {}
+		for skin: String in sk[part]:
+			var e: Dictionary = sk[part][skin]
+			var o2: Array = e.get("offset", [0, 0])
+			var g: Array = e.get("grip", [0, 0])
+			by_name[skin] = {"tex": SpriteSet._tex("%s/%s/%s" % [ROOT, rig_id, str(e["texture"])]),
+				"offset": Vector2(float(o2[0]), float(o2[1])), "length": float(e.get("length", 0.0)),
+				"grip": Vector2(float(g[0]), float(g[1])), "grip_angle": deg_to_rad(float(e.get("grip_angle", 0.0)))}
+		r.skins[part] = by_name
 	var order := range(r.names.size())
 	var zs: Array = bones.map(func(b: Dictionary) -> int: return int(b.get("z", 0)))
 	order.sort_custom(func(a: int, b: int) -> bool: return zs[a] < zs[b] or (zs[a] == zs[b] and a < b))
@@ -105,15 +133,23 @@ func pose_transforms(pose: Dictionary) -> Array[Transform2D]:
 	xf.resize(n)
 	var abs_rot := PackedFloat32Array()
 	abs_rot.resize(n)
+	var aim := weapon >= 0 and pose.has("pole_aim")
+	var hand_i := parent[weapon] if weapon >= 0 else -1
 	for i in n:
-		var rot := deg_to_rad(float(pose.get(names[i], 0.0))) * sense[i]
+		var rot := deg_to_rad(float(pose.get(names[i], 0.0))) * sense[i] + rest_angle[i]
 		if i == 0:
 			rot += deg_to_rad(float(pose.get("root_angle", 0.0)))
 		elif names[i].ends_with("_foot") and not pose.has(names[i]):
 			rot = -abs_rot[parent[i]]       # keep feet level with the ground
+		elif aim and i == hand_i:
+			# the weapon's direction is posed directly ("pole_aim": degrees above horizontal-forward); the hand
+			# turns with it so the grip stays as drawn
+			rot = aim_rotation(float(pose["pole_aim"])) - rest_angle[weapon] - abs_rot[parent[i]]
 		abs_rot[i] = rot + (abs_rot[parent[i]] if parent[i] >= 0 else 0.0)
 		var local := Transform2D(rot, rest_pos[i])
 		xf[i] = xf[parent[i]] * local if parent[i] >= 0 else local
+	if weapon >= 0 and pose.has("far_grip"):
+		_far_hand_on_weapon(xf, float(pose["far_grip"]))
 	var plant: String = pose.get("plant", "feet")
 	var dy := 0.0
 	if plant == "feet" and index.has("near_foot") and index.has("far_foot"):
@@ -126,6 +162,48 @@ func pose_transforms(pose: Dictionary) -> Array[Transform2D]:
 		for i in n:
 			xf[i] = shift * xf[i]
 	return xf
+
+
+## Godot rotation that points a bone's +y axis at `deg` above horizontal-forward.
+static func aim_rotation(deg: float) -> float:
+	var a := deg_to_rad(deg)
+	return atan2(-cos(a), -sin(a))
+
+
+## Two-bone IK: put the far hand's grip on the weapon, `along` texture px from the near grip (+ = toward the tip).
+## The far hand is turned to lie along the weapon; the elbow bends downward. Out of reach = the arm stretches toward it.
+func _far_hand_on_weapon(xf: Array[Transform2D], along: float) -> void:
+	var ua: int = index.get("far_upper_arm", -1)
+	var fa: int = index.get("far_forearm", -1)
+	var hd: int = index.get("far_hand", -1)
+	if ua < 0 or fa < 0 or hd < 0:
+		return
+	var skin: Dictionary = skins.get("hand", {}).get("grip", {})
+	var grip: Vector2 = skin.get("grip", Vector2.ZERO)
+	var wt := xf[weapon]
+	var target := wt * Vector2(0, along)
+	var hand_rot := wt.get_rotation() - rest_angle[weapon]
+	var wrist := target - grip.rotated(hand_rot)
+	var shoulder := xf[ua].origin
+	var l1 := length[ua]
+	var l2 := length[fa]
+	var to := wrist - shoulder
+	var dist := clampf(to.length(), absf(l1 - l2) + 0.01, l1 + l2 - 0.01)
+	var dir := to.normalized()
+	# law of cosines: angle at the shoulder between the target line and the upper arm
+	var cos_a := clampf((l1 * l1 + dist * dist - l2 * l2) / (2.0 * l1 * dist), -1.0, 1.0)
+	var a := acos(cos_a)
+	var e1 := shoulder + dir.rotated(a) * l1
+	var e2 := shoulder + dir.rotated(-a) * l1
+	var elbow := e1 if e1.y > e2.y else e2
+	var reach := shoulder + dir * dist
+	xf[ua] = Transform2D(_bone_rot(elbow - shoulder), shoulder)
+	xf[fa] = Transform2D(_bone_rot(reach - elbow), elbow)
+	xf[hd] = Transform2D(hand_rot, reach)
+
+
+static func _bone_rot(v: Vector2) -> float:
+	return atan2(-v.x, v.y)
 
 
 func _lowest_point(xf: Array[Transform2D]) -> float:
@@ -169,6 +247,18 @@ func add_cloth_sway(pose: Dictionary, f: FighterSim) -> void:
 			pose[names[i]] = trail * (1.25 if names[i].contains("back") or names[i].contains("tail") else 1.0)
 
 
+## World positions [grip, tip] of the held weapon in this pose, or [] without one.
+func weapon_ends(pose: Dictionary, at: Vector2, facing: int) -> Array[Vector2]:
+	if weapon < 0:
+		return []
+	var xf := pose_transforms(pose)
+	var out: Array[Vector2] = []
+	for local: Vector2 in [Vector2(0, -weapon_back * 0.3), Vector2(0, length[weapon])]:
+		var p := xf[weapon] * local
+		out.append(at + Vector2(p.x * scale * facing, p.y * scale))
+	return out
+
+
 ## Draw one part's texture centred at `at` (world px), e.g. a thrown prop. Returns false if the rig has no such part.
 func draw_part(ci: CanvasItem, bone: String, at: Vector2, angle: float, facing: int, zoom := 1.0) -> bool:
 	var i: int = index.get(bone, -1)
@@ -187,10 +277,56 @@ func draw_pose(ci: CanvasItem, pose: Dictionary, at: Vector2, facing: int, body 
 	var xf := pose_transforms(pose)
 	var s := scale * zoom
 	var base := Transform2D(0.0, Vector2(s * facing, s), 0.0, at)
-	for i in draw_order:
-		if tex[i] == null or (not hide.is_empty() and names[i] in hide):
+	var order := _order_for(pose)
+	var looks: Array = []                 # per bone: [texture, offset] after skins
+	looks.resize(names.size())
+	for i in names.size():
+		looks[i] = _look(i, pose)
+	if outline:
+		# the silhouette in ink, nudged in 8 directions under the parts (modulate black keeps each part's alpha)
+		var ink := Color(OUTLINE_COLOR, OUTLINE_COLOR.a * body.a)
+		var r := OUTLINE_PX * zoom
+		for k in 8:
+			var nudge := Vector2.from_angle(k * PI / 4.0) * r
+			var b2 := Transform2D(0.0, Vector2(s * facing, s), 0.0, at + nudge)
+			for i in order:
+				if looks[i][0] == null or (not hide.is_empty() and names[i] in hide):
+					continue
+				ci.draw_set_transform_matrix(b2 * xf[i])
+				ci.draw_texture(looks[i][0], looks[i][1], ink)
+	for i in order:
+		if looks[i][0] == null or (not hide.is_empty() and names[i] in hide):
 			continue
-		var m := Color(body.r * tint[i], body.g * tint[i], body.b * tint[i], body.a)
+		var shade := Color.WHITE if tint[i] >= 1.0 else Color.WHITE.lerp(FAR_SHADE, clampf((1.0 - tint[i]) / 0.3, 0.0, 1.0))
+		var m := Color(body.r * shade.r, body.g * shade.g, body.b * shade.b, body.a)
 		ci.draw_set_transform_matrix(base * xf[i])
-		ci.draw_texture(tex[i], offset[i], m)
+		ci.draw_texture(looks[i][0], looks[i][1], m)
 	ci.draw_set_transform(Vector2.ZERO)
+
+
+## Texture and offset of bone i in this pose ("<bone>_skin" picks an alternative drawing; a weapon holder's near
+## hand defaults to "grip", and so does the far hand while it holds the weapon).
+func _look(i: int, pose: Dictionary) -> Array:
+	var plain := names[i].trim_prefix("near_").trim_prefix("far_")
+	if skins.has(plain):
+		var skin := str(pose.get(names[i] + "_skin", ""))
+		if skin == "" and weapon >= 0 and (i == parent[weapon] or (names[i] == "far_hand" and pose.has("far_grip"))):
+			skin = "grip"
+		if skins[plain].has(skin):
+			var e: Dictionary = skins[plain][skin]
+			return [e["tex"], e["offset"]]
+	return [tex[i], offset[i]]
+
+
+## Draw order for this pose: a far hand holding the weapon comes round in front, just under the weapon.
+func _order_for(pose: Dictionary) -> PackedInt32Array:
+	if weapon < 0 or not pose.has("far_grip") or not index.has("far_hand"):
+		return draw_order
+	var fh: int = index["far_hand"]
+	var out := PackedInt32Array()
+	for i in draw_order:
+		if i == weapon:
+			out.append(fh)
+		if i != fh:
+			out.append(i)
+	return out

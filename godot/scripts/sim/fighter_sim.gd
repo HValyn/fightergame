@@ -708,6 +708,14 @@ func _update_boxes() -> void:
 	hurtboxes.append(Box.new(x - w / 2 + 5, int(pos_y) - h + 5, w - 10, h - 5))
 	var hr := character.head_radius
 	hurtboxes.append(Box.new(x - hr, int(pos_y) - h - hr * 2, hr * 2, hr * 2))
+	# A weapon strike ("weapon" property) can be hit on the weapon while it's out: active and recovery frames get
+	# a hurtbox over the near 80 % of the hitbox, so long pokes can be whiff-punished.
+	if in_attack and current_attack and current_attack.has("weapon") \
+			and (state == FT.State.ATTACK_ACTIVE or state == FT.State.ATTACK_RECOVERY):
+		var ab := calculate_attack_hitbox()
+		var ww := int(ab.w * 0.8)
+		var wx := ab.x if facing == 1 else ab.x + ab.w - ww
+		hurtboxes.append(Box.new(wx, ab.y, ww, ab.h))
 	pushbox = Box.new(x - w / 2, int(pos_y) - h, w, h)
 
 

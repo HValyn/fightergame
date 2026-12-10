@@ -328,6 +328,8 @@ def build_fighter(roster: dict, f: R.Fighter, out_root: Path = OUT_ROOT) -> bool
     side_by_side(render_rest(bones, parts), R.raw_file(f, "reference")).save(rig_dir / "_assembled.png")
     print(f"{f.id}: {len(bones)} bones, sheet scale {k:.3f}, height {height:.0f} -> {C._rel(out)}/rig.json, "
           f"check {C._rel(rig_dir / '_assembled.png')}")
+    import extras  # alternative hands and a held weapon (rigs/<id>/extras.json), added on top of the sheet parts
+    extras.apply(f.id)
     return True
 
 

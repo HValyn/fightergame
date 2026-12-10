@@ -55,7 +55,12 @@ The open question the pilot answers is quality: does image-to-3D give a fighter 
 Pakistani clothes, after a toon render? If it doesn't, don't go further down this route.
 
 ### Pilot first (1–2 sessions), then decide
-Status 2026-12-10: **pilot built, waiting for the user's verdict.** Model (TRELLIS) → `rig_model.py` (FK skeleton,
+**Verdict 2026-12-10: NO-GO.** The user played it on PC: the cutouts feel more personal; the 3D Hamza lost the
+illustrated character (TRELLIS gives a generic, soft model) and the hand-keyed motion was no better than the rig.
+The experiment is kept in git (`tools/model_art/`, `godot/assets/sprites/hamza/`, now `"prefer_over_rig": false`;
+`--sprites=1` still shows it). The art direction is back to the cutout rig, polished: see "Cutout polish pilot" below.
+
+Pilot status before the verdict: Model (TRELLIS) → `rig_model.py` (FK skeleton,
 distance weights) → `render_sprites.py` (hand-keyed poses in `clips/hamza.json`, toon render) → 9 animations in
 `godot/assets/sprites/hamza/` with `"prefer_over_rig": true`, so the debug APK shows the new Hamza. Screenshots in
 `docs/pilot/`. Seen so far: consistent volume and real motion; weak spots are the face (TRELLIS gives a flat one)
@@ -70,6 +75,22 @@ screenshot of old rig vs new sprites on the phone resolution, and an APK to play
   classic fighting games), then palette-locking to the fighter's colours and re-inking so frames match. More user
   time in Flow, more drift.
 - **D. Commission an artist** for one fighter's sprites to set the style. Costs money; listed for completeness.
+
+## Cutout polish pilot (after the 3D no-go, 2026-12-10)
+The 3D pilot showed the cutouts' strength: they *are* the approved illustration. The "cut-and-paste" look comes from
+how the parts are joined and moved, not from the art itself. Hamza first, then the user judges a side-by-side again:
+1. **Joints**: parts overlap at the joints with rounded ends tucked under the neighbour (no gaps, no hard cut edge
+   swinging into view). Tool side (cut/build) where possible, prompt side (parts sheet) where the art lacks overlap.
+2. **One outline and one light** for the whole fighter, drawn by the view around the assembled silhouette, so
+   per-part outlines and lighting don't mark every seam.
+3. **Motion craft**: eased poses with anticipation and overshoot, squash and stretch on hits, smears on fast
+   strikes, torso/kameez bend (mesh), hand/head swaps. Still a pure function of sim state (rollback-safe).
+
+
+**Update 2026-12-10 (same day):** with Hamza's hands sheet in, the user went further: **weapons** for the fighters
+(punches are too short and look pasted). Hamza now fights with a bamboo kite-catcher's pole, two-handed, with the
+outline, cooler far limbs, follow-through and swing smears; see `docs/WEAPONS.md` and
+`docs/pilot/hamza_weapon_side_by_side.png`. The motion-craft items above still apply to every fighter.
 
 ## Movesets: why they feel the same
 All six were built from one template: 8 normals (jab, low jab, mid punch, overhead, kick, low kick, heavy kick,

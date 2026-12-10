@@ -102,9 +102,20 @@ the first unchecked item of the current phase and tick boxes when done. Read `RE
   `build_rig.py <id>` (it re-encodes every PNG: restore the untouched ones with git checkout to keep the diff small).
   `props.strike` in `data/poses/<rig>.json` makes `hitbox_check` measure along the prop (Palwasha's racquet).
 
+## Weapons (2026-12-10, `docs/WEAPONS.md`)
+- Fighters fight mostly with a held weapon (user's decision). Hamza: bamboo kite-catcher's pole. Recipe per fighter
+  in WEAPONS.md: hands sheet → `tools/rig_art/rigs/<id>/extras.json` → `extras.py` (hand `skins` + a `weapon` bone
+  in rig.json; build_rig.py re-runs it) → poses with `pole_aim` (absolute degrees above forward; the near hand turns
+  with it) and `far_grip` (far hand on the weapon by two-bone IK, drawn in front) → moves with the `weapon` property.
+- `weapon` property = extra hurtbox over 80 % of the hitbox during active + recovery (sim, recomputed every frame,
+  so nothing new for SimState). The CPU pokes with punch from its punch reach (`AIController._punch_reach`).
+- The view draws one ink outline around the whole fighter (`FighterRig.outline`) and a swing smear from the
+  weapon's recent positions (`main.gd` `swings`, view-only like the ghosts).
+
 ## Art and moveset redo (Phase 2R, 2026-12-08)
-- **`docs/REDO_PLAN.md`** replaces the cutout rig as the art direction if the Hamza pilot passes: 3D model → toon
-  render → sprites through the existing `sprite_set.gd` manifest. Until then the rigs below are what ships.
+- **The 3D route was piloted and rejected (2026-12-10)**: the user finds the cutouts more personal. The cutout rig
+  ships, with a polish pass (`docs/REDO_PLAN.md`, "Cutout polish pilot"). The 3D notes below are kept as history;
+  the pilot's sprites stay in the repo with `"prefer_over_rig": false`.
 - Pilot pipeline (2026-12-10), all Blender scripts in `tools/model_art/`: `rig_model.py <id>` (FK skeleton from
   hand-placed `joints/<id>.json`; `--grid` renders views to read joints off) → `render_sprites.py <id>` (poses and
   clips in `clips/<id>.json`, `--poses` = contact sheet for tuning, ~6 s for all clips) → `godot/assets/sprites/<id>/`.

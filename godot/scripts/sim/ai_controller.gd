@@ -344,11 +344,19 @@ func _execute(distance: int, facing_right: bool) -> InputFrame:
 
 func _attack_input(distance: int) -> InputFrame:
 	behavior = Behavior.IDLE
-	if distance <= CLOSE_RANGE:
+	if distance <= maxi(CLOSE_RANGE, _punch_reach()):
 		return InputFrame.parse("down+punch" if rng.randf() < 0.4 else "punch")
 	if distance <= MID_RANGE:
 		return InputFrame.parse("kick+heavy" if rng.randf() < 0.3 else "kick")
 	return InputFrame.parse("kick")
+
+
+## How far (centre to centre, px) my plain punch reaches: a weapon fighter pokes from mid range.
+func _punch_reach() -> int:
+	for a: AttackData in character.normals:
+		if a.button == "punch" and a.height == FT.Height.MID and not a.heavy:
+			return character.width / 2 - 5 + a.hitbox_w + a.hitbox_x
+	return 0
 
 
 ## A super I have the meter for, or null.

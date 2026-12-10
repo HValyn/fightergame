@@ -34,6 +34,17 @@ static func library(rig_id := "") -> Dictionary:
 							lib["poses"][k].merge(add[k], true)
 						else:
 							lib[section][k] = add[k]
+	if rig_id != "":
+		var path2 := "%s/%s.json" % [DIR, rig_id]
+		if FileAccess.file_exists(path2):
+			var o2 = JSON.parse_string(FileAccess.get_file_as_string(path2))
+			if o2 is Dictionary:
+				# "defaults": keys every pose of this rig gets unless it names them (e.g. how the weapon is held)
+				var defs2: Dictionary = o2.get("defaults", {})
+				for k in lib["poses"]:
+					for dk in defs2:
+						if not lib["poses"][k].has(dk):
+							lib["poses"][k][dk] = defs2[dk]
 	_libs[rig_id] = lib
 	return lib
 
@@ -56,9 +67,12 @@ static func blend(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 	for k in b:
 		if k == "plant":
 			continue
+		if b[k] is String:                      # e.g. "near_hand_skin": switch at the halfway point
+			out[k] = b[k] if t >= 0.5 or not a.has(k) else a[k]
+			continue
 		out[k] = lerpf(float(a.get(k, 0.0)), float(b[k]), t)
 	for k in a:
-		if k != "plant" and not b.has(k):
+		if k != "plant" and not b.has(k) and not (a[k] is String):
 			out[k] = lerpf(float(a[k]), 0.0, t)
 	var pa: String = a.get("plant", "feet")
 	var pb: String = b.get("plant", "feet")
@@ -180,4 +194,11 @@ static func _attack_pose(f: FighterSim, rig_id: String) -> Dictionary:
 			return active.duplicate()       # impact frames hold, they don't tween
 		_:
 			var into := f.attack_frame - a.startup - a.active
-			return blend(active, base, smooth(float(into + 1) / maxi(1, a.recovery)))
+			var t := float(into + 1) / maxi(1, a.recovery)
+			if spec.has("follow"):
+				# follow-through: the first third of recovery carries on past the target, then settles back
+				var follow := named(str(spec["follow"]), rig_id)
+				if t < 0.33:
+					return blend(active, follow, smooth(t / 0.33))
+				return blend(follow, base, smooth((t - 0.33) / 0.67))
+			return blend(active, base, smooth(t))

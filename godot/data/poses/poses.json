@@ -11,7 +11,7 @@
   "timing comes from the move's frame data (ease in over startup, snap to active, ease back over recovery).",
   "Specials fall back by kind: special_projectile, special_rising (invincible launcher), special_vanish (teleport), special_air (airborne special), special_throw (command grab), super; then by button/height. 'attack:<move id>' overrides any of them.",
   "Match loops: intro (round intro, sampled from the intro's elapsed frames), victory, defeat (time-out loser).",
-  "Per-rig props (data/poses/<rig>.json): projectile = a rig part drawn as the projectile (tether: on a string), ball = {radius, color} drawn as a ball with a trail, strike = {button: part} the prop that hits (hitbox_check)."
+  "Per-rig props (data/poses/<rig>.json): projectile = a rig part drawn as the projectile (tether: on a string), ball = {radius, color} drawn as a ball with a trail, strike = {button or 'attack:<move id>': part} the prop that hits (hitbox_check)."
  ],
  "poses": {
   "guard":        {"chest": 6, "head": -4,

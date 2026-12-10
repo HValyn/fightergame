@@ -53,6 +53,7 @@ var sound: SoundDirector
 var adv_meter := AdvantageMeter.new()
 var hype := Hype.new()           # praise words, taunt bubbles, super banner (data/hype.json)
 var ghosts := {}                 # FighterSim -> afterimages [{pose, pos, facing}] behind specials and dashes
+var swings := {}                 # FighterSim -> recent weapon positions [[grip, tip], ...] for the swing smear
 var _super_slow := 0             # sim frames left of the super's slow motion
 const SUPER_SLOWMO_FRAMES := 24
 var _slowmo_skip := 0          # KO slow motion: physics frames left to hold before the next sim step
@@ -302,6 +303,7 @@ func _step_fight() -> void:
 	if hype.observe(sim):
 		_super_slow = SUPER_SLOWMO_FRAMES
 	_record_ghosts()
+	_record_swings()
 	for f in sim.fighters():
 		if f.state == FT.State.ATTACK_STARTUP and f.current_attack and f.current_attack.move_type == FT.MoveType.SUPER:
 			dim = 0.55
@@ -366,6 +368,42 @@ func _record_ghosts() -> void:
 			elif not trail.is_empty():
 				trail.pop_front()
 		ghosts[f] = trail
+
+
+## Swing smear: while a weapon fighter attacks, keep the weapon's last few positions (view only, like the ghosts).
+func _record_swings() -> void:
+	for f in sim.fighters():
+		var rig: FighterRig = null if _draws_sprites(f) else FighterRig.for_character(f.character.id)
+		var trail: Array = swings.get(f, [])
+		if rig == null or rig.weapon < 0 or not f.in_attack:
+			trail.clear()
+		elif f.hitstop_frames <= 0:
+			var ends := rig.weapon_ends(RigPoses.pose_for(f, rig.id, _pose_context(f)), Vector2(f.pos_x, f.pos_y), f.facing)
+			trail.append(ends)
+			if trail.size() > 5:
+				trail.pop_front()
+		swings[f] = trail
+
+
+## The smear itself: a band swept between consecutive weapon positions, fading toward the oldest. Only drawn where
+## the tip moved fast, so a held pose doesn't leave a band.
+func _draw_swing(f: FighterSim) -> void:
+	var trail: Array = swings.get(f, [])
+	if trail.size() < 2:
+		return
+	var col := f.character.color("accent", Color.WHITE).lightened(0.55)
+	for i in range(1, trail.size()):
+		var a: Array = trail[i - 1]
+		var b: Array = trail[i]
+		if a[1].distance_to(b[1]) < 9.0:
+			continue
+		var alpha := 0.55 * float(i) / (trail.size() - 1)
+		# from 40 % along the weapon to its tip: the fast part of the swing
+		var a0: Vector2 = a[0].lerp(a[1], 0.4)
+		var b0: Vector2 = b[0].lerp(b[1], 0.4)
+		var pts := PackedVector2Array([a0, a[1], b[1], b0])
+		var cols := PackedColorArray([Color(col, 0.0), Color(col, alpha), Color(Color.WHITE, alpha), Color(col, 0.0)])
+		cv.draw_polygon(pts, cols)
 
 
 func _tick_effects() -> void:
@@ -668,6 +706,9 @@ func _draw_projectiles() -> void:
 				if props.get("tether", false):
 					var o := p.owner
 					var hand := rig.joint_world(RigPoses.pose_for(o, rig.id), "near_hand", Vector2(o.pos_x, o.pos_y), o.facing)
+					var ends := rig.weapon_ends(RigPoses.pose_for(o, rig.id), Vector2(o.pos_x, o.pos_y), o.facing)
+					if not ends.is_empty():
+						hand = ends[1]                # the kite string runs from the pole's tip
 					var sag := Vector2(0, minf(40.0, absf(at.x - hand.x) * 0.08))
 					cv.draw_polyline(PackedVector2Array([hand, (hand + at) / 2 + sag, at]), Color(1, 1, 1, 0.75), 1.5, true)
 				if rig.draw_part(cv, str(props["projectile"]), at, p.age * 0.45, int(signf(p.vel_x)), 1.6):
@@ -744,6 +785,7 @@ func _draw_world() -> void:
 	for f in order:
 		_draw_ghosts(f)
 		cv.draw_set_transform(off)
+		_draw_swing(f)
 	for f in order:
 		_draw_fighter(f, f.pos_x + f.shake_x)
 		cv.draw_set_transform(off)

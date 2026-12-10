@@ -61,19 +61,24 @@ static func measure(char_id: String) -> Array:
 		# a held prop that does the hitting (data/poses/<rig>.json "props": {"strike": {"punch": "<part>"}}):
 		# the nearest point along the prop's length counts
 		var strike: Dictionary = RigPoses.library(rig.id)["props"].get("strike", {})
-		if strike.has(a.button):
-			for q in prop_points(rig, pose, str(strike[a.button]), at, 1):
+		var past := 0.0       # how far the prop reaches beyond the hitbox's front edge (a weapon longer than its box)
+		var prop := str(strike.get("attack:" + a.id, strike.get(a.button, "")))
+		if prop != "":
+			for q in prop_points(rig, pose, prop, at, 1):
+				past = maxf(past, q.x - hb.to_rect().end.x)
 				var d := distance_to_rect(q, hb.to_rect())
 				if d < dist:
 					dist = d
 					tip = q
-		rows.append({"char": char_id, "rig": rig.id, "move": a.id, "rect": hb.to_rect(), "tip": tip, "dist": dist})
+		rows.append({"char": char_id, "rig": rig.id, "move": a.id, "rect": hb.to_rect(), "tip": tip, "dist": dist,
+			"past": past})
 	return rows
 
 
 func _init() -> void:
 	for cid in CharacterDB.ids():
 		for r: Dictionary in measure(cid):
-			print("%-7s %-8s %-20s tip %-14s box %-30s off by %5.1f" % [r["char"], r["rig"], r["move"],
-				str(r["tip"].round()), str(r["rect"]), r["dist"]])
+			print("%-7s %-8s %-20s tip %-14s box %-30s off by %5.1f%s" % [r["char"], r["rig"], r["move"],
+				str(r["tip"].round()), str(r["rect"]), r["dist"],
+				("   prop reaches %.0f past the box" % r["past"]) if r["past"] > 0.5 else ""])
 	quit()

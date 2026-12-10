@@ -3,7 +3,7 @@
  "name": "Hamza",
  "subtitle": "The Rooftop Runner",
  "body_style": "slim",
- "notes": "Lahore, Walled City. Rushdown: double jump, air dash. Charkhi Toss pulls the opponent in (negative knockback). Rooftop Drop vanishes over the edge and reappears behind the opponent (invincible, no hit: the mix-up is what he does next, and the opponent sees him land). Frame targets: docs/RELEASE_PLAN.md.",
+ "notes": "Lahore, Walled City. Rushdown: double jump, air dash. Charkhi Toss pulls the opponent in (negative knockback). Rooftop Drop vanishes over the edge and reappears behind the opponent (invincible, no hit: the mix-up is what he does next, and the opponent sees him land). Frame targets: docs/RELEASE_PLAN.md. Fights with a kite-catcher's bamboo pole (2026-12-10): the punch normals are pole strikes with long reach, slower than fists, and a weapon move's hurtbox reaches along the pole while it is out (whiff-punishable).",
  "stats": {
   "max_health": 85,
   "walk_speed": 6.3,
@@ -33,21 +33,21 @@
  "normals": [
   {
    "id": "hamza_lp_high",
-   "name": "Rooftop Jab",
+   "name": "Bamboo Poke",
    "button": "punch",
    "height": "mid",
    "move_type": "normal",
    "damage": 5,
    "chip": 1,
-   "startup": 3,
+   "startup": 5,
    "active": 2,
-   "recovery": 6,
+   "recovery": 9,
    "hitstun": 13,
    "blockstun": 10,
    "knockback_x": 1.5,
    "knockback_y": 0.0,
    "hitbox": {
-    "w": 35,
+    "w": 78,
     "h": 18,
     "x": 0,
     "y": 0
@@ -56,27 +56,28 @@
    "cancel_window": 6,
    "properties": [
     "chain_cancel",
-    "special_cancel"
+    "special_cancel",
+    "weapon"
    ],
    "heavy": false
   },
   {
    "id": "hamza_lp_low",
-   "name": "Low Jab",
+   "name": "Gutter Poke",
    "button": "punch",
    "height": "low",
    "move_type": "normal",
    "damage": 4,
    "chip": 1,
-   "startup": 3,
+   "startup": 5,
    "active": 2,
-   "recovery": 6,
+   "recovery": 10,
    "hitstun": 12,
    "blockstun": 9,
    "knockback_x": 1.0,
    "knockback_y": 0.0,
    "hitbox": {
-    "w": 45,
+    "w": 80,
     "h": 16,
     "x": 0,
     "y": 30
@@ -85,27 +86,28 @@
    "cancel_window": 6,
    "properties": [
     "chain_cancel",
-    "special_cancel"
+    "special_cancel",
+    "weapon"
    ],
    "heavy": false
   },
   {
    "id": "hamza_hp_straight",
-   "name": "Elbow Drive",
+   "name": "Kite Runner Thrust",
    "button": "punch",
    "height": "mid",
    "move_type": "normal",
    "damage": 11,
    "chip": 1,
-   "startup": 7,
+   "startup": 9,
    "active": 3,
-   "recovery": 12,
+   "recovery": 15,
    "hitstun": 18,
    "blockstun": 13,
    "knockback_x": 4.0,
    "knockback_y": 0.0,
    "hitbox": {
-    "w": 42,
+    "w": 92,
     "h": 24,
     "x": 0,
     "y": 0
@@ -113,7 +115,8 @@
    "hitstop": 8,
    "cancel_window": 8,
    "properties": [
-    "special_cancel"
+    "special_cancel",
+    "weapon"
    ],
    "heavy": true
   },
@@ -125,22 +128,24 @@
    "move_type": "normal",
    "damage": 12,
    "chip": 1,
-   "startup": 14,
+   "startup": 15,
    "active": 3,
-   "recovery": 16,
+   "recovery": 17,
    "hitstun": 22,
    "blockstun": 15,
    "knockback_x": 4.5,
    "knockback_y": 0.0,
    "hitbox": {
-    "w": 45,
+    "w": 80,
     "h": 25,
     "x": 0,
     "y": -20
    },
    "hitstop": 9,
    "cancel_window": 0,
-   "properties": [],
+   "properties": [
+    "weapon"
+   ],
    "heavy": true
   },
   {
@@ -239,15 +244,15 @@
    "move_type": "normal",
    "damage": 11,
    "chip": 1,
-   "startup": 9,
+   "startup": 11,
    "active": 4,
-   "recovery": 20,
+   "recovery": 22,
    "hitstun": 20,
    "blockstun": 15,
    "knockback_x": 3.0,
    "knockback_y": 0.0,
    "hitbox": {
-    "w": 55,
+    "w": 86,
     "h": 25,
     "x": 0,
     "y": 30
@@ -256,7 +261,8 @@
    "cancel_window": 0,
    "properties": [
     "launcher",
-    "low_profile"
+    "low_profile",
+    "weapon"
    ],
    "heavy": true
   }
@@ -419,5 +425,6 @@
     ]
    }
   }
- ]
+ ],
+ "weapon": "pole"
 }

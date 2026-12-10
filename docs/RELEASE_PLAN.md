@@ -151,13 +151,17 @@ wall-bounce projectile (Palwasha: `bounces`, `back`, rear guard), tether pull (H
 
 ### Phase 2R: Art and moveset redo (added 2026-12-08, before Phase 3; plan in `docs/REDO_PLAN.md`)
 After playing the Phase 1.5 build the user judged the fighters **cut-and-paste looking** and the **movesets too
-similar**. Phase 2's ◐ marks stay as history, but the six are redone. Recommended route: 3D models from one Flow
-model sheet per fighter → rigged, motion-captured clips → toon-rendered 2D sprites (consistent frames, real motion,
-cloth), behind a go/no-go pilot. Movesets: one signature mechanic per fighter, same direction = same role.
+similar**. Phase 2's ◐ marks stay as history, but the six are redone. The 3D route (Flow model sheet → TRELLIS →
+toon-rendered sprites) was piloted and rejected on 2026-12-10; the cutout rig stays, with a polish pass. Movesets: one signature mechanic per fighter, same direction = same role.
 - [ ] Fighter briefs: one page per fighter (signature, auto combo, 4 specials, super, movement, clip list). User reviews.
   Drafted 2026-12-09 in `docs/briefs/` (README = cast overview + new sim features); waiting for the user's review.
-- [ ] Art pilot: Hamza as a toon-rendered 3D model in game (6 clips) + side-by-side screenshot. **User decides.**
-  Built 2026-12-10: in the debug APK (Hamza draws the new sprites), screenshots in `docs/pilot/`. Waiting for the user.
+- [x] Art pilot: Hamza as a toon-rendered 3D model in game (6 clips) + side-by-side screenshot. **User decides.**
+  Built 2026-12-10, screenshots in `docs/pilot/`. **No-go** (2026-12-10): cutouts feel more personal. Kept in git.
+- [x] Cutout polish pilot: Hamza with overlapping joints, one silhouette outline, eased/stretchy motion
+  (`docs/REDO_PLAN.md`, "Cutout polish pilot") + side-by-side. Grew into **weapons** the same day (user's call):
+  Hamza's bamboo pole is in the game (`docs/WEAPONS.md`, `docs/pilot/hamza_weapon_side_by_side.png`).
+- [ ] Weapons for the other five (`docs/WEAPONS.md`): user answers the open questions, sends a hands sheet per
+  fighter; then extras.json, poses, weapon moves, audit, balance.
 - [ ] New sim features for the movesets (command grab, hold-to-charge, air specials/air combo, run, wall/ground
       bounce, projectile catch), with tests and the soak.
 - [ ] Per fighter (Hamza, Bashir, Ali, Sana, Palwasha, Mahnaz): new JSON, model, clips, render, audit, CPU tuning.
@@ -260,6 +264,11 @@ simple tournament/lobby features · golden replay tests and visual baselines fro
   numpy downgrade download was too slow and was stopped at session end, so nothing changed in the env yet. Start:
   `nohup setsid tools/model_art/run_pilot.sh hamza > ~/opt/pilot.log 2>&1 &` (it re-installs with the pins, skips
   finished steps). First failed log: `~/opt/pilot.failed1.log`. Briefs in `docs/briefs/` still wait for the user.
+- 2026-12-10 (evening) **Next session starts here:** 3D pilot = no-go (cutouts are more personal; experiment kept,
+  `prefer_over_rig: false`). Then weapons: Hamza fights with a kite-catcher's bamboo pole (hands from the user's
+  `hands.jpg`, pole painted by `tools/rig_art/extras.py`, IK two-handed grip, outline, swing smear, `weapon`
+  hurtbox). 123 tests pass, 100-match soak clean, audit clean, Hamza 29 % CPU vs CPU (28 % before). Ask the user
+  how it plays, and for answers to the questions in `docs/WEAPONS.md`; then the next fighter's weapon.
 - 2026-12-09 (later) **Next session starts here:** Hamza's model sheet is in (front/side/back, good match; red
   cloth is on his *right* forearm, roster updated). Blender and the TRELLIS env are set up (see CLAUDE.md);
   `tools/model_art/run_pilot.sh hamza` was left running detached. Check `tail ~/opt/pilot.log`: on DONE, show the
