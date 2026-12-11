@@ -133,6 +133,13 @@ func say(line: String) -> void:
 
 
 ## The fighter's name, said by the announcer (select screen, VS screen).
+## The knockout shout: "Bo Kata!" (the Basant cry when a kite is cut); the longer take when the KO wins the match.
+## Scores are already updated when the OUTRO starts.
+static func ko_line(sim: MatchSim) -> String:
+	var match_point := sim.p1_score >= FT.ROUNDS_TO_WIN or sim.p2_score >= FT.ROUNDS_TO_WIN
+	return "bo_kata_long" if match_point else "bo_kata"
+
+
 func say_name(character_id: String) -> void:
 	say(character_id)
 
@@ -248,7 +255,7 @@ func _observe_phase(sim: MatchSim) -> void:
 		var someone_down := sim.f1.health <= 0 or sim.f2.health <= 0
 		if someone_down:
 			play("ko", 0.0, 0.0)
-			say("ko")
+			say(ko_line(sim))
 		else:
 			play("time_up", 0.0, 0.0)
 	elif ph == MatchSim.Phase.OUTRO:

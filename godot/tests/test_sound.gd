@@ -12,7 +12,8 @@ func test_round_flow_sounds() -> void:
 	eq(d.played.count("fight"), 1)
 	m.f2.health = 0
 	m.step(null, null); d.observe(m)
-	eq(d.played.back(), "ko")
+	eq(d.played.back(), "bo_kata", "KO shout in round 1")
+	check(d.played.has("ko"), "KO sound effect")
 	d.free()
 
 
@@ -34,6 +35,11 @@ func test_announcer_lines() -> void:
 	eq(SoundDirector.winner_line(m), "", "no gloating when the CPU wins")
 	m.match_winner = 0
 	eq(SoundDirector.winner_line(m), "", "drawn match")
+	# KO shout: the long take when the KO wins the match
+	m.p1_score = 1
+	eq(SoundDirector.ko_line(m), "bo_kata")
+	m.p1_score = FT.ROUNDS_TO_WIN
+	eq(SoundDirector.ko_line(m), "bo_kata_long")
 
 func test_cpu_match_makes_combat_sounds() -> void:
 	var d := SoundDirector.new()

@@ -176,7 +176,8 @@ Session D1: the first impression
       "Mana's": user to check the pronunciation.
 - [x] Title (user's pick, 2026-12-11): **Nok Jhok: Rooftop Fighters** (nok-jhok = friendly squabbling; the
       subtitle tells strangers it's a fighting game). **"Bo Kata!"** (the Basant shout when a kite is cut) is the
-      knockout shout: the announcer clip is requested in `inbox/PROMPTS_2026-12-11.md`. Window title, export names
+      knockout shout: Gemini's two takes (2026-12-11, cut by `cut_announcer.py`) play on every KO, the longer one
+      on the KO that wins the match (`SoundDirector.ko_line`). Window title, export names
       and the menu text are renamed. Also considered: Pecha, Basant Brawl, Brawl in Gwalmandi (a stage idea now),
       Acha!. Android package id (user's pick, 2026-12-11): **`com.abubakar.nokjhok`**,
       permanent from the first Play upload.
