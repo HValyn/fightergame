@@ -174,8 +174,12 @@ Session D1: the first impression
       "Fight", "Knockout", "Perfect" (winner untouched), "You win" (human beats CPU) or the winner's name (2P/CPU vs
       CPU), "Select your fighter". The names and "Versus" wait for the VS screen (D2). Whisper hears "Mahnaz" as
       "Mana's": user to check the pronunciation.
-- [ ] Package name and title (**user picks the game's name**). Only irreversible at the first Play upload, so it
-      moved to D5; if there's no name by then, Claude proposes three.
+- [x] Title (user's pick, 2026-12-11): **Nok Jhok: Rooftop Fighters** (nok-jhok = friendly squabbling; the
+      subtitle tells strangers it's a fighting game). **"Bo Kata!"** (the Basant shout when a kite is cut) is the
+      knockout shout: the announcer clip is requested in `inbox/PROMPTS_2026-12-11.md`. Window title, export names
+      and the menu text are renamed. Also considered: Pecha, Basant Brawl, Brawl in Gwalmandi (a stage idea now),
+      Acha!. Still open for D5: the Android package id (`com.example.fightergame` is refused by Play; it becomes
+      permanent at the first upload).
 
 Session D2: the shell, part 1
 - [ ] Split `main.gd` (922 lines) into fight view + HUD + menu scene. Menus as Godot `Control` scenes.

@@ -882,7 +882,7 @@ func _draw_select() -> void:
 	for i in 28:
 		cv.draw_line(Vector2(i * 80 - 720 + (tick % 80), -position.y), Vector2(i * 80 - 320 + (tick % 80), FT.SCREEN_H + position.y),
 			Color(1, 1, 1, 0.03), 18.0)
-	_text("FIGHTERGAME", Vector2(0, 62), 52, Color("#ffd23f"), HORIZONTAL_ALIGNMENT_CENTER, -1, 8)
+	_text("NOK JHOK", Vector2(0, 62), 52, Color("#ffd23f"), HORIZONTAL_ALIGNMENT_CENTER, -1, 8)
 
 	# character cards
 	var n := char_ids.size()

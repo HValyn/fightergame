@@ -5,7 +5,7 @@ config_version=5
 
 [application]
 
-config/name="Fightergame"
+config/name="Nok Jhok: Rooftop Fighters"
 config/description="Original 2D fighting game (Godot port of the pygame prototype)."
 config/version="0.1.0"
 run/main_scene="res://scenes/main.tscn"
