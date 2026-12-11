@@ -123,7 +123,12 @@ func _ready() -> void:
 		"ladder":
 			arcade = ArcadeRun.new(_p1_id(), char_ids, _stage_ids(), sel["cpu"], int(args.get("seed", "-1")))
 			_show_ladder()
-		"ending": _show_ending(_p1_id())
+		"ending":
+			_show_ending(_p1_id())
+			var es := current as EndingScreen
+			if es and args.has("panel"):                # --panel=N (1-based, -1 = last) for screenshots
+				var n := int(args["panel"])
+				es.index = clampi(n - 1 if n > 0 else es.panels.size() - 1, 0, es.panels.size() - 1)
 		"tutorial": start_tutorial()
 		"moves":
 			sel["mode"] = MENU_MODES["VERSUS"]

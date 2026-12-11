@@ -135,7 +135,7 @@ Per fighter, the "done" checklist:
 - [ ] Frame-data audit passes (no infinites), `hitbox_check` passes, CPU AI uses the specials sensibly.
 - [ ] Portrait for the select screen, and a 3–4 image arcade ending.
 
-Fighters done: Hamza ◐ (all but the 4 ending images, which need Google Flow) · Ali ◐ (same: ending images) · Bashir ◐ (same: ending images) · Sana ◐ (all but the 4 ending images, which need Google Flow) · Palwasha ◐ (same: ending images) · Mahnaz ◐ (same: ending images)
+Fighters done: all six ◐ (one ending painting each is in since 2026-12-11; the redo in Phase 2R reopens them)
 
 Shared work done with Hamza, so the next five are cheaper: special poses by kind (`special_projectile`,
 `special_rising`, `special_vanish`, `super`), intro/victory/defeat poses, cloth sway for every cloth bone, rig props
@@ -204,8 +204,9 @@ Session D3: the shell, part 2
       above it), the adaptive CPU still works inside a match. Lose or draw = CONTINUE (free, same fight, 0.4 easier
       each time). Ladder screen between fights (portraits, beaten ones crossed out). Then the ending
       (`ui/ending_screen.gd`): the 4 text panels already in `data/endings/<id>.json`, typed out; the last panel
-      shows the fighter's ending painting (`assets/endings/<id>.png`) once it exists, the others the portrait.
-      **Waiting on the user:** the 6 ending paintings (prompts in `inbox/PROMPTS_2026-12-11_endings.md`).
+      shows the fighter's ending painting (`assets/endings/<id>.jpg`), the others the portrait. The six
+      paintings (Gemini, 2026-12-11) come in through `tools/ui/import_endings.py` (16:9, 2400 wide, JPEG);
+      `--screen=ending --p1=<id> --panel=-1` screenshots the last panel.
 - [x] Pause menu: RESUME, MOVE LIST, OPTIONS, CHARACTER SELECT (not in arcade), MAIN MENU. The move list
       (`scripts/view/move_list.gd`) is generated from the character JSON for the simple controls (both players'
       in versus). Options: CPU level, stage, music / effects / announcer volume (per audio bus), touch button

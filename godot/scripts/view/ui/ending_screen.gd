@@ -1,6 +1,6 @@
 ## A fighter's arcade ending: the panels of data/endings/<id>.json, one at a time. Each panel shows its own painting
 ## if there is one (the panel's "image"); the last panel falls back to the fighter's single ending painting
-## (assets/endings/<id>.png, the demo has one per fighter: the big reveal); otherwise the portrait, framed, on the
+## (assets/endings/<id>.jpg, tools/ui/import_endings.py; the demo has one per fighter: the big reveal); otherwise the portrait, framed, on the
 ## fighter's colour. The text sits in the bottom third. Accept/tap = next panel (the text types
 ## out first; a press finishes it). After the last panel: THE END, then `finished`.
 class_name EndingScreen
@@ -32,7 +32,7 @@ static func load_panels(fighter: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var path := "%s/%s.json" % [ENDINGS_DIR, fighter]
 	var d = JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
-	var single: Texture2D = _tex("%s/%s.png" % [ART_DIR, fighter])
+	var single: Texture2D = _tex("%s/%s.jpg" % [ART_DIR, fighter])
 	var raw: Array = d.get("panels", []) if d is Dictionary else []
 	for i in raw.size():
 		var p: Dictionary = raw[i]
