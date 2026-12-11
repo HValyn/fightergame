@@ -4,6 +4,8 @@ extends RefCounted
 
 var failures: Array[String] = []
 var _current := ""
+## The test runner (a SceneTree): tests that need nodes in a tree add them to tree.root.
+var tree: SceneTree
 
 func check(cond: bool, msg := "") -> void:
 	if not cond:

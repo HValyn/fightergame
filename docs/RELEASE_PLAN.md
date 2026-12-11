@@ -108,7 +108,7 @@ Mahnaz is designed for these controls, so this comes first.
       Keyboard: arrows + A/S/D (J/K/L); gamepad: X/A, B, Y/RB. (2026-12-08; the user tries it on the phone at the end.)
 - [x] Camera: follows the fighters, zooms up to 2.2x when they're close (~40 % of the screen height; more would
       hide too much of the stage), punches in on KO and supers. The world is drawn by a child node
-      (`WorldView` in main.gd) whose transform is the camera; the HUD isn't zoomed. **Stages (Phase 4) must be
+      (`WorldView` in fight/fight_view.gd) whose transform is the camera; the HUD isn't zoomed. **Stages (Phase 4) must be
       painted at 2x resolution (2400x1400)** or they blur at full zoom.
 - [x] Adrenaline pass (2026-12-08): specials spark in the fighter's colour, afterimages behind specials/supers/
       dashes, Roman-Urdu praise as the combo climbs (SHABASH / ZABARDAST / KAMAAL / BEMISAAL), PEHLA WAAR, DHAMAKA
@@ -182,10 +182,21 @@ Session D1: the first impression
       permanent at the first upload).
 
 Session D2: the shell, part 1
-- [ ] Split `main.gd` (922 lines) into fight view + HUD + menu scene. Menus as Godot `Control` scenes.
-- [ ] Title screen (logo text, "press any key/tap"), main menu (Arcade, Versus, Practice, Options).
-- [ ] Character select with portraits and a VS splash. Hamza and Mahnaz from Gemini; ask Gemini for the other four
-      with the spec below (colours must match the rigs: Gemini's Hamza wears a green/orange jacket, the rig doesn't).
+- [x] Split `main.gd` (938 lines): `main.gd` (380) = screen flow only; `fight/fight_view.gd` = sim stepping,
+      camera, effects, world; `fight/fight_hud.gd` = HUD; `ui/*` = menus as `Control` screens built in code (no
+      .tscn: same "plain code" rule as the rest), shared look in `ui/ui_kit.gd` (Noto Sans Condensed Black/Bold +
+      Noto Nastaliq Urdu, OFL, in `assets/fonts/`). `--screen=title|menu|select|options|vs` opens one for
+      screenshots. `tests/test_shell.gd` walks the whole flow (the runner now waits a frame so nodes get `_ready`).
+- [x] Title screen (ChatGPT's Lahore sunset, NOK JHOK + نوک جھوک + ROOFTOP FIGHTERS, "press any key / tap to
+      start"), main menu (Arcade, Versus, Practice, Options, Quit on desktop) with a hint line per item. Options =
+      CPU level + stage for now (volumes and the save file are D3). Arcade = one CPU fight until the ladder (D3);
+      Practice = a partner that gets no input (no health refill: that would need the view to change the sim).
+- [x] Character select and VS splash: cards along the bottom, both fighters large above (P1 left, P2 right),
+      Versus = P1 then P2 pick, Arcade = the CPU's pick shuffles then locks, back undoes a pick; tap a card to see
+      it, tap again or PICK to choose. VS screen: both slide in, "VS" slams, the announcer says name, "versus",
+      name; skippable. Cards and VS show the animated rigs until painted portraits arrive: drop
+      `godot/assets/portraits/<id>.png` (square) and they're used. **Waiting on the user:** the six portraits
+      (prompts in `inbox/PROMPTS_2026-12-11.md`; Gemini's first Hamza/Mahnaz don't match the rigs).
 
 Session D3: the shell, part 2
 - [ ] Arcade ladder: 5 CPU fights, rising skill (adaptive CPU stays on), free continues, then an ending card per
@@ -305,7 +316,11 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines.
 
 ## Progress log
-- 2026-12-10, third session. **Next session starts here: Phase D, session D2** (split `main.gd`, title screen,
+- 2026-12-11. Game named **Nok Jhok: Rooftop Fighters** ("Bo Kata!" = KO shout, clip requested). D2 done: main.gd
+  split, title screen, main menu, options, character select, VS screen (see the D2 boxes). Checks: 132 tests, 50-match
+  soak, frame audit pass. **Next session starts here: Phase D, session D3** (arcade ladder + endings, pause menu with
+  move list, options with volumes, save file). Waiting on the user: portraits, Bo Kata clip, playing the new menus.
+- 2026-12-10, third session. Phase D, session D2 was next (split `main.gd`, title screen,
   menu, select with portraits, VS screen with the announcer's names). D1 done: Lahore stage, Basant music, announcer
   (see the D1 boxes), plus the Karachi and Gwadar stages from the user's Gemini/ChatGPT images. Title art for D2 is
   `inbox/chatgpt/2026-12-10/art/title_lahore_sunset.png`. Checks: 124 tests, 50-match soak, frame audit all pass.

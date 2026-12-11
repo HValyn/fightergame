@@ -56,7 +56,7 @@ func line(char_id: String, kind: String) -> String:
 	return str(l.get("text", ""))
 
 
-## Call after every sim step. Returns true on the frame a super starts (main.gd slows the action down).
+## Call after every sim step. Returns true on the frame a super starts (FightView slows the action down).
 func observe(sim: MatchSim) -> bool:
 	var super_started := false
 	var fs: Array[FighterSim] = [sim.f1, sim.f2]
@@ -140,10 +140,9 @@ func tick() -> void:
 	popups = popups.filter(func(p: Dictionary) -> bool: return p["t"] < p["life"])
 
 
-## Draws in HUD space. `world_xf` maps world coordinates to HUD coordinates (the camera).
-func draw(main: Node, world_xf: Transform2D) -> void:
-	var font: Font = main.font
-	var ci: CanvasItem = main
+## Draws on `ci` in HUD space. `origin` is where the design's top-left sits on the screen (it is centred on
+## wider screens); `world_xf` maps world coordinates to HUD coordinates (the camera).
+func draw(ci: CanvasItem, font: Font, origin: Vector2, world_xf: Transform2D) -> void:
 	for p in popups:
 		if p["delay"] > 0:
 			continue
@@ -193,8 +192,8 @@ func draw(main: Node, world_xf: Transform2D) -> void:
 				var tw := font.get_string_size(p["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 				var bw := tw + 28.0
 				var rect := Rect2(head.x - bw / 2.0, head.y - 54.0 - k * 6.0, bw, 40.0)
-				rect.position.x = clampf(rect.position.x, -main.position.x + 8.0,
-					main.get_viewport_rect().size.x - main.position.x - bw - 8.0)
+				rect.position.x = clampf(rect.position.x, -origin.x + 8.0,
+					ci.get_viewport_rect().size.x - origin.x - bw - 8.0)
 				rect.position.y = maxf(rect.position.y, 110.0)
 				var a := minf(1.0, t / 5.0) * fade
 				var tip := Vector2(clampf(head.x, rect.position.x + 16.0, rect.end.x - 16.0), rect.end.y)

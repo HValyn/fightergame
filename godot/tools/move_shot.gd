@@ -39,7 +39,7 @@ func _initialize() -> void:
 	var ids: Array = CharacterDB.ids()
 	main.char_ids = ids
 	main.sel["fighter"] = ids.find(args.get("p1", "hamza"))
-	main.sel["opponent"] = ids.find(args.get("p2", "ryokan")) + 1
+	main.sel["opponent"] = ids.find(args.get("p2", "ryokan"))
 	main.sel["mode"] = 1                       # 2 PLAYERS: no CPU on either side
 	main.start_match()
 	var sim: MatchSim = main.sim

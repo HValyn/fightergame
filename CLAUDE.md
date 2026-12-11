@@ -77,14 +77,14 @@ Don't trust their claims about the code without checking (Gemini's frame-data in
 - Parry (Mahnaz): a stance move with the `parry` property; a melee/projectile hit during its active frames does
   nothing, and melee starts its `counter` move (in the character's `extras` list). Throws beat it.
 - Adaptive CPU: `AIController.skill` is a float (-1 BEGINNER .. 3 BRUTAL); `MatchSim.adaptive_cpu` moves it
-  between rounds; main.gd carries it between matches.
+  between rounds; main.gd (`session_skill`) carries it between matches.
 - Not simulated yet: `wall_bounce`, `ground_bounce`; `chip_kills` exists.
 
 ## Audio
 - `tools/audio/make_audio.py` synthesizes every sfx (`godot/assets/audio/sfx/*.wav`) and music loop
   (`godot/assets/audio/music/*.ogg`); a recorded file with the same name replaces a generated one.
 - `scripts/view/sound_director.gd` plays them from `FighterSim.events` and frame-to-frame state changes. Sound must
-  stay out of `scripts/sim/`. Hit tiers (`SoundDirector.hit_tier`) are shared with the hit sparks in `main.gd`.
+  stay out of `scripts/sim/`. Hit tiers (`SoundDirector.hit_tier`) are shared with the hit sparks in `fight/fight_view.gd`.
 - I can't hear: check generated audio by plotting waveforms/spectrograms, and ask the user to listen.
 - Speech: transcribe with faster-whisper (medium, CPU, cached) in the `whiteaurat` conda env, which also has ffmpeg;
   its PyAV is too old for faster-whisper's own decoder, so decode with ffmpeg to 16 kHz float32 and pass the array
@@ -109,7 +109,7 @@ Don't trust their claims about the code without checking (Gemini's frame-data in
 - `weapon` property = extra hurtbox over 80 % of the hitbox during active + recovery (sim, recomputed every frame,
   so nothing new for SimState). The CPU pokes with punch from its punch reach (`AIController._punch_reach`).
 - The view draws one ink outline around the whole fighter (`FighterRig.outline`) and a swing smear from the
-  weapon's recent positions (`main.gd` `swings`, view-only like the ghosts).
+  weapon's recent positions (`FightView.swings`, view-only like the ghosts).
 
 ## Art direction history (decided; don't re-litigate without the user)
 - v2/v3: frame-by-frame AI sprites (dropped: the character drifted between frames). v4: cutout rigs (ships).

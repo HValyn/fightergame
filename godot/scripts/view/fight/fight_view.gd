@@ -1,0 +1,523 @@
+## One match on screen: steps the sim at 60 Hz, moves the camera, keeps the view-only effects (sparks, shake,
+## afterimages, swing smears, slow motion) and draws the world. The HUD on top is FightHud.
+## Read-only toward the sim apart from stepping it, like everything in scripts/view.
+##
+## Node layout:  FightView (positioned so the 1200x700 design is centred)
+##                 ├─ WorldView   transform = camera; stage, fighters, projectiles, sparks
+##                 └─ FightHud    health bars, timer, round calls, hype words (not zoomed)
+class_name FightView
+extends Node2D
+
+signal pause_requested
+signal match_over
+signal first_hit                     # the first hit of the session (screenshot tooling)
+
+const KO_SLOWMO_FRAMES := 40         # sim frames shown at 1/3 speed after a knockout
+const SUPER_SLOWMO_FRAMES := 24
+const STAGE_WASH := Color(0.06, 0.05, 0.10, 0.22)
+## Hit spark size, lifetime and screen shake per tier (SoundDirector.hit_tier): light, medium, heavy.
+const HIT_FX := [{"size": 26.0, "life": 9, "shake": 3.0}, {"size": 36.0, "life": 11, "shake": 6.0},
+	{"size": 54.0, "life": 15, "shake": 10.0}]
+const CAM_MAX_ZOOM := 2.2            # close fighters ~40 % of the screen height (the rigs are ~120 world px tall)
+const CAM_SIDE_ROOM := 360.0         # world width kept around the two fighters
+const CAM_HUD_ROOM := 115.0          # screen height kept free for the HUD above the highest fighter
+const CAM_GROUND_ROOM := 70.0        # screen height of floor below the ground line
+const FIGHTER_TOP := 235.0           # how far a drawn fighter reaches above its feet (rigs are taller than hurtboxes)
+const CAM_EASE := 0.12
+
+var sim: MatchSim
+var stage: StageArt = null
+var running := false                 # false while paused or before begin()
+var tick := 0
+var sound: SoundDirector
+var touch: TouchControls
+var hype := Hype.new()               # praise words, taunt bubbles, super banner (data/hype.json)
+var adv_meter := AdvantageMeter.new()
+var debug_overlay := false
+var p2_idle := false                 # practice: the partner gets no input at all (it just stands there)
+
+var sparks: Array[Dictionary] = []
+var shake := 0.0
+var flash := 0.0                     # full-screen white flash (KO), fades every frame
+var dim := 0.0                       # background darkening while a super starts
+var ghosts := {}                     # FighterSim -> afterimages [{pose, pos, facing}] behind specials and dashes
+var swings := {}                     # FighterSim -> recent weapon positions [[grip, tip], ...] for the swing smear
+var _super_slow := 0                 # sim frames left of the super's slow motion
+var _slowmo_skip := 0                # KO slow motion: physics frames left to hold before the next sim step
+var _hit_seen := false
+
+var world: WorldView
+var hud: FightHud
+var cv: CanvasItem                   # the canvas the world helpers draw on (WorldView while it draws)
+var cam_zoom := 1.0
+var cam_pos := Vector2.ZERO          # the world point at the viewport's top-left corner
+
+
+## The fight world: moved and scaled as the camera.
+class WorldView extends Node2D:
+	var view: FightView
+	func _draw() -> void:
+		view.cv = self
+		view._draw_world()
+
+
+func _init(sound_director: SoundDirector, touch_controls: TouchControls) -> void:
+	sound = sound_director
+	touch = touch_controls
+	world = WorldView.new()
+	world.view = self
+	add_child(world)
+	hud = FightHud.new()
+	hud.view = self
+	add_child(hud)
+	visible = false
+
+
+## Starts showing and stepping `m` on `stage_art` (null = the procedural arena).
+func begin(m: MatchSim, stage_art: StageArt) -> void:
+	sim = m
+	stage = stage_art
+	sparks.clear()
+	ghosts.clear()
+	swings.clear()
+	hype.reset()
+	adv_meter.reset()
+	sound.reset()
+	_super_slow = 0
+	_slowmo_skip = 0
+	shake = 0.0
+	flash = 0.0
+	dim = 0.0
+	running = true
+	visible = true
+	_update_camera(true)
+
+
+func end() -> void:
+	running = false
+	visible = false
+	sim = null
+
+
+static func super_ready(f: FighterSim) -> bool:
+	for sp in f.character.specials:
+		if sp.is_super and f.super_meter >= sp.meter_cost:
+			return true
+	return false
+
+
+func _physics_process(_delta: float) -> void:
+	if sim == null:
+		return
+	tick += 1
+	if running:
+		_step()
+	_update_camera()
+	world.queue_redraw()
+	hud.queue_redraw()
+
+
+func _step() -> void:
+	if touch.pause_pressed:
+		touch.pause_pressed = false
+		pause_requested.emit()
+		return
+	touch.super_ready = super_ready(sim.f1)
+	hype.tick()
+	var i1 := GameInput.read(1, touch)
+	var i2 := InputFrame.new() if p2_idle else GameInput.read(2)
+	# KO slow motion: for the first frames after a knockout the sim only steps every third physics frame
+	# (view pacing only: the sim itself still runs frame by frame, so nothing about the result changes)
+	if _slowmo_skip > 0:
+		_slowmo_skip -= 1
+		_tick_effects()
+		return
+	var was_fighting := sim.phase == MatchSim.Phase.FIGHT
+	sim.step(i1, i2)
+	sound.observe(sim)
+	if hype.observe(sim):
+		_super_slow = SUPER_SLOWMO_FRAMES
+	_record_ghosts()
+	_record_swings()
+	for f in sim.fighters():
+		if f.state == FT.State.ATTACK_STARTUP and f.current_attack and f.current_attack.move_type == FT.MoveType.SUPER:
+			dim = 0.55
+	adv_meter.observe(sim)
+	for f in sim.fighters():
+		for e in f.events:
+			_spawn_effect(e, f)
+	if sim.phase == MatchSim.Phase.OUTRO and sim.round_end_reason == "ko" \
+			and sim.phase_timer > FT.ROUND_OUTRO_FRAMES - KO_SLOWMO_FRAMES:
+		if was_fighting:
+			shake = maxf(shake, 14.0)
+			flash = 0.6
+		_slowmo_skip = 2
+	if _super_slow > 0:
+		_super_slow -= 1
+		_slowmo_skip = maxi(_slowmo_skip, 1)      # the super's start plays at half speed
+	_tick_effects()
+	if sim.phase == MatchSim.Phase.MATCH_OVER:
+		running = false
+		match_over.emit()
+
+
+## Centres the 1200x700 design on the screen and moves the camera: it follows the two fighters and zooms in
+## (up to CAM_MAX_ZOOM) when they're close, backs off when they're far apart or high up, never shows past
+## the stage, and punches in on a knockout or a super. View only: the sim never sees any of this.
+func _update_camera(snap := false) -> void:
+	var vs := get_viewport_rect().size
+	position = ((vs - Vector2(FT.SCREEN_W, FT.SCREEN_H)) / 2.0).floor()
+	if sim == null:
+		return
+	var zmin := maxf(vs.x / FT.SCREEN_W, vs.y / FT.SCREEN_H)     # the stage always fills the screen
+	var a := sim.f1
+	var b := sim.f2
+	var focus := (a.pos_x + b.pos_x) / 2.0
+	var gap := absf(a.pos_x - b.pos_x)
+	var top := minf(a.pos_y, b.pos_y) - FIGHTER_TOP
+	var ground_screen := vs.y - CAM_GROUND_ROOM
+	var z := minf(vs.x / (gap + CAM_SIDE_ROOM), maxf(CAM_MAX_ZOOM, zmin))
+	z = minf(z, (ground_screen - CAM_HUD_ROOM) / maxf(FT.GROUND_Y - top, 1.0))
+	# punch in: the KO (on the loser) and a super's start (on the attacker)
+	if sim.phase == MatchSim.Phase.OUTRO and sim.round_end_reason == "ko" \
+			and sim.phase_timer > FT.ROUND_OUTRO_FRAMES - KO_SLOWMO_FRAMES - 20 and sim.round_winner > 0:
+		var loser := sim.f2 if sim.round_winner == 1 else sim.f1
+		focus = lerpf(focus, loser.pos_x, 0.6)
+		z *= 1.25
+	else:
+		for f in sim.fighters():
+			if f.in_attack and f.current_attack and f.current_attack.move_type == FT.MoveType.SUPER \
+					and f.state == FT.State.ATTACK_STARTUP:
+				focus = lerpf(focus, f.pos_x, 0.5)
+				z *= 1.15
+	z = clampf(z, zmin, maxf(CAM_MAX_ZOOM * 1.25, zmin))
+	var k := 1.0 if snap else CAM_EASE
+	cam_zoom = lerpf(cam_zoom, z, k)
+	var view := vs / cam_zoom
+	var want := Vector2(focus - view.x / 2.0,
+		minf(FT.GROUND_Y - ground_screen / cam_zoom, top - CAM_HUD_ROOM / cam_zoom))
+	cam_pos = cam_pos.lerp(want, k)
+	cam_pos.x = clampf(cam_pos.x, 0.0, FT.SCREEN_W - view.x)
+	cam_pos.y = clampf(cam_pos.y, 0.0, FT.SCREEN_H - view.y)
+	world.transform = Transform2D(0.0, Vector2(cam_zoom, cam_zoom), 0.0, -cam_pos * cam_zoom - position)
+
+
+# ---------------------------------------------------------------------------
+# effects
+# ---------------------------------------------------------------------------
+## Afterimages: while a fighter does a special, a super or a dash, every other frame leaves a fading copy behind.
+func _record_ghosts() -> void:
+	for f in sim.fighters():
+		var rig := FighterRig.for_character(f.character.id)
+		if rig == null:
+			continue
+		var trail: Array = ghosts.get(f, [])
+		var showy := f.state == FT.State.DASH_FORWARD or f.state == FT.State.DASH_BACKWARD \
+			or (f.in_attack and f.current_attack != null and f.current_attack.is_special())
+		if sim.frame % 2 == 0:
+			if showy:
+				var pose := RigPoses.pose_for(f, rig.id, pose_context(f))
+				rig.add_cloth_sway(pose, f)
+				trail.append({"pos": Vector2(f.pos_x, f.pos_y), "facing": f.facing, "pose": pose})
+				if trail.size() > 4:
+					trail.pop_front()
+			elif not trail.is_empty():
+				trail.pop_front()
+		ghosts[f] = trail
+
+
+## Swing smear: while a weapon fighter attacks, keep the weapon's last few positions (view only, like the ghosts).
+func _record_swings() -> void:
+	for f in sim.fighters():
+		var rig := FighterRig.for_character(f.character.id)
+		var trail: Array = swings.get(f, [])
+		if rig == null or rig.weapon < 0 or not f.in_attack:
+			trail.clear()
+		elif f.hitstop_frames <= 0:
+			var ends := rig.weapon_ends(RigPoses.pose_for(f, rig.id, pose_context(f)), Vector2(f.pos_x, f.pos_y), f.facing)
+			trail.append(ends)
+			if trail.size() > 5:
+				trail.pop_front()
+		swings[f] = trail
+
+
+func _tick_effects() -> void:
+	for s in sparks:
+		s["t"] += 1
+	sparks = sparks.filter(func(s): return s["t"] < s["life"])
+	shake *= 0.85
+	flash = maxf(0.0, flash - 0.05)
+	dim = maxf(0.0, dim - 0.04)
+
+
+func _spawn_effect(e: Dictionary, victim: FighterSim) -> void:
+	var pos := Vector2(e["x"], e["y"])
+	match e["type"]:
+		"hit":
+			if not _hit_seen:
+				_hit_seen = true
+				first_hit.emit()
+			var fx: Dictionary = HIT_FX[SoundDirector.hit_tier(e)]
+			pos.x -= _away_from_attacker(victim) * victim.character.width * 0.4   # the side that got hit
+			var attacker := sim.f2 if victim == sim.f1 else sim.f1
+			var spark_col := Color("#ffd23f")
+			if attacker.current_attack and attacker.current_attack.is_special():
+				spark_col = attacker.character.color("accent", spark_col).lightened(0.25)   # specials in the fighter's colour
+			elif e.get("heavy", false):
+				spark_col = Color("#fff1b8")
+			sparks.append({"pos": pos, "t": 0, "life": fx["life"], "color": spark_col,
+				"size": fx["size"], "kind": "burst", "dir": _away_from_attacker(victim)})
+			sparks.append({"pos": pos + Vector2(0, -40), "t": 0, "life": 40, "color": Color.WHITE,
+				"text": str(e["damage"]), "kind": "text"})
+			shake = maxf(shake, fx["shake"])
+		"block":
+			sparks.append({"pos": pos, "t": 0, "life": 10, "color": Color("#7fc8ff"), "size": 26.0, "kind": "ring"})
+			sparks.append({"pos": pos, "t": 0, "life": 8, "color": Color("#cfeaff"), "size": 22.0, "kind": "burst",
+				"dir": -_away_from_attacker(victim)})
+		"parry":
+			# the parrier (`victim` = who received the attack) flashes a ring of her colour
+			var c := victim.character.color("accent", Color.WHITE).lightened(0.3)
+			sparks.append({"pos": pos, "t": 0, "life": 16, "color": c, "size": 46.0, "kind": "ring"})
+			sparks.append({"pos": pos, "t": 0, "life": 22, "color": Color.WHITE, "size": 70.0, "kind": "ring"})
+			sparks.append({"pos": pos, "t": 0, "life": 12, "color": c, "size": 40.0, "kind": "burst",
+				"dir": -_away_from_attacker(victim)})
+			shake = maxf(shake, 5.0)
+			flash = maxf(flash, 0.25)
+		"armor":
+			sparks.append({"pos": pos, "t": 0, "life": 12, "color": victim.character.color("accent"),
+				"size": 40.0, "kind": "ring"})
+			shake = maxf(shake, 3.0)
+
+
+## +1 if the hit pushes the victim to the right, -1 to the left.
+func _away_from_attacker(victim: FighterSim) -> float:
+	var other := sim.f2 if victim == sim.f1 else sim.f1
+	return 1.0 if victim.pos_x >= other.pos_x else -1.0
+
+
+## Round intro / result for the rig's intro, victory and defeat poses.
+func pose_context(f: FighterSim) -> Dictionary:
+	match sim.phase:
+		MatchSim.Phase.INTRO:
+			return {"intro": FT.ROUND_INTRO_FRAMES - sim.phase_timer}
+		MatchSim.Phase.OUTRO, MatchSim.Phase.MATCH_OVER:
+			if sim.round_winner == 0:
+				return {}
+			var me := 1 if f == sim.f1 else 2
+			return {"result": "win" if sim.round_winner == me else "lose", "t": tick}
+	return {}
+
+
+# ---------------------------------------------------------------------------
+# drawing the world (in world coordinates, on WorldView)
+# ---------------------------------------------------------------------------
+func _text(s: String, pos: Vector2, size: int, color := Color.WHITE, align := HORIZONTAL_ALIGNMENT_LEFT,
+		width := -1.0, outline := 0) -> void:
+	UiKit.text(cv, s, pos, size, color, align, width, outline)
+
+
+func _draw_world() -> void:
+	if sim == null:
+		return
+	var off := Vector2(randf_range(-shake, shake), randf_range(-shake, shake)) if shake > 0.5 else Vector2.ZERO
+	cv.draw_set_transform(off)
+	_draw_background()
+	if dim > 0.0:
+		cv.draw_rect(Rect2(-50, -50, 1300, 800), Color(0.05, 0.0, 0.1, dim))
+	# draw the attacker on top
+	var order: Array[FighterSim] = [sim.f1, sim.f2]
+	if sim.f1.in_attack and not sim.f2.in_attack:
+		order = [sim.f2, sim.f1]
+	for f in order:
+		_draw_ghosts(f)
+		cv.draw_set_transform(off)
+		_draw_swing(f)
+	for f in order:
+		_draw_fighter(f, f.pos_x + f.shake_x)
+		cv.draw_set_transform(off)
+	_draw_projectiles()
+	for s in sparks:
+		var k: float = s["t"] / float(s["life"])
+		match s["kind"]:
+			"burst":
+				# streaks fly mostly away from the attacker (the hit's direction), longest straight along it
+				var dir: float = s.get("dir", 1.0)
+				var size: float = s["size"]
+				for i in 9:
+					var spread := (i - 4) / 4.0                      # -1 .. 1
+					var ang: float = spread * 1.1 + (0.0 if dir > 0 else PI)
+					var reach: float = size * (0.5 + 1.2 * k) * (1.0 - 0.45 * absf(spread))
+					var from: Vector2 = s["pos"] + Vector2.from_angle(ang) * size * k * 0.4
+					cv.draw_line(from, s["pos"] + Vector2.from_angle(ang) * reach, Color(s["color"], 1.0 - k),
+						maxf(1.5, 5.0 * (1.0 - k)))
+				# a few short streaks backwards so it reads as an impact, not a jet
+				for i in 3:
+					var ang2: float = (i - 1) * 0.6 + (PI if dir > 0 else 0.0)
+					cv.draw_line(s["pos"], s["pos"] + Vector2.from_angle(ang2) * size * 0.45 * (1.0 - k),
+						Color(s["color"], 0.8 * (1.0 - k)), 3.0)
+				cv.draw_circle(s["pos"], size * 0.28 * (1.0 - k), Color(1, 1, 1, 0.85 * (1.0 - k)))
+			"ring":
+				cv.draw_arc(s["pos"], s["size"] * (0.4 + k), 0, TAU, 24, Color(s["color"], 1.0 - k), 5.0)
+			"text":
+				_text(s["text"], s["pos"] + Vector2(-30, -k * 40), 26, Color(s["color"], 1.0 - k),
+					HORIZONTAL_ALIGNMENT_CENTER, 60, 4)
+	if debug_overlay:
+		_draw_debug()
+	cv.draw_set_transform(Vector2.ZERO)
+
+
+func _draw_background() -> void:
+	if stage and not stage.layers.is_empty():
+		for t in stage.layers:
+			cv.draw_texture_rect(t, Rect2(0, 0, FT.SCREEN_W, FT.SCREEN_H), false)
+		# a light wash so the fighters stand out from busy painted backgrounds
+		cv.draw_rect(Rect2(0, 0, FT.SCREEN_W, FT.SCREEN_H), STAGE_WASH)
+		return
+	# procedural "basic arena" (used when no painted stage is selected)
+	var top := Color("#1b1d2e")
+	var bot := Color("#3a2f4f")
+	for i in 14:
+		var y := i * FT.GROUND_Y / 14.0
+		cv.draw_rect(Rect2(0, y, FT.SCREEN_W, FT.GROUND_Y / 14.0 + 1), top.lerp(bot, i / 13.0))
+	for x in range(0, FT.SCREEN_W, 80):
+		cv.draw_line(Vector2(x, 0), Vector2(x, FT.GROUND_Y), Color(1, 1, 1, 0.04), 1.0)
+	cv.draw_rect(Rect2(0, FT.GROUND_Y, FT.SCREEN_W, FT.SCREEN_H - FT.GROUND_Y), Color("#5b4636"))
+	for i in 8:
+		cv.draw_line(Vector2(600, FT.GROUND_Y), Vector2(-600 + i * 343, FT.SCREEN_H), Color(0, 0, 0, 0.15), 2.0)
+	cv.draw_line(Vector2(0, FT.GROUND_Y), Vector2(FT.SCREEN_W, FT.GROUND_Y), Color("#c8b48c"), 3.0)
+
+
+func _draw_fighter(f: FighterSim, rx: float) -> void:
+	# the cutout rig, or a procedural placeholder for a character without one
+	var rig := FighterRig.for_character(f.character.id)
+	if rig:
+		cv.draw_set_transform(Vector2(rx, FT.GROUND_Y + 2), 0, Vector2(1, 0.25))
+		cv.draw_circle(Vector2.ZERO, f.character.width * 0.7, Color(0, 0, 0, 0.35))
+		cv.draw_set_transform(Vector2.ZERO)
+		var ctx := pose_context(f)
+		var props: Dictionary = RigPoses.library(rig.id)["props"]
+		if f.projectile_active and props.has("projectile"):
+			ctx["hide"] = [props["projectile"]]          # it's in the air, not on the hip
+		rig.draw(cv, f, rx, ctx)
+		return
+	FighterDrawer.draw(cv, f, tick, rx)
+
+
+func _draw_ghosts(f: FighterSim) -> void:
+	var trail: Array = ghosts.get(f, [])
+	if trail.is_empty():
+		return
+	var col := f.character.color("accent", Color.WHITE).lightened(0.3)
+	for i in trail.size():
+		var g: Dictionary = trail[i]
+		var c := Color(col, 0.10 + 0.07 * i)
+		FighterRig.for_character(f.character.id).draw_pose(cv, g["pose"], g["pos"], g["facing"], c)
+
+
+## The smear itself: a band swept between consecutive weapon positions, fading toward the oldest. Only drawn where
+## the tip moved fast, so a held pose doesn't leave a band.
+func _draw_swing(f: FighterSim) -> void:
+	var trail: Array = swings.get(f, [])
+	if trail.size() < 2:
+		return
+	var col := f.character.color("accent", Color.WHITE).lightened(0.55)
+	for i in range(1, trail.size()):
+		var a: Array = trail[i - 1]
+		var b: Array = trail[i]
+		if a[1].distance_to(b[1]) < 9.0:
+			continue
+		var alpha := 0.55 * float(i) / (trail.size() - 1)
+		# from 40 % along the weapon to its tip: the fast part of the swing
+		var a0: Vector2 = a[0].lerp(a[1], 0.4)
+		var b0: Vector2 = b[0].lerp(b[1], 0.4)
+		var pts := PackedVector2Array([a0, a[1], b[1], b0])
+		var cols := PackedColorArray([Color(col, 0.0), Color(col, alpha), Color(Color.WHITE, alpha), Color(col, 0.0)])
+		cv.draw_polygon(pts, cols)
+
+
+func _draw_projectiles() -> void:
+	for p in sim.projectiles:
+		# a rig prop thrown as the projectile (data/poses/<rig>.json "props": {"projectile": part, "tether": bool})
+		var rig := FighterRig.for_character(p.owner.character.id)
+		if rig:
+			var props: Dictionary = RigPoses.library(rig.id)["props"]
+			if props.has("wave"):    # a breaking wave rolling along the ground ("wave": {"color", "height"})
+				_draw_wave(p, props["wave"])
+				continue
+			if props.has("ball"):    # a small ball with a motion trail ("ball": {"radius", "color"})
+				var spec: Dictionary = props["ball"]
+				var rad := float(spec.get("radius", 7))
+				var col := Color(str(spec.get("color", "#141414")))
+				for k in range(4, 0, -1):
+					var back := Vector2(p.pos_x - p.vel_x * k * 0.9, p.pos_y)
+					cv.draw_circle(back, rad * (1.0 - k * 0.15), Color(1, 1, 1, 0.10 * (5 - k)))
+				cv.draw_circle(Vector2(p.pos_x, p.pos_y), rad + 1.5, Color(1, 1, 1, 0.85))
+				cv.draw_circle(Vector2(p.pos_x, p.pos_y), rad, col)
+				cv.draw_circle(Vector2(p.pos_x - rad * 0.35, p.pos_y - rad * 0.35), rad * 0.3, Color(1, 1, 1, 0.5))
+				continue
+			if props.has("projectile"):
+				var at := Vector2(p.pos_x, p.pos_y)
+				if props.get("tether", false):
+					var o := p.owner
+					var hand := rig.joint_world(RigPoses.pose_for(o, rig.id), "near_hand", Vector2(o.pos_x, o.pos_y), o.facing)
+					var ends := rig.weapon_ends(RigPoses.pose_for(o, rig.id), Vector2(o.pos_x, o.pos_y), o.facing)
+					if not ends.is_empty():
+						hand = ends[1]                # the kite string runs from the pole's tip
+					var sag := Vector2(0, minf(40.0, absf(at.x - hand.x) * 0.08))
+					cv.draw_polyline(PackedVector2Array([hand, (hand + at) / 2 + sag, at]), Color(1, 1, 1, 0.75), 1.5, true)
+				if rig.draw_part(cv, str(props["projectile"]), at, p.age * 0.45, int(signf(p.vel_x)), 1.6):
+					continue
+		var c := p.owner.character.color("accent", Color.CYAN)
+		var pulse := 1.0 + sin(p.age * 0.5) * 0.15
+		cv.draw_circle(Vector2(p.pos_x, p.pos_y), 24 * pulse, Color(c, 0.35))
+		cv.draw_circle(Vector2(p.pos_x, p.pos_y), 15 * pulse, c)
+		cv.draw_circle(Vector2(p.pos_x, p.pos_y), 7, Color.WHITE)
+
+
+## Crashing Wave: a curling crest, foam on its lip and spray behind, in the fighter's sea colour.
+func _draw_wave(p: ProjectileSim, spec: Dictionary) -> void:
+	var col := Color(str(spec.get("color", "#22d3c5")))
+	var h := float(spec.get("height", 64))
+	var dir := signf(p.vel_x) if p.vel_x != 0.0 else 1.0
+	var base := Vector2(p.pos_x, FT.GROUND_Y)
+	var surge := 1.0 + 0.08 * sin(p.age * 0.6)
+	var pts := PackedVector2Array()
+	for i in 13:                                  # back slope up to the crest, then the curl down the front
+		var u := i / 12.0
+		var x := lerpf(-70.0, 22.0, u)
+		var y := -h * surge * pow(sin(u * PI * 0.62), 1.4)
+		pts.append(base + Vector2(x * dir, y))
+	pts.append(base + Vector2(34.0 * dir, -h * 0.55 * surge))
+	pts.append(base + Vector2(26.0 * dir, -h * 0.25))
+	pts.append(base + Vector2(14.0 * dir, 0))
+	cv.draw_colored_polygon(pts, Color(col, 0.82))
+	cv.draw_polyline(pts, col.lightened(0.45), 3.0, true)
+	for k in 6:                                   # foam on the lip
+		var u := (k + 0.5) / 6.0
+		var at := base + Vector2(lerpf(-10.0, 30.0, u) * dir, -h * surge * (0.95 - 0.5 * u * u))
+		cv.draw_circle(at, 5.0 - k * 0.5, Color(1, 1, 1, 0.85))
+	for k in 5:                                   # spray thrown up behind
+		var ph := fmod(p.age * 0.13 + k * 0.37, 1.0)
+		cv.draw_circle(base + Vector2((-40.0 - 50.0 * ph) * dir, -h * (0.3 + 0.7 * ph)), 3.5 * (1.0 - ph),
+			Color(col.lightened(0.5), 0.8 * (1.0 - ph)))
+
+
+func _draw_debug() -> void:
+	for f in sim.fighters():
+		for hb in f.hurtboxes:
+			cv.draw_rect(hb.to_rect(), Color(0.2, 0.5, 1, 0.8), false, 1.5)
+		if f.pushbox:
+			cv.draw_rect(f.pushbox.to_rect(), Color(0.2, 1, 0.3, 0.5), false, 1.0)
+		if f.active_hitbox:
+			cv.draw_rect(f.active_hitbox.to_rect(), Color(1, 0.2, 0.2, 0.45))
+		var label := FT.state_name(f.state)
+		if f.current_attack:
+			label += " %s f%d" % [f.current_attack.id, f.attack_frame]
+		_text(label, Vector2(f.pos_x - 100, f.pos_y + 40), 14, Color.YELLOW, HORIZONTAL_ALIGNMENT_CENTER, 200, 3)
+		var shown: Dictionary = adv_meter.shown[0 if f == sim.f1 else 1]
+		if not shown.is_empty():   # measured, not the JSON formula (AdvantageMeter)
+			var adv: int = shown["adv"]
+			_text("%+d on %s" % [adv, shown["kind"]], Vector2(f.pos_x - 80, f.pos_y - f.current_height - 70), 20,
+				Color.GREEN if adv >= 0 else Color.RED, HORIZONTAL_ALIGNMENT_CENTER, 160, 3)
+	for p in sim.projectiles:
+		cv.draw_rect(p.box().to_rect(), Color(1, 0.2, 0.2, 0.45))

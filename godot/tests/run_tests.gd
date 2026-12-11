@@ -15,7 +15,9 @@ class ErrorCounter:
 			last = "%s (%s:%d %s)" % [rationale if rationale != "" else code, file, line, function]
 
 
-func _init() -> void:
+## Waits one frame first: before that the root window isn't in the tree, so nodes a test adds wouldn't get _ready.
+func _initialize() -> void:
+	await process_frame
 	var errors := ErrorCounter.new()
 	OS.add_logger(errors)
 	var filter := ""
@@ -39,6 +41,7 @@ func _init() -> void:
 				continue
 			var t: TestCase = script.new()
 			t._current = f + "::" + name
+			t.tree = self
 			var errors_before := errors.count
 			t.call(name)
 			if errors.count > errors_before:

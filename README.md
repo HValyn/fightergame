@@ -27,7 +27,9 @@ godot/                        the game (open this folder in Godot 4.7)
   data/characters/*.json      SOURCE OF TRUTH for stats, moves and frame data
   data/poses/*.json           rig poses (shared + per fighter), timed by frame data
   scripts/sim/                pure simulation: no nodes, no rendering, deterministic, 1 step = 1 frame @ 60 Hz
-  scripts/view/               presentation: menus, HUD, input (keyboard/gamepad/touch), rigs, effects, sound
+  scripts/view/               presentation: input (keyboard/gamepad/touch), rigs, sound; main.gd = screen flow
+  scripts/view/fight/         the match on screen: camera, effects, world drawing, HUD
+  scripts/view/ui/            menus as Control screens: title, main menu, character select, VS, options, pause
   assets/rigs/<id>/           built cutout rigs (rig.json + parts)
   assets/audio/               sfx + Karachi/Gwadar music synthesized (tools/audio/make_audio.py); Basant
                               music and announcer voice from Gemini (import_music.py, cut_announcer.py)

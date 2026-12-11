@@ -19,7 +19,8 @@ so you can read, run and change the game without learning all of Godot first.
 
 **Node** and **scene**: Godot programs are trees of *nodes* (things in the game). A *scene* (`.tscn` file) is a
 saved tree. This project keeps that part tiny on purpose: `scenes/main.tscn` is one node with the script
-`scripts/view/main.gd`, and everything else is plain code. You hardly need the visual editor.
+`scripts/view/main.gd`, and everything else is plain code (menus included, see "Menus" below). You hardly need
+the visual editor.
 
 ## 2. GDScript in 2 minutes (it's Python-shaped)
 
@@ -61,11 +62,13 @@ The official docs are excellent: https://docs.godotengine.org/en/stable/ (search
 ```
 godot/
   project.godot            project settings (window size, main scene, 60 ticks/s). Edit via editor or text
-  scenes/main.tscn         the only scene: a Node2D running scripts/view/main.gd
+  scenes/main.tscn         the only scene: a Node2D running scripts/view/main.gd (which screen is up)
   data/characters/*.json   ALL move data / stats. Change balance here, no code needed
   data/poses/poses.json    rig poses (bone angles) shared by all cutout fighters; <rig>.json = per-fighter tweaks
   scripts/sim/             the game rules: pure logic, like the prototype's fighter.py but cleaner
-  scripts/view/            what you see and touch: menus, HUD, drawing, input
+  scripts/view/            what you see and touch: drawing, input, sound
+  scripts/view/fight/      one match on screen: fight_view.gd (camera, effects, world) + fight_hud.gd
+  scripts/view/ui/         the menu screens (title, main menu, select, VS, options, pause/results)
   tests/                   tests (test_*.gd, methods named test_*)
   assets/                  generated sprites, stages, and cutout rigs (assets/rigs/<id>/rig.json + parts/)
   tools/                   dev-only scripts: pose_gallery.gd, hitbox_check.gd (run with `godot -s`, see below)
@@ -78,13 +81,13 @@ out of `renderer.py` in the prototype.
 |---|---|
 | `fighter.py` | `scripts/sim/fighter_sim.gd` |
 | `main.py` (round logic) | `scripts/sim/match_sim.gd` |
-| `main.py` (menus, loop) | `scripts/view/main.gd` |
+| `main.py` (menus, loop) | `scripts/view/main.gd` (screen flow) + `scripts/view/ui/*` + `scripts/view/fight/*` |
 | `ai_controller.py` | `scripts/sim/ai_controller.gd` |
 | `motion_input.py` | `scripts/sim/motion_detector.gd` |
 | `move_system.py` | `scripts/sim/move_resolver.gd` |
 | `input_handler.py` | `scripts/sim/input_buffer.gd` + `scripts/view/game_input.gd` |
 | `character_defs.py` | `data/characters/*.json` + `scripts/sim/character_data.gd` |
-| `animator.py` / `renderer.py` | `scripts/view/fighter_drawer.gd` / `sprite_set.gd` / `main.gd` |
+| `animator.py` / `renderer.py` | `scripts/view/fighter_drawer.gd` / `fight/fight_view.gd` |
 | (new) cutout animation | `scripts/view/fighter_rig.gd` + `scripts/view/rig_poses.gd` |
 
 ## 4. Your first session
@@ -92,18 +95,35 @@ out of `renderer.py` in the prototype.
 1. **Open the project**: run `godot`, click *Import*, choose `fightergame/godot/project.godot`. The first
    open takes a few seconds while Godot imports everything (it creates a hidden `.godot/` cache folder;
    that's normal and it's git-ignored).
-2. **Run it**: press **F5** (or the ▶ button top-right). Pick a fighter and press **A** or click FIGHT.
+2. **Run it**: press **F5** (or the ▶ button top-right). Any key on the title, ARCADE, pick a fighter with
+   **A** (or Enter, or a click).
 3. **Read a script**: bottom panel *FileSystem* → `scripts/sim/fighter_sim.gd` opens in the *Script* tab.
 4. **Make a balance change** (no code): edit `data/characters/ryokan.json`, e.g. the Fireball's
    `"damage"`, save, press F5 again.
-5. **Make a code change**: in `scripts/view/main.gd`, find `"FIGHTERGAME"` in `_draw_select()` and change
-   the title text. Press F5.
+5. **Make a code change**: in `scripts/view/ui/main_menu.gd`, change one of the lines in `ITEMS` (the hint
+   under the buttons). Press F5.
 6. **Run the tests** from a terminal in the repo root: `scripts/run_godot_tests.sh`.
-   Expected: `57 passed, 0 failed`.
+   Expected: `132 passed, 0 failed` (the number grows).
 7. **See hitboxes**: during a fight press **F1**: blue = hurtboxes, red = active hitbox, green = pushbox,
    with state names and frame advantage.
 
 You can edit `.gd` files in VS Code as well. Install the *godot-tools* extension for highlighting.
+
+### Menus (Control nodes, built in code)
+The fight is drawn by hand in `_draw()` (immediate mode, like pygame). The menus use Godot's **Control** nodes
+instead: `Button`, `Label`, `VBoxContainer`, `TextureRect`. They give keyboard/gamepad focus (arrows move between
+buttons, `ui_accept` presses), mouse and touch for free. A few Godot ideas you'll meet in `scripts/view/ui/`:
+- **Anchors** place a Control relative to its parent, as fractions: `anchor_top = 0.9` = 90 % down the screen.
+  `set_anchors_preset(PRESET_FULL_RECT)` = fill the parent. This is how screens fit wide phones.
+- **Theme**: one shared style (fonts, button boxes) in `UiKit.theme()`; every screen sets `theme = UiKit.theme()`.
+- **Signals** are callbacks: a screen declares `signal start`, calls `start.emit()`, and `main.gd` does
+  `ts.start.connect(to_menu)`. Screens never know about each other; `main.gd` wires the flow.
+- **Input order**: a click goes to the Control under it (`_gui_input`), keys go to the focused Control, then
+  anything unclaimed reaches `_unhandled_input` (that's where Esc = back lives, in `UiScreen`).
+- Screens live on a `CanvasLayer` (layer 2) so they draw above the fight and the touch controls (layer 1).
+
+Open a screen directly for a screenshot: `godot --path godot -- --screen=select` (title, menu, select,
+options, vs; `--p1=hamza --p2=mahnaz` for the VS screen).
 
 ## 5. Common tasks
 
@@ -134,7 +154,7 @@ only, put the changed bones in `data/poses/<rig>.json` (see `ali.json`). After c
 its hitbox (the tests fail above 10 px).
 
 *How the rig is drawn (the Godot bit):* Godot has `Skeleton2D`/`Bone2D` nodes for this, but nodes added to the
-scene would be drawn on top of `main.gd`'s `_draw()` (and so over the HUD). So `fighter_rig.gd` does the same maths
+scene would be drawn on top of the fight's `_draw()` (and so over the HUD). So `fighter_rig.gd` does the same maths
 itself: every frame it walks the bone list, multiplies `Transform2D`s down the tree (parent × local, like matrix
 `@` in numpy), and calls `draw_set_transform_matrix()` + `draw_texture()` for each part, sorted by `z`. The pose is
 a pure function of the sim state (`rig_poses.gd`), so hitstop, replays and frame-data changes just work.
