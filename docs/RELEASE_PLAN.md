@@ -194,9 +194,9 @@ Session D2: the shell, part 1
 - [x] Character select and VS splash: cards along the bottom, both fighters large above (P1 left, P2 right),
       Versus = P1 then P2 pick, Arcade = the CPU's pick shuffles then locks, back undoes a pick; tap a card to see
       it, tap again or PICK to choose. VS screen: both slide in, "VS" slams, the announcer says name, "versus",
-      name; skippable. Cards and VS show the animated rigs until painted portraits arrive: drop
-      `godot/assets/portraits/<id>.png` (square) and they're used. **Waiting on the user:** the six portraits
-      (prompts in `inbox/PROMPTS_2026-12-11.md`; Gemini's first Hamza/Mahnaz don't match the rigs).
+      name; skippable. Portraits: Gemini's six (2026-12-11, drawn from the rigs) via
+      `tools/ui/import_portraits.py` → `godot/assets/portraits/<id>.jpg`, on the cards and the VS screen; a fighter
+      without one shows its animated rig. (A texture first loaded inside `_draw()` draws white: load in `_init`.)
 
 Session D3: the shell, part 2
 - [ ] Arcade ladder: 5 CPU fights, rising skill (adaptive CPU stays on), free continues, then an ending card per
@@ -319,7 +319,7 @@ simple tournament/lobby features · golden replay tests and visual baselines.
 - 2026-12-11. Game named **Nok Jhok: Rooftop Fighters** ("Bo Kata!" = KO shout, clip requested). D2 done: main.gd
   split, title screen, main menu, options, character select, VS screen (see the D2 boxes). Checks: 132 tests, 50-match
   soak, frame audit pass. **Next session starts here: Phase D, session D3** (arcade ladder + endings, pause menu with
-  move list, options with volumes, save file). Waiting on the user: portraits, Bo Kata clip, playing the new menus.
+  move list, options with volumes, save file). Portraits are in (all six). Waiting on the user: Bo Kata clip, playing the new menus.
 - 2026-12-10, third session. Phase D, session D2 was next (split `main.gd`, title screen,
   menu, select with portraits, VS screen with the announcer's names). D1 done: Lahore stage, Basant music, announcer
   (see the D1 boxes), plus the Karachi and Gwadar stages from the user's Gemini/ChatGPT images. Title art for D2 is

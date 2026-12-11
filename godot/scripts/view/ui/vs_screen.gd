@@ -11,6 +11,7 @@ const SKIPPABLE_AFTER := 0.6
 const CALLS := [[0.25, "p1"], [1.05, "versus"], [1.65, "p2"]]
 
 var ids: Array[String] = []
+var portraits: Array[Texture2D] = []   # loaded up front: a texture first loaded inside _draw() draws white
 var stage_name := ""
 var _called := 0
 var _done := false
@@ -19,6 +20,7 @@ var _done := false
 func _init(sound_director: SoundDirector, p1_id: String, p2_id: String, stage_label := "") -> void:
 	super(sound_director)
 	ids = [p1_id, p2_id]
+	portraits = [UiKit.portrait(p1_id), UiKit.portrait(p2_id)]
 	stage_name = stage_label
 
 
@@ -87,7 +89,7 @@ func _draw() -> void:
 		var off := (1.0 - slide) * 700.0 * (-1.0 if side == 0 else 1.0)
 		var cx := 290.0 + off if side == 0 else FT.SCREEN_W - 290.0 + off
 		var feet := Vector2(cx, 520)
-		var portrait := UiKit.portrait(ids[side])
+		var portrait := portraits[side]
 		var rig := FighterRig.for_character(ids[side])
 		if portrait:
 			var sz := 440.0
@@ -95,7 +97,9 @@ func _draw() -> void:
 			if side == 1:
 				draw_set_transform(design_origin + Vector2(2.0 * cx, 0), 0, Vector2(-1, 1))   # mirrored: faces left
 				r.position.x = cx - sz / 2.0
+			draw_rect(Rect2(r.position + Vector2(10, 12), r.size), Color(0, 0, 0, 0.45))     # drop shadow
 			draw_texture_rect(portrait, r, false)
+			draw_rect(r, Color.WHITE, false, 6.0)
 			draw_set_transform(design_origin)
 		elif rig:
 			var s := 400.0 / maxf(1.0, rig.height_px())

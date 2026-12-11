@@ -142,3 +142,8 @@ func test_arcade_cpu_draws_someone_else() -> void:
 		eq(got[0], "hamza")
 		check(got[1] != "hamza", "the CPU picks a different fighter")
 	cs.free()
+
+
+func test_every_release_fighter_has_a_portrait() -> void:
+	for id: String in CharacterDB.selectable_ids():
+		check(UiKit.portrait(id) != null, "%s has no assets/portraits/%s.jpg (tools/ui/import_portraits.py)" % [id, id])
