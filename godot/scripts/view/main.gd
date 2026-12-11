@@ -1,6 +1,8 @@
 ## Game shell: which screen is up, and the flow between them.
-##   TITLE -> MENU -> SELECT -> VS -> FIGHT (-> PAUSED) -> RESULTS -> rematch / SELECT / MENU
+##   TITLE -> MENU -> SELECT -> VS -> FIGHT (-> PAUSED -> MOVES / options) -> RESULTS -> rematch / SELECT / MENU
+##   ARCADE:  SELECT -> LADDER -> VS -> FIGHT -> win: LADDER (next) ... -> ENDING -> MENU; loss: CONTINUE (free)
 ##                 -> OPTIONS
+## Settings and seen endings persist in SaveData (user://save.json).
 ## The fight itself is FightView (scripts/view/fight/); the menus are Control screens (scripts/view/ui/).
 ## The simulation (scripts/sim) is stepped by FightView at 60 Hz.
 ##
@@ -10,7 +12,9 @@
 ##   --screen=NAME         open on title|menu|select|options|vs instead (screenshots of the menus)
 ##   --p1=ID --p2=ID       fighters for --autoplay / --screen=vs
 ##   --seed=N              fixed AI seed
-##   --stage=ID            stage (default lahore_rooftop)
+##   --stage=ID            stage (default lahore_rooftop, or the one saved in the options)
+##   --save=PATH           save file to use instead of user://save.json
+##   --screen=ladder|ending|moves  also: the arcade ladder, --p1's ending, the pause move list (versus)
 ##   --screenshot=PATH     save a PNG at frame --shot-frame=N (default 240) and quit
 ##   --quit-after=N        quit after N physics frames
 ##   --hitboxes            start with the F1 hitbox overlay on
@@ -20,11 +24,13 @@
 ##   --fps                 show the fps meter (always on in mobile debug builds; it also prints to the log)
 extends Node2D
 
-enum Screen { TITLE, MENU, OPTIONS, SELECT, VS, FIGHT, PAUSED, RESULTS }
-## sel["mode"] values. ARCADE = VS CPU for now (the 5-fight ladder is session D3).
+enum Screen { TITLE, MENU, OPTIONS, SELECT, LADDER, VS, FIGHT, PAUSED, MOVES, PAUSE_OPTIONS, RESULTS, ENDING }
+## sel["mode"] values. ARCADE = VS CPU with an ArcadeRun (5 fights, then the ending).
 const MODES := ["VS CPU", "2 PLAYERS", "CPU VS CPU", "PRACTICE"]
 const MENU_MODES := {"ARCADE": 0, "VERSUS": 1, "PRACTICE": 3}
 const DEFAULT_STAGE := "lahore_rooftop"
+const MENU_OPTIONS: Array[String] = ["cpu", "stage", "music", "effects", "announcer", "touch"]
+const PAUSE_OPTIONS: Array[String] = ["music", "effects", "announcer", "touch"]
 
 var screen: int = Screen.TITLE
 var tick := 0
@@ -38,6 +44,8 @@ var sel := {"fighter": 0, "opponent": -1, "mode": 0, "cpu": 2, "stage": 0}
 ## Changing CPU LEVEL starts over. Within a match MatchSim.adaptive_cpu moves it round by round.
 var session_skill := NAN
 var stages: Array[StageArt] = []
+var save: SaveData
+var arcade: ArcadeRun = null          # the arcade run in progress, if any
 
 var sim: MatchSim:                    # the match on screen (tools read main.sim)
 	get: return fight.sim if fight else null
@@ -63,15 +71,19 @@ func _ready() -> void:
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	char_ids = CharacterDB.selectable_ids(args.has("all-fighters"))
 	stages = StageArt.list()
-	# default: the stage named by --stage=<id>, else Lahore, else the first painted one (0 = procedural arena)
-	var want_stage: String = args.get("stage", DEFAULT_STAGE)
-	sel["stage"] = 0 if stages.is_empty() else 1
+	save = SaveData.load_from(args.get("save", SaveData.PATH))
+	sel["cpu"] = save.cpu
+	# default: the stage named by --stage=<id>, else the saved one, else Lahore, else the first painted one
+	# (0 = procedural arena)
+	var want_stage: String = args.get("stage", save.stage if save.stage != "" else DEFAULT_STAGE)
+	sel["stage"] = 0 if stages.is_empty() or want_stage == "arena" else 1
 	for i in stages.size():
 		if stages[i].id == want_stage:
 			sel["stage"] = i + 1
 
 	sound = SoundDirector.new()
-	add_child(sound)
+	add_child(sound)                  # creates the Music / SFX / Voice buses
+	save.apply_volumes()
 	var touch_layer := CanvasLayer.new()
 	touch_layer.layer = 1
 	add_child(touch_layer)
@@ -81,6 +93,7 @@ func _ready() -> void:
 	if args.has("touch"):
 		Input.emulate_touch_from_mouse = true
 	touch.set_meta("enabled", want_touch)
+	touch.button_scale = save.touch_scale()
 	touch.visible = false
 	fight = FightView.new(sound, touch)
 	add_child(fight)
@@ -103,6 +116,15 @@ func _ready() -> void:
 		"select": to_select()
 		"options": _show_options()
 		"vs": _show_vs(_p1_id(), _p2_id())
+		"ladder":
+			arcade = ArcadeRun.new(_p1_id(), char_ids, _stage_ids(), sel["cpu"], int(args.get("seed", "-1")))
+			_show_ladder()
+		"ending": _show_ending(_p1_id())
+		"moves":
+			sel["mode"] = MENU_MODES["VERSUS"]
+			start_match()
+			_pause()
+			_show_move_list()
 		_: to_title()
 
 
@@ -145,11 +167,12 @@ func _on_menu(item: String) -> void:
 
 
 func _show_options() -> void:
-	_set_screen(Screen.OPTIONS, OptionsScreen.new(sound, option_text, change_option))
+	_set_screen(Screen.OPTIONS, OptionsScreen.new(sound, MENU_OPTIONS, option_text, change_option))
 
 
 func to_select() -> void:
 	_leave_fight()
+	arcade = null
 	var cs := CharacterSelect.new(sound, char_ids, _menu_mode())
 	cs.start_index = sel["fighter"]
 	_set_screen(Screen.SELECT, cs)
@@ -158,8 +181,18 @@ func to_select() -> void:
 
 func _on_picked(p1: String, p2: String) -> void:
 	sel["fighter"] = char_ids.find(p1)
+	if _menu_mode() == "ARCADE":
+		arcade = ArcadeRun.new(p1, char_ids, _stage_ids(), sel["cpu"], int(args.get("seed", "-1")))
+		_show_ladder()
+		return
 	sel["opponent"] = char_ids.find(p2)
 	_show_vs(p1, p2)
+
+
+func _show_ladder() -> void:
+	var ls := LadderScreen.new(sound, arcade)
+	_set_screen(Screen.LADDER, ls)
+	ls.finished.connect(func(): _show_vs(arcade.fighter, arcade.opponent()))
 
 
 func _show_vs(p1: String, p2: String) -> void:
@@ -169,14 +202,30 @@ func _show_vs(p1: String, p2: String) -> void:
 	vs.finished.connect(start_match)
 
 
+func _show_ending(fighter: String) -> void:
+	_leave_fight()
+	var es := EndingScreen.new(sound, fighter)
+	_set_screen(Screen.ENDING, es)
+	es.finished.connect(_on_ending_done.bind(fighter))
+
+
+func _on_ending_done(fighter: String) -> void:
+	save.see_ending(fighter)
+	save.save()
+	arcade = null
+	to_menu()
+
+
 func _on_back() -> void:
 	match screen:
 		Screen.TITLE: get_tree().quit()
 		Screen.MENU: to_title()
 		Screen.OPTIONS: to_menu("OPTIONS")
-		Screen.SELECT, Screen.VS: to_menu(_menu_mode())
+		Screen.SELECT, Screen.VS, Screen.LADDER: to_menu(_menu_mode())
 		Screen.PAUSED: _resume()
-		Screen.RESULTS: to_select()
+		Screen.MOVES, Screen.PAUSE_OPTIONS: _show_pause_menu()
+		Screen.RESULTS: to_menu(_menu_mode()) if arcade else to_select()
+		Screen.ENDING: to_menu()
 
 
 ## The main-menu item for the current mode (ARCADE for CPU VS CPU, which the menu doesn't offer).
@@ -201,25 +250,40 @@ func _p2_id() -> String:
 	return others.pick_random() if not others.is_empty() else p1
 
 
+## The stage of the next match: the arcade run's, else the one picked in the options.
 func _stage() -> StageArt:
+	if arcade:
+		for st in stages:
+			if st.id == arcade.stage():
+				return st
+		return null
 	if sel["stage"] > 0 and sel["stage"] - 1 < stages.size():
 		return stages[sel["stage"] - 1]
 	return null
+
+
+func _stage_ids() -> Array[String]:
+	var out: Array[String] = []
+	for st in stages:
+		out.append(st.id)
+	return out
 
 
 ## Builds the match from `sel` and starts it (also called directly by --autoplay and tools/move_shot.gd).
 func start_match() -> void:
 	_set_screen(Screen.FIGHT, null)
 	sound.play("menu_select")
-	var p1_id := _p1_id()
-	var p2_id := _p2_id()
+	var p1_id := arcade.fighter if arcade else _p1_id()
+	var p2_id := arcade.opponent() if arcade else _p2_id()
 	var m := MatchSim.new(CharacterDB.get_character(p1_id), CharacterDB.get_character(p2_id))
 	var diff: String = AIController.DIFFICULTY_ORDER[sel["cpu"]]
 	var seed_value := int(args.get("seed", "-1"))
 	match MODES[sel["mode"]]:
 		"VS CPU":
 			m.ai2 = AIController.new(m.f2.character, diff, seed_value)
-			if not is_nan(session_skill):
+			if arcade:
+				m.ai2.set_skill(arcade.skill())
+			elif not is_nan(session_skill):
 				m.ai2.set_skill(session_skill)
 			m.adaptive_cpu = true
 		"CPU VS CPU":
@@ -255,9 +319,28 @@ func _pause() -> void:
 	sound.play("menu_back")
 	touch.visible = false
 	touch.release_all()
-	var om := OverlayMenu.new(sound, "PAUSED", ["RESUME", "CHARACTER SELECT", "MAIN MENU"] as Array[String])
+	_show_pause_menu()
+
+
+func _show_pause_menu() -> void:
+	var items: Array[String] = ["RESUME", "MOVE LIST", "OPTIONS", "MAIN MENU"]
+	if not arcade:
+		items.insert(3, "CHARACTER SELECT")
+	var om := OverlayMenu.new(sound, "PAUSED", items)
+	om.column_top = 0.33
 	_set_screen(Screen.PAUSED, om)
 	om.chosen.connect(_on_overlay_item)
+
+
+func _show_move_list() -> void:
+	var chars: Array[CharacterData] = []
+	if sim.ai1 == null:
+		chars.append(sim.f1.character)
+	if sim.ai2 == null and not fight.p2_idle:
+		chars.append(sim.f2.character)
+	if chars.is_empty():
+		chars.append(sim.f1.character)
+	_set_screen(Screen.MOVES, MoveListScreen.new(sound, chars))
 
 
 func _resume() -> void:
@@ -277,8 +360,19 @@ func _on_match_over() -> void:
 	if w > 0:
 		var wf := sim.f1 if w == 1 else sim.f2
 		title = "%s WINS" % wf.character.display_name.to_upper()
-	var om := OverlayMenu.new(sound, title, ["REMATCH", "CHARACTER SELECT", "MAIN MENU"] as Array[String],
-		"%d - %d" % [sim.p1_score, sim.p2_score])
+	var score := "%d - %d" % [sim.p1_score, sim.p2_score]
+	var items: Array[String] = ["REMATCH", "CHARACTER SELECT", "MAIN MENU"]
+	if arcade:
+		if w == 1:
+			if arcade.is_last():
+				items = ["SEE YOUR ENDING"]
+			else:
+				items = ["NEXT FIGHT", "MAIN MENU"]
+		else:
+			title = "DRAW" if w == 0 else "YOU LOST"
+			score = "Continue? It's free, and the CPU goes easier."
+			items = ["CONTINUE", "MAIN MENU"]
+	var om := OverlayMenu.new(sound, title, items, score)
 	_set_screen(Screen.RESULTS, om)
 	om.chosen.connect(_on_overlay_item)
 
@@ -287,7 +381,18 @@ func _on_match_over() -> void:
 func _on_overlay_item(item: String) -> void:
 	match item:
 		"RESUME": _resume()
+		"MOVE LIST": _show_move_list()
+		"OPTIONS":
+			_set_screen(Screen.PAUSE_OPTIONS, OptionsScreen.new(sound, PAUSE_OPTIONS, option_text, change_option, true))
 		"REMATCH": start_match()
+		"NEXT FIGHT":
+			arcade.win()
+			_show_ladder()
+		"SEE YOUR ENDING":
+			_show_ending(arcade.fighter)
+		"CONTINUE":
+			arcade.continue_run()
+			_show_ladder()
 		"CHARACTER SELECT": to_select()
 		"MAIN MENU": to_menu()
 
@@ -309,18 +414,33 @@ func _adapt_session() -> void:
 # options (shown by OptionsScreen)
 # ---------------------------------------------------------------------------
 func option_text(key: String) -> String:
-	var v: int = sel[key]
 	match key:
-		"cpu": return AIController.DIFFICULTY_ORDER[v]
-		"stage": return "BASIC ARENA" if v == 0 else stages[v - 1].display_name.to_upper()
+		"cpu": return AIController.DIFFICULTY_ORDER[sel["cpu"]]
+		"stage": return "BASIC ARENA" if sel["stage"] == 0 else stages[sel["stage"] - 1].display_name.to_upper()
+		"music", "effects", "announcer":
+			var v: int = save.get(key)
+			return "OFF" if v == 0 else "%d / %d" % [v, SaveData.VOLUME_STEPS]
+		"touch": return SaveData.TOUCH_SIZES[save.touch_size]
 	return ""
 
 
+## Changes an option and saves it straight away.
 func change_option(key: String, d: int) -> void:
-	var n := AIController.DIFFICULTY_ORDER.size() if key == "cpu" else stages.size() + 1
-	sel[key] = wrapi(sel[key] + d, 0, n)
-	if key == "cpu":
-		session_skill = NAN
+	match key:
+		"cpu":
+			sel["cpu"] = wrapi(sel["cpu"] + d, 0, AIController.DIFFICULTY_ORDER.size())
+			save.cpu = sel["cpu"]
+			session_skill = NAN
+		"stage":
+			sel["stage"] = wrapi(sel["stage"] + d, 0, stages.size() + 1)
+			save.stage = "arena" if sel["stage"] == 0 else stages[sel["stage"] - 1].id
+		"music", "effects", "announcer":
+			save.set(key, clampi(int(save.get(key)) + d, 0, SaveData.VOLUME_STEPS))
+			save.apply_volumes()
+		"touch":
+			save.touch_size = wrapi(save.touch_size + d, 0, SaveData.TOUCH_SIZES.size())
+			touch.button_scale = save.touch_scale()
+	save.save()
 
 
 # ---------------------------------------------------------------------------

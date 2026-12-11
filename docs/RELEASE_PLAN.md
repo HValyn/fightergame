@@ -199,10 +199,20 @@ Session D2: the shell, part 1
       without one shows its animated rig. (A texture first loaded inside `_draw()` draws white: load in `_init`.)
 
 Session D3: the shell, part 2
-- [ ] Arcade ladder: 5 CPU fights, rising skill (adaptive CPU stays on), free continues, then an ending card per
-      fighter (one painted image + 3 lines of text; the full story mode stays in Phase 3).
-- [ ] Pause menu with the move list (generated from the character JSON), options (music/sfx volume, touch size),
-      save file in `user://` (settings + which endings you've seen).
+- [x] Arcade ladder (`scripts/view/arcade_run.gd`): pick your fighter, then 5 different CPU opponents in a random
+      order on rotating stages; the CPU starts each fight 0.3 tougher (from the CPU LEVEL option, capped one level
+      above it), the adaptive CPU still works inside a match. Lose or draw = CONTINUE (free, same fight, 0.4 easier
+      each time). Ladder screen between fights (portraits, beaten ones crossed out). Then the ending
+      (`ui/ending_screen.gd`): the 4 text panels already in `data/endings/<id>.json`, typed out; the last panel
+      shows the fighter's ending painting (`assets/endings/<id>.png`) once it exists, the others the portrait.
+      **Waiting on the user:** the 6 ending paintings (prompts in `inbox/PROMPTS_2026-12-11_endings.md`).
+- [x] Pause menu: RESUME, MOVE LIST, OPTIONS, CHARACTER SELECT (not in arcade), MAIN MENU. The move list
+      (`scripts/view/move_list.gd`) is generated from the character JSON for the simple controls (both players'
+      in versus). Options: CPU level, stage, music / effects / announcer volume (per audio bus), touch button
+      size; the pause menu has the volume and touch rows. Save file `user://save.json` (`scripts/view/save_data.gd`):
+      the options + endings seen, written on every change. `--save=PATH` uses another file.
+      `--screen=ladder|ending|moves` for screenshots. Gotcha: a Control's children draw over its own `_draw()`
+      (the ladder draws on a child canvas above its backdrop).
 
 Session D4: first-time player and fairness
 - [ ] 60-second tutorial on first launch: move, ATTACK, SPECIAL, SUPER, block (hold away).
@@ -318,8 +328,10 @@ simple tournament/lobby features · golden replay tests and visual baselines.
 ## Progress log
 - 2026-12-11. Game named **Nok Jhok: Rooftop Fighters** ("Bo Kata!" = KO shout, clip requested). D2 done: main.gd
   split, title screen, main menu, options, character select, VS screen (see the D2 boxes). Checks: 132 tests, 50-match
-  soak, frame audit pass. **Next session starts here: Phase D, session D3** (arcade ladder + endings, pause menu with
-  move list, options with volumes, save file). Portraits are in (all six). Waiting on the user: Bo Kata clip, playing the new menus.
+  soak, frame audit pass. Portraits in (all six). D3 done the same day: arcade ladder with continues and endings,
+  pause menu with move list and options, volumes, touch size, save file (139 tests, soak clean). **Next session
+  starts here: Phase D, session D4** (60-second tutorial, balance outliers). Waiting on the user: Bo Kata clip, the
+  6 ending paintings, playing the arcade mode.
 - 2026-12-10, third session. Phase D, session D2 was next (split `main.gd`, title screen,
   menu, select with portraits, VS screen with the announcer's names). D1 done: Lahore stage, Basant music, announcer
   (see the D1 boxes), plus the Karachi and Gwadar stages from the user's Gemini/ChatGPT images. Title art for D2 is

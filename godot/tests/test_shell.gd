@@ -3,9 +3,14 @@
 extends TestCase
 
 
+const TEST_SAVE := "user://test_save.json"
+
+
+## The real game scene, writing its save file somewhere harmless.
 func _main() -> Node:
 	var m: Node = load("res://scenes/main.tscn").instantiate()
 	tree.root.add_child(m)
+	m.save.path = TEST_SAVE
 	return m
 
 
@@ -20,7 +25,10 @@ func test_title_to_fight() -> void:
 	var cs := m.current as CharacterSelect
 	eq(cs.mode, "ARCADE")
 	eq(cs.char_ids.size(), 6, "the release six on the cards")
-	cs.confirmed.emit("hamza", "mahnaz")
+	cs.confirmed.emit("hamza", "")
+	eq(m.screen, m.Screen.LADDER, "arcade: the ladder comes before the first fight")
+	check(m.arcade != null and m.arcade.fighter == "hamza")
+	(m.current as LadderScreen).finished.emit()
 	eq(m.screen, m.Screen.VS)
 	(m.current as VsScreen).finished.emit()
 	eq(m.screen, m.Screen.FIGHT)
@@ -28,7 +36,7 @@ func test_title_to_fight() -> void:
 	var sim: MatchSim = m.sim
 	check(sim != null, "a match is running")
 	eq(sim.f1.character.id, "hamza")
-	eq(sim.f2.character.id, "mahnaz")
+	eq(sim.f2.character.id, m.arcade.opponents[0], "the ladder's first opponent")
 	check(sim.ai1 == null and sim.ai2 != null, "arcade: human vs CPU")
 	check(sim.f1.simple_controls, "the human plays with simple controls")
 	check(sim.adaptive_cpu)
@@ -46,6 +54,16 @@ func test_pause_and_resume() -> void:
 	(m.current as OverlayMenu).chosen.emit("RESUME")
 	eq(m.screen, m.Screen.FIGHT)
 	check(m.fight.running)
+	m._pause()
+	(m.current as OverlayMenu).chosen.emit("MOVE LIST")
+	eq(m.screen, m.Screen.MOVES)
+	m.current.back.emit()
+	eq(m.screen, m.Screen.PAUSED, "back from the move list = the pause menu")
+	(m.current as OverlayMenu).chosen.emit("OPTIONS")
+	eq(m.screen, m.Screen.PAUSE_OPTIONS)
+	check(not m.fight.running, "still paused under the options")
+	m.current.back.emit()
+	eq(m.screen, m.Screen.PAUSED)
 	m._pause()
 	(m.current as OverlayMenu).chosen.emit("MAIN MENU")
 	eq(m.screen, m.Screen.MENU)
@@ -129,19 +147,136 @@ func test_versus_select_takes_two_picks_and_back_undoes() -> void:
 	cs.free()
 
 
-func test_arcade_cpu_draws_someone_else() -> void:
+func test_arcade_select_is_one_pick() -> void:
 	var cs := CharacterSelect.new(null, ["hamza", "ali", "bashir"], "ARCADE")
 	tree.root.add_child(cs)
 	var got: Array = []
 	cs.confirmed.connect(func(a: String, b: String): got.append_array([a, b]))
 	cs._confirm(cs._cards[0])
-	for i in 10:
-		cs._process(0.2)
-	eq(got.size(), 2, "the CPU's pick locks and the screen moves on")
-	if got.size() == 2:
-		eq(got[0], "hamza")
-		check(got[1] != "hamza", "the CPU picks a different fighter")
+	cs._process(CharacterSelect.LOCK_PAUSE + 0.1)
+	eq(got, ["hamza", ""], "arcade: only your fighter; the ladder picks the opponents")
 	cs.free()
+
+
+func test_arcade_run_through_to_the_ending() -> void:
+	var m := _main()
+	m.sel["mode"] = m.MENU_MODES["ARCADE"]
+	m.to_select()
+	(m.current as CharacterSelect).confirmed.emit("sana", "")
+	var run: ArcadeRun = m.arcade
+	eq(run.opponents.size(), ArcadeRun.FIGHTS)
+	check(not run.opponents.has("sana"), "never yourself")
+	for i in ArcadeRun.FIGHTS:
+		(m.current as LadderScreen).finished.emit()
+		(m.current as VsScreen).finished.emit()
+		eq(m.sim.f2.character.id, run.opponents[i])
+		if i == 1:                                   # lose once: continue retries the same fight
+			m.sim.match_winner = 2
+			m._on_match_over()
+			eq(m.screen, m.Screen.RESULTS)
+			(m.current as OverlayMenu).chosen.emit("CONTINUE")
+			eq(run.fight, 1, "a continue stays on the same fight")
+			(m.current as LadderScreen).finished.emit()
+			(m.current as VsScreen).finished.emit()
+		m.sim.match_winner = 1
+		m._on_match_over()
+		var om := m.current as OverlayMenu
+		if i < ArcadeRun.FIGHTS - 1:
+			check(om.items.has("NEXT FIGHT"))
+			om.chosen.emit("NEXT FIGHT")
+			eq(m.screen, m.Screen.LADDER)
+		else:
+			eq(om.items, ["SEE YOUR ENDING"] as Array[String])
+			om.chosen.emit("SEE YOUR ENDING")
+	eq(m.screen, m.Screen.ENDING)
+	eq(run.total_continues, 1)
+	var es := m.current as EndingScreen
+	es.finished.emit()
+	eq(m.screen, m.Screen.MENU, "after the ending: back to the menu")
+	check(m.save.endings_seen.has("sana"), "the ending is remembered")
+	check(m.arcade == null)
+	m.free()
+	DirAccess.remove_absolute(TEST_SAVE)
+
+
+func test_arcade_run_gets_harder_and_continues_easier() -> void:
+	var run := ArcadeRun.new("hamza", ["hamza", "ali", "bashir", "sana", "palwasha", "mahnaz"], ["a", "b", "c"], 1, 7)
+	eq(run.opponents.size(), 5)
+	eq(run.opponents.duplicate().filter(func(x): return x == "hamza").size(), 0)
+	var seen := {}
+	for o in run.opponents:
+		seen[o] = true
+	eq(seen.size(), 5, "five different opponents")
+	var s0 := run.skill()
+	run.win()
+	check(run.skill() > s0, "each fight starts the CPU a bit tougher")
+	var s1 := run.skill()
+	run.continue_run()
+	check(run.skill() < s1, "a continue makes it easier")
+	for i in 3:
+		run.win()
+	check(run.is_last())
+	check(run.win(), "winning the last fight ends the run")
+	check(run.skill() <= 2.0, "never more than one level above the chosen one")
+	var again := ArcadeRun.new("hamza", ["hamza", "ali", "bashir", "sana", "palwasha", "mahnaz"], ["a", "b", "c"], 1, 7)
+	eq(again.opponents, run.opponents, "same seed, same ladder")
+
+
+func test_move_list_matches_the_character() -> void:
+	for id: String in CharacterDB.selectable_ids():
+		var c := CharacterDB.get_character(id)
+		var rows := MoveList.rows(c)
+		var text := ""
+		for r: Array in rows:
+			text += " | ".join(r) + "\n"
+		for sp in c.specials:
+			check(text.contains(sp.name), "%s: %s is in the move list" % [id, sp.name])
+		check(not rows[1][1].is_empty(), "%s: the ATTACK combo has names" % id)
+	var h := MoveList.rows(CharacterDB.get_character("hamza"))
+	eq(h[1][1].split("  ›  ").size(), 3, "Hamza's auto combo has three steps")
+
+
+func test_save_round_trip() -> void:
+	var s := SaveData.new()
+	s.path = TEST_SAVE
+	s.music = 3
+	s.effects = 0
+	s.touch_size = 2
+	s.cpu = 3
+	s.stage = "karachi_street"
+	s.see_ending("ali")
+	s.see_ending("ali")
+	s.save()
+	var back := SaveData.load_from(TEST_SAVE)
+	eq(back.music, 3)
+	eq(back.effects, 0)
+	eq(back.touch_size, 2)
+	eq(back.cpu, 3)
+	eq(back.stage, "karachi_street")
+	eq(back.endings_seen, ["ali"] as Array[String], "seen once, stored once")
+	DirAccess.remove_absolute(TEST_SAVE)
+	var fresh := SaveData.load_from("user://does_not_exist.json")
+	eq(fresh.music, 8, "no file: defaults")
+
+
+func test_options_are_saved() -> void:
+	var m := _main()
+	var v: int = m.save.music
+	m.change_option("music", -1)
+	eq(m.save.music, maxi(0, v - 1))
+	eq(SaveData.load_from(TEST_SAVE).music, m.save.music, "written to disk at once")
+	m.change_option("touch", 1)
+	check(is_equal_approx(m.touch.button_scale, m.save.touch_scale()), "touch size applies at once")
+	m.free()
+	DirAccess.remove_absolute(TEST_SAVE)
+
+
+func test_endings_have_text() -> void:
+	for id: String in CharacterDB.selectable_ids():
+		var panels := EndingScreen.load_panels(id)
+		check(panels.size() >= 3, "%s: an ending with at least 3 panels" % id)
+		for p in panels:
+			check(str(p["text"]).length() > 20, "%s: every panel has a line of text" % id)
 
 
 func test_every_release_fighter_has_a_portrait() -> void:

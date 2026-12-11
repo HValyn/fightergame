@@ -8,6 +8,7 @@ signal chosen(item: String)
 var title := ""
 var subtitle := ""
 var items: Array[String] = []
+var column_top := 0.46               # where the buttons start (fraction of the screen height)
 
 
 func _init(sound_director: SoundDirector, title_text: String, item_list: Array[String], subtitle_text := "") -> void:
@@ -37,7 +38,7 @@ func _ready() -> void:
 	var rows: Array = []
 	for it in items:
 		rows.append([it, func(): _pick(it)])
-	var box := UiKit.button_column(self, rows, 0.5, 0.46)
+	var box := UiKit.button_column(self, rows, 0.5, column_top)
 	wire_focus_sounds(box)
 	UiKit.focus_first(box)
 

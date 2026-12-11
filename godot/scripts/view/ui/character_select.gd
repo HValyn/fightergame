@@ -1,5 +1,5 @@
 ## Character select. Cards along the bottom, the two fighters large above them (P1 left, P2 right).
-##   ARCADE: you pick, the CPU's opponent is drawn at random (a quick shuffle, then it locks).
+##   ARCADE: you pick; the ladder (ArcadeRun) chooses the five CPU opponents, so p2_id is "".
 ##   VERSUS: P1 picks, then P2 picks with the same cards. PRACTICE: you pick, then pick your partner.
 ## Keyboard/gamepad: left/right moves, accept picks, back undoes. Touch/mouse: tap a card to see it, tap again
 ## (or PICK) to choose it.
@@ -9,7 +9,6 @@ extends UiScreen
 signal confirmed(p1_id: String, p2_id: String)
 
 const P2_COLOR := Color("#5ab8ff")
-const SHUFFLE_TIME := 0.9            # seconds the CPU's random pick shuffles before it locks
 const LOCK_PAUSE := 0.7              # seconds both picks stay on screen before moving on
 
 var mode := "ARCADE"                 # ARCADE / VERSUS / PRACTICE
@@ -19,8 +18,6 @@ var start_index := 0                 # card focused when the screen opens (the l
 var _cards: Array[FighterCard] = []
 var _row: HBoxContainer
 var _pick_btn: Button
-var _shuffle := -1.0                 # >= 0 while the CPU's pick shuffles
-var _shuffle_id := ""
 var _done_at := -1.0
 
 
@@ -82,7 +79,7 @@ func _confirm_focused() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _done_at >= 0.0 or _shuffle >= 0.0:
+	if _done_at >= 0.0:
 		return
 	if event.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
@@ -92,7 +89,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _confirm(card: FighterCard) -> void:
-	if _done_at >= 0.0 or _shuffle >= 0.0:
+	if _done_at >= 0.0:
 		return
 	click()
 	picks.append(card.char_id)
@@ -100,8 +97,8 @@ func _confirm(card: FighterCard) -> void:
 		sound.say_name(card.char_id)
 	if picks.size() == 1:
 		if mode == "ARCADE":
-			_shuffle = 0.0                              # the CPU draws its fighter
-			_set_cards_enabled(false)
+			picks.append("")                            # the ladder picks the opponents
+			_finish()
 		else:
 			card.taken = true
 			for c in _cards:
@@ -123,7 +120,7 @@ func _set_cards_enabled(on: bool) -> void:
 
 
 func go_back() -> void:
-	if _done_at >= 0.0 or _shuffle >= 0.0:
+	if _done_at >= 0.0:
 		return
 	if picks.is_empty():
 		super()
@@ -139,33 +136,15 @@ func go_back() -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
-	if _shuffle >= 0.0:
-		_shuffle += delta
-		var others := char_ids.filter(func(i): return i != picks[0])
-		if others.is_empty():
-			others = char_ids
-		if _shuffle < SHUFFLE_TIME:
-			var id: String = others[int(_shuffle * 14.0) % others.size()]
-			if id != _shuffle_id:
-				_shuffle_id = id
-				click("menu_move")
-		else:
-			_shuffle = -1.0
-			picks.append(others.pick_random())
-			if sound:
-				sound.say_name(picks[1])
-			_finish()
 	if _done_at >= 0.0 and t >= _done_at:
 		_done_at = INF
 		confirmed.emit(picks[0], picks[1])
 
 
-## The fighter shown on side 0 (P1) or 1 (P2): a confirmed pick, the card under the cursor, or the shuffle.
+## The fighter shown on side 0 (P1) or 1 (P2): a confirmed pick or the card under the cursor.
 func _shown(side: int) -> String:
 	if picks.size() > side:
 		return picks[side]
-	if side == 1 and _shuffle >= 0.0:
-		return _shuffle_id
 	if picks.size() == side:
 		var c := _focused_card()
 		return c.char_id if c else ""
@@ -173,7 +152,7 @@ func _shown(side: int) -> String:
 
 
 func _header() -> String:
-	if picks.size() >= 2 or _shuffle >= 0.0:
+	if picks.size() >= 2:
 		return "GET READY!"
 	if picks.size() == 1:
 		return "PLAYER 2: PICK YOUR FIGHTER" if mode == "VERSUS" else "PICK YOUR PRACTICE PARTNER"
@@ -213,7 +192,7 @@ func _draw_fighter(side: int) -> void:
 		var waiting := "?" if side == 1 else ""
 		UiKit.text(self, waiting, Vector2(cx - 150, feet_y - 80), 160, Color(1, 1, 1, 0.25),
 			HORIZONTAL_ALIGNMENT_CENTER, 300, 0, UiKit.font("display"))
-		var who := "CPU" if mode == "ARCADE" else ("PLAYER 2" if mode == "VERSUS" else "PARTNER")
+		var who := "5 CPU FIGHTERS" if mode == "ARCADE" else ("PLAYER 2" if mode == "VERSUS" else "PARTNER")
 		UiKit.text(self, who, Vector2(cx - 150, feet_y + 40), 26, Color(1, 1, 1, 0.4), HORIZONTAL_ALIGNMENT_CENTER, 300)
 		return
 	var c := CharacterDB.get_character(id)

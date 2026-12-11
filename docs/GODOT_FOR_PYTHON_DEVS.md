@@ -121,9 +121,15 @@ buttons, `ui_accept` presses), mouse and touch for free. A few Godot ideas you'l
 - **Input order**: a click goes to the Control under it (`_gui_input`), keys go to the focused Control, then
   anything unclaimed reaches `_unhandled_input` (that's where Esc = back lives, in `UiScreen`).
 - Screens live on a `CanvasLayer` (layer 2) so they draw above the fight and the touch controls (layer 1).
+- A node's **children draw on top of its own `_draw()`**. A screen with a backdrop child draws its content on a
+  child Control added after the backdrop (see `ladder_screen.gd`).
+- Load textures when the screen is created, not inside `_draw()`: one first loaded during drawing came out white.
+- **Saving**: `user://` is a per-game folder Godot gives you (on Linux
+  `~/.local/share/godot/app_userdata/Nok Jhok- Rooftop Fighters/`, on Android app-private storage). `SaveData`
+  writes `user://save.json` there with `FileAccess`, like `open(path, "w")` in Python. Delete it to start fresh.
 
 Open a screen directly for a screenshot: `godot --path godot -- --screen=select` (title, menu, select,
-options, vs; `--p1=hamza --p2=mahnaz` for the VS screen).
+options, vs, ladder, ending, moves; `--p1=hamza --p2=mahnaz` picks the fighters).
 
 ## 5. Common tasks
 
