@@ -57,8 +57,16 @@ CPU vs CPU (HARD) win rates for every pair of fighters, each pair played on both
     scripts/balance.sh --chars=hamza,sana --seeds=48   # a closer look at one matchup
 
 It measures the generic CPU's playstyle, not true balance, so use it to find outliers, then look at *why* (which
-moves deal the damage) before changing frame data. The CPU mostly presses jab and short kick, so their damage
-weighs heavily here; fireball + uppercut fighters do well against it.
+moves deal the damage) before changing frame data. Since 2026-12-11 the CPU follows up a hit along the fighter's
+`auto_combo` (the player's ATTACK combo), so the table reflects the simple-controls game better than before.
+
+**Which moves deal the damage** (`godot/tools/damage_report.gd`, 2026-12-11): CPU vs CPU matches with every hit
+credited to the attacker's move, per fighter: share of damage, damage / hits / blocks per match.
+
+    godot --headless --path godot -s res://tools/damage_report.gd -- --rows=ali --seeds=6
+    godot --headless --path godot -s res://tools/damage_report.gd -- --rows=bashir --vs=ali --seeds=12   # one matchup
+
+A move missing from the list never lands (that's how Bashir's Kushti Charge, which didn't move, was found).
 
 ## Known issues (found by these tools, not fixed yet)
 
@@ -75,9 +83,9 @@ weighs heavily here; fireball + uppercut fighters do well against it.
 4. Fighters with an odd width (Titan, 75 px) are clamped at a whole-number half width by `fighter_sim.gd` and a
    fractional one by the pushbox code: half a pixel, harmless, noted so nobody chases it.
 
-5. **CPU balance (2026-12-10, 24 seeds, the release six):** Ali 77 %, Palwasha 68 %, Mahnaz 49 %, Sana 46 %,
-   Bashir 32 %, Hamza 29 %. Ali's fireball + uppercut suit the CPU; Hamza's light damage vs his 85 health does not.
-   Find which moves deal the damage before retuning (docs/REVIEW.md).
+5. *(Fixed 2026-12-11, D4.)* **CPU balance** was Ali 77 % … Hamza 29 %. Now (48 seeds): Ali 58 %, Palwasha 54 %,
+   Mahnaz 54 %, Hamza 53 %, Bashir 40 %, Sana 40 %. What was wrong and what changed is in `docs/RELEASE_PLAN.md`
+   (D4). Bashir and Sana sit at the bottom edge; Ali still beats Bashir and Sana ~75 %.
 
 `frame_audit.gd --allow-infinites` still exists for experiments, but CI no longer uses it: any infinite fails.
 
@@ -98,4 +106,6 @@ weighs heavily here; fireball + uppercut fighters do well against it.
 `godot --headless --path godot -s res://tools/casual_check.gd -- --matches=30` plays a casual bot (simple controls:
 walks in, mashes ATTACK, specials now and then, SUPER when ready, blocks a third of attacks) against the CPU at each
 skill, with the adaptive CPU off and on, and prints the human win rate. Target: easy levels lose to it, hard ones
-beat it.
+beat it. D4 target: a masher must not beat HARD (skill 2). Before D4 it won 73 %, because the CPU never
+turned its own hits into combos; now 53 % (coin flip; 83 % with the adaptive CPU, which eases off once it wins
+rounds). MEDIUM and below: the masher wins 90–100 %.

@@ -8,7 +8,8 @@ const ITEMS := {
 	"ARCADE": "Fight the CPU. It gets tougher as you win.",
 	"VERSUS": "Two players on one keyboard or gamepads.",
 	"PRACTICE": "Try your moves on a partner who doesn't fight back.",
-	"OPTIONS": "CPU level and stage.",
+	"TUTORIAL": "Learn the controls in a minute.",
+	"OPTIONS": "CPU level, stage, sound and touch buttons.",
 	"QUIT": "See you on the rooftops.",
 }
 var _hint: Label

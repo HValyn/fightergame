@@ -21,6 +21,8 @@ func _draw() -> void:
 		draw_rect(Rect2(-view.position, get_viewport_rect().size), Color(1, 1, 1, view.flash))
 	_draw_bars(sim)
 	_draw_round_calls(sim)
+	if view.tutorial:
+		_draw_tutorial(view.tutorial, sim)
 	view.hype.draw(self, UiKit.font("ui"), view.position, view.world.transform)
 	if not view.touch.visible and view.running:
 		_text("Arrows move  ·  A attack (hold it)  S special (+ direction)  D super  ·  Esc pause  F1 hitboxes",
@@ -65,6 +67,11 @@ func _draw_bars(sim: MatchSim) -> void:
 			_text("%d DMG" % f.combo_damage, Vector2(cx, 230), 20, Color.WHITE, align, 200, 4)
 	# timer
 	draw_rect(Rect2(565, 22, 70, 48), Color(0, 0, 0, 0.6))
+	if sim.training:                      # practice and the tutorial: no clock
+		_text("--", Vector2(0, 62), 38, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, -1, 0, "display")
+		_text("PRACTICE" if view.tutorial == null else "TUTORIAL", Vector2(0, 92), 14, UiKit.GOLD,
+			HORIZONTAL_ALIGNMENT_CENTER, -1, 3)
+		return
 	_text(str(sim.time_left()), Vector2(0, 62), 38, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, -1, 0, "display")
 	_text("ROUND %d" % sim.current_round, Vector2(0, 92), 14, UiKit.GOLD, HORIZONTAL_ALIGNMENT_CENTER, -1, 3)
 
@@ -82,3 +89,25 @@ func _draw_round_calls(sim: MatchSim) -> void:
 				var wf := sim.f1 if sim.round_winner == 1 else sim.f2
 				_text("%s WINS THE ROUND" % wf.character.display_name.to_upper(), Vector2(0, 390), 28,
 					Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, -1, 6)
+
+
+## The tutorial banner under the bars: step dots, the instruction and a hint; "NICE!" between steps.
+func _draw_tutorial(tut: Tutorial, sim: MatchSim) -> void:
+	if sim.phase != MatchSim.Phase.FIGHT:
+		return
+	var panel := Rect2(250, 146, 700, 92)          # below the touch pause button
+	draw_rect(panel, Color(0.05, 0.03, 0.08, 0.78))
+	draw_rect(panel, Color(UiKit.GOLD, 0.6), false, 2.0)
+	var n := Tutorial.Step.DONE
+	for i in n:
+		var c := Vector2(600 - (n - 1) * 11 + i * 22, panel.position.y + 14)
+		var done := i < tut.step
+		draw_circle(c, 6.0, UiKit.GOLD if done else (Color.WHITE if i == tut.step else Color(1, 1, 1, 0.25)))
+	if tut.nice > 0:
+		var pop := 1.0 + 0.25 * maxf(0.0, (tut.nice - Tutorial.NICE_FRAMES + 8) / 8.0)
+		_text("NICE!" if tut.step != Tutorial.Step.DONE else "YOU'RE READY!", Vector2(0, panel.position.y + 68),
+			int(44 * pop), UiKit.GOLD, HORIZONTAL_ALIGNMENT_CENTER, -1, 8, "display")
+		return
+	var lines := tut.prompt(sim)
+	_text(lines[0], Vector2(0, panel.position.y + 52), 28, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, -1, 5, "display")
+	_text(lines[1], Vector2(0, panel.position.y + 80), 17, Color(1, 1, 1, 0.8), HORIZONTAL_ALIGNMENT_CENTER, -1, 3)

@@ -11,6 +11,7 @@ extends Node2D
 signal pause_requested
 signal match_over
 signal first_hit                     # the first hit of the session (screenshot tooling)
+signal tutorial_done
 
 const KO_SLOWMO_FRAMES := 40         # sim frames shown at 1/3 speed after a knockout
 const SUPER_SLOWMO_FRAMES := 24
@@ -35,6 +36,7 @@ var hype := Hype.new()               # praise words, taunt bubbles, super banner
 var adv_meter := AdvantageMeter.new()
 var debug_overlay := false
 var p2_idle := false                 # practice: the partner gets no input at all (it just stands there)
+var tutorial: Tutorial = null         # set for the tutorial: it drives the partner and watches the player
 
 var sparks: Array[Dictionary] = []
 var shake := 0.0
@@ -97,6 +99,7 @@ func end() -> void:
 	running = false
 	visible = false
 	sim = null
+	tutorial = null
 
 
 static func super_ready(f: FighterSim) -> bool:
@@ -126,6 +129,8 @@ func _step() -> void:
 	hype.tick()
 	var i1 := GameInput.read(1, touch)
 	var i2 := InputFrame.new() if p2_idle else GameInput.read(2)
+	if tutorial:
+		i2 = tutorial.partner_input(sim)
 	# KO slow motion: for the first frames after a knockout the sim only steps every third physics frame
 	# (view pacing only: the sim itself still runs frame by frame, so nothing about the result changes)
 	if _slowmo_skip > 0:
@@ -156,6 +161,12 @@ func _step() -> void:
 		_super_slow -= 1
 		_slowmo_skip = maxi(_slowmo_skip, 1)      # the super's start plays at half speed
 	_tick_effects()
+	if tutorial:
+		if tutorial.observe(sim):
+			sound.play("menu_select")
+		if tutorial.finished():
+			running = false
+			tutorial_done.emit()
 	if sim.phase == MatchSim.Phase.MATCH_OVER:
 		running = false
 		match_over.emit()

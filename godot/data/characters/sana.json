@@ -5,8 +5,8 @@
  "body_style": "slim",
  "notes": "Karachi. Taekwondo black belt and motorbike delivery rider. Kick-heavy, double jump. Her deliberate break from the frame targets: Throttle Slide evades highs and is safe on block (-2). Axe kick (Naeryeo Chagi) is forward+heavy kick. Sky Axe is a hopping overhead. Frame targets: docs/RELEASE_PLAN.md.",
  "stats": {
-  "max_health": 95,
-  "walk_speed": 5.8,
+  "max_health": 100,
+  "walk_speed": 6.2,
   "jump_force": -19.0,
   "gravity": 0.8,
   "forward_dash_speed": 13.0,
@@ -149,7 +149,7 @@
    "button": "kick",
    "height": "mid",
    "move_type": "normal",
-   "damage": 8,
+   "damage": 9,
    "chip": 1,
    "startup": 4,
    "active": 3,
@@ -261,7 +261,7 @@
   }
  ],
  "auto_combo": [
-  "sana_lp_high",
+  "sana_lk_straight",
   "sana_hk_straight",
   "sana_tornado"
  ],
@@ -284,7 +284,7 @@
     "button": "special",
     "height": "mid",
     "move_type": "special",
-    "damage": 14,
+    "damage": 15,
     "chip": 2,
     "startup": 10,
     "active": 8,

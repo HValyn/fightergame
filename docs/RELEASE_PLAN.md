@@ -215,9 +215,26 @@ Session D3: the shell, part 2
       (the ladder draws on a child canvas above its backdrop).
 
 Session D4: first-time player and fairness
-- [ ] 60-second tutorial on first launch: move, ATTACK, SPECIAL, SUPER, block (hold away).
-- [ ] Balance outliers, **measured first** (which moves deal the damage): Ali 77 %, Palwasha 68 % down; Hamza 29 %,
-      Bashir 32 % up. Target 40–60 % in `scripts/balance.sh`. Casual check: a masher must not beat HARD.
+- [x] Tutorial on first launch (`scripts/view/tutorial.gd`, banner in `fight_hud.gd`): Hamza vs a sparring
+      partner (Bashir) in a training fight, six steps that tick when the sim shows you did it: walk in, ATTACK
+      combo (3 hits), SPECIAL, SPECIAL + direction, block 3 of the partner's punches (it walks in and swings only
+      then), SUPER. "NICE!" between steps, "YOU'RE READY!" at the end, then PLAY ARCADE / MAIN MENU. Skippable from
+      pause; leaving it any way counts as done (`save.tutorial_done`); TUTORIAL in the main menu replays it. A
+      scripted player finishes it in the tests. New sim **training mode** (`MatchSim.training`): no clock, no KO,
+      health + meter refill in neutral; Practice uses it too (it had no refill before).
+- [x] Balance, measured first with the new `tools/damage_report.gd` (damage per move). Before: Ali 73 %,
+      Palwasha 60 %, Mahnaz 56 %, Sana 41 %, Bashir 38 %, Hamza 31 % (24 seeds, 2026-12-11). Found and changed:
+      - Bashir's Kushti Charge didn't move (0 damage in 80 matches): new sim property `lunge`; then 14 dmg,
+        recovery 26 (it became the masher's best move, so it's punishable on block now).
+      - CPU blind spots: Bashir's anti-air picked his 16-frame Akhara Pound (now only launchers ≤ 8 frames);
+        after landing a hit the CPU pressed a random button (usually nothing, chains can't repeat a move); it now
+        follows its fighter's `auto_combo`, the combo players get from ATTACK.
+      - Ali: Chiltan Rising 15 → 11 dmg, startup 3 → 4; Kiai Wave 10 → 9 dmg, recovery 20 → 23; health 100 → 90.
+      - Palwasha: Racquet Rise 12 → 11, Boast 8 → 7. Hamza: health 85 → 90, Charkhi 7 → 8, heavy pole strike 11 → 9.
+      - Bashir walk 3.6 → 3.9. Sana: health 95 → 100, walk 5.8 → 6.2, ATTACK combo starts with her kick (46 px
+        reach, now 9 dmg) instead of the game's shortest jab, Tornado 14 → 15.
+      After (48 seeds): Ali 58 %, Palwasha 54 %, Mahnaz 54 %, Hamza 53 %, Bashir 40 %, Sana 40 %. Casual check:
+      a masher vs HARD 73 % → 53 % (MEDIUM and below still 90–100 %). Soak, audit (no infinites), 142 tests pass.
 
 Session D5: out the door
 - [ ] Release keystore (backed up in two places), signed APK, Windows + Linux builds from `scripts/build_all.sh`.
@@ -329,9 +346,11 @@ simple tournament/lobby features · golden replay tests and visual baselines.
 - 2026-12-11. Game named **Nok Jhok: Rooftop Fighters** ("Bo Kata!" = KO shout, clip requested). D2 done: main.gd
   split, title screen, main menu, options, character select, VS screen (see the D2 boxes). Checks: 132 tests, 50-match
   soak, frame audit pass. Portraits in (all six). D3 done the same day: arcade ladder with continues and endings,
-  pause menu with move list and options, volumes, touch size, save file (139 tests, soak clean). **Next session
-  starts here: Phase D, session D4** (60-second tutorial, balance outliers). Waiting on the user: Bo Kata clip, the
-  6 ending paintings, playing the arcade mode.
+  pause menu with move list and options, volumes, touch size, save file (139 tests, soak clean). D4 done the same
+  day: first-launch tutorial, training mode, balance (all six 40–58 %), CPU combos (142 tests, soak, audit pass).
+  **Next session starts here: Phase D, session D5** (release keystore + signed builds, itch.io page, playtesters).
+  Waiting on the user: Bo Kata clip, the 6 ending paintings, playing the tutorial + arcade, an itch.io account,
+  the Android package id.
 - 2026-12-10, third session. Phase D, session D2 was next (split `main.gd`, title screen,
   menu, select with portraits, VS screen with the announcer's names). D1 done: Lahore stage, Basant music, announcer
   (see the D1 boxes), plus the Karachi and Gwadar stages from the user's Gemini/ChatGPT images. Title art for D2 is

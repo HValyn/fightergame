@@ -33,6 +33,11 @@ var match_winner := 0                 # 0 = drawn match (only meaningful once ma
 var match_over := false
 var round_end_reason := ""            # "ko" / "time" / "draw"
 var timer_enabled := true
+## Training (practice mode and the tutorial): no clock, nobody is KO'd (health stops at 1), and a fighter back in
+## neutral for TRAINING_REFILL_FRAMES gets full health and a full super meter again.
+var training := false
+const TRAINING_REFILL_FRAMES := 60
+var _neutral_frames: Array[int] = [0, 0]
 
 var _ai_last_combo := [0, 0]
 var _ai_was_blocked := [false, false]
@@ -109,16 +114,31 @@ func _step_fight(i1: InputFrame, i2: InputFrame) -> void:
 	_step_projectiles()
 	_resolve_pushboxes()
 
-	if timer_enabled:
+	if training:
+		_training_refill()
+	elif timer_enabled:
 		round_frames_left -= 1
 	_check_round_end()
+
+
+func _training_refill() -> void:
+	var fs := fighters()
+	for k in 2:
+		var f: FighterSim = fs[k]
+		f.health = maxi(1, f.health)
+		var neutral := f.is_grounded and not f.in_attack and not FT.stunned(f.state) \
+			and f.state != FT.State.BLOCKSTUN
+		_neutral_frames[k] = _neutral_frames[k] + 1 if neutral else 0
+		if _neutral_frames[k] >= TRAINING_REFILL_FRAMES:
+			f.health = f.max_health
+			f.super_meter = FT.MAX_SUPER_METER
 
 
 func _notify_ai(ai: AIController, f: FighterSim, idx: int) -> void:
 	if ai == null:
 		return
 	if f.combo_count > _ai_last_combo[idx]:
-		ai.on_hit_landed(f.combo_count)
+		ai.on_hit_landed(f.combo_count, f.current_attack.id if f.current_attack else "")
 	_ai_last_combo[idx] = f.combo_count
 	if f.attack_was_blocked and not _ai_was_blocked[idx]:
 		ai.on_blocked()

@@ -6,7 +6,7 @@
  "notes": "Village akhara near Gujranwala. Kushti heavyweight: slow, big health, armor on his heavies (his deliberate break from the frame targets), Dhobi Pachhar command throw (unblockable, beats armor), Akhara Pound hits low across the clay. Knockback kept small so his combos stay in range (known issue 3 in docs/TESTING.md).",
  "stats": {
   "max_health": 125,
-  "walk_speed": 3.6,
+  "walk_speed": 3.9,
   "jump_force": -15.0,
   "gravity": 0.8,
   "forward_dash_speed": 9.0,
@@ -326,11 +326,11 @@
     "button": "special",
     "height": "mid",
     "move_type": "special",
-    "damage": 16,
+    "damage": 14,
     "chip": 2,
     "startup": 10,
     "active": 6,
-    "recovery": 20,
+    "recovery": 26,
     "hitstun": 30,
     "blockstun": 20,
     "knockback_x": 6.0,
@@ -344,7 +344,8 @@
     "hitstop": 10,
     "cancel_window": 0,
     "properties": [
-     "armor"
+     "armor",
+     "lunge"
     ]
    }
   },

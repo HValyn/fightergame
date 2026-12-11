@@ -32,6 +32,9 @@ const DEFAULT_STAGE := "lahore_rooftop"
 const MENU_OPTIONS: Array[String] = ["cpu", "stage", "music", "effects", "announcer", "touch"]
 const PAUSE_OPTIONS: Array[String] = ["music", "effects", "announcer", "touch"]
 
+const TUTORIAL_FIGHTER := "hamza"
+const TUTORIAL_PARTNER := "bashir"   # big and slow: an easy target to learn on
+var in_tutorial := false
 var screen: int = Screen.TITLE
 var tick := 0
 
@@ -100,6 +103,7 @@ func _ready() -> void:
 	fight.pause_requested.connect(_pause)
 	fight.match_over.connect(_on_match_over)
 	fight.first_hit.connect(func(): _first_hit_tick = tick)
+	fight.tutorial_done.connect(_on_tutorial_done)
 	fight.debug_overlay = args.has("hitboxes")
 	fight.hud.show_fps = args.has("fps") or (OS.has_feature("mobile") and OS.is_debug_build())
 	ui_layer = CanvasLayer.new()
@@ -120,6 +124,7 @@ func _ready() -> void:
 			arcade = ArcadeRun.new(_p1_id(), char_ids, _stage_ids(), sel["cpu"], int(args.get("seed", "-1")))
 			_show_ladder()
 		"ending": _show_ending(_p1_id())
+		"tutorial": start_tutorial()
 		"moves":
 			sel["mode"] = MENU_MODES["VERSUS"]
 			start_match()
@@ -145,8 +150,16 @@ func to_title() -> void:
 	_leave_fight()
 	var ts := TitleScreen.new(sound)
 	_set_screen(Screen.TITLE, ts)
-	ts.start.connect(to_menu)
+	ts.start.connect(_on_title_start)
 	sound.say("nok_jhok")             # the title shout, once the clip exists (silently skipped until then)
+
+
+## First launch: the tutorial before the menu (once; leaving it any way counts as done).
+func _on_title_start() -> void:
+	if save.tutorial_done:
+		to_menu()
+	else:
+		start_tutorial()
 
 
 func to_menu(focus := "ARCADE") -> void:
@@ -160,6 +173,7 @@ func to_menu(focus := "ARCADE") -> void:
 func _on_menu(item: String) -> void:
 	match item:
 		"OPTIONS": _show_options()
+		"TUTORIAL": start_tutorial()
 		"QUIT": get_tree().quit()
 		_:
 			sel["mode"] = MENU_MODES[item]
@@ -224,7 +238,7 @@ func _on_back() -> void:
 		Screen.SELECT, Screen.VS, Screen.LADDER: to_menu(_menu_mode())
 		Screen.PAUSED: _resume()
 		Screen.MOVES, Screen.PAUSE_OPTIONS: _show_pause_menu()
-		Screen.RESULTS: to_menu(_menu_mode()) if arcade else to_select()
+		Screen.RESULTS: to_menu(_menu_mode()) if arcade or fight.tutorial else to_select()
 		Screen.ENDING: to_menu()
 
 
@@ -293,6 +307,7 @@ func start_match() -> void:
 	m.f1.simple_controls = m.ai1 == null
 	m.f2.simple_controls = m.ai2 == null
 	fight.p2_idle = MODES[sel["mode"]] == "PRACTICE"   # the practice partner stands still
+	m.training = fight.p2_idle                         # ...with no clock, no KO, health and meter refills
 	if args.has("full-meter"):
 		m.f1.super_meter = FT.MAX_SUPER_METER
 		m.f2.super_meter = FT.MAX_SUPER_METER
@@ -302,7 +317,43 @@ func start_match() -> void:
 	touch.visible = touch.get_meta("enabled") and m.ai1 == null
 
 
+## The tutorial: Hamza and a sparring partner in a training fight; Tutorial (via FightView) runs the steps.
+func start_tutorial() -> void:
+	_leave_fight()
+	arcade = null
+	in_tutorial = true
+	_set_screen(Screen.FIGHT, null)
+	sound.play("menu_select")
+	var m := MatchSim.new(CharacterDB.get_character(TUTORIAL_FIGHTER), CharacterDB.get_character(TUTORIAL_PARTNER))
+	m.training = true
+	m.f1.simple_controls = true
+	fight.p2_idle = false
+	var st := _stage()
+	fight.begin(m, st)
+	fight.tutorial = Tutorial.new(touch.get_meta("enabled"))
+	sound.play_fight_music(st.id if st else "", TUTORIAL_FIGHTER)
+	touch.visible = touch.get_meta("enabled")
+
+
+func _on_tutorial_done() -> void:
+	_finish_tutorial()
+	touch.visible = false
+	touch.release_all()
+	var om := OverlayMenu.new(sound, "YOU'RE READY!", ["PLAY ARCADE", "MAIN MENU"],
+		"Play the tutorial again any time from the main menu.")
+	_set_screen(Screen.RESULTS, om)
+	om.chosen.connect(_on_overlay_item)
+
+
+func _finish_tutorial() -> void:
+	if in_tutorial and not save.tutorial_done:
+		save.tutorial_done = true
+		save.save()
+	in_tutorial = false
+
+
 func _leave_fight() -> void:
+	_finish_tutorial()
 	if fight.sim != null:
 		fight.end()
 		sound.set_paused(false)
@@ -324,7 +375,9 @@ func _pause() -> void:
 
 func _show_pause_menu() -> void:
 	var items: Array[String] = ["RESUME", "MOVE LIST", "OPTIONS", "MAIN MENU"]
-	if not arcade:
+	if in_tutorial:
+		items = ["RESUME", "OPTIONS", "SKIP TUTORIAL"]
+	elif not arcade:
 		items.insert(3, "CHARACTER SELECT")
 	var om := OverlayMenu.new(sound, "PAUSED", items)
 	om.column_top = 0.33
@@ -394,7 +447,10 @@ func _on_overlay_item(item: String) -> void:
 			arcade.continue_run()
 			_show_ladder()
 		"CHARACTER SELECT": to_select()
-		"MAIN MENU": to_menu()
+		"MAIN MENU", "SKIP TUTORIAL": to_menu()
+		"PLAY ARCADE":
+			sel["mode"] = MENU_MODES["ARCADE"]
+			to_select()
 
 
 ## After a VS CPU match: a lost match makes the next one easier still; a clean 2-0 win a little harder.

@@ -61,6 +61,9 @@ var behavior_timer := 0
 var queue: Array[InputFrame] = []
 var _opp_attack_frames := 0
 var block_decision: Variant = null    # null = undecided for this opponent attack
+var _facing_right := true
+var _resolver: MoveResolver = null
+var _no_motion := MotionDetector.new()
 var meter := 0                        # my super meter, refreshed every think()
 ## The enemy projectile being dealt with, identified by the frame it was spawned (-1 = none), and what was decided
 ## for it (decided once per projectile, like block_decision): 0 = let it hit, 1 = block, 2 = jump over.
@@ -122,6 +125,7 @@ static func _repeat(item: Array, n: int) -> Array:
 ## One frame of thinking. `me` is the fighter this AI drives; `projectiles` are the match's live projectiles.
 func think(me: FighterSim, opp: FighterSim, frame: int, projectiles: Array[ProjectileSim] = []) -> InputFrame:
 	meter = me.super_meter
+	_facing_right = me.facing_right
 	var dodge := _handle_projectile(me, frame, projectiles)
 	if dodge:
 		think_timer -= 1
@@ -255,7 +259,7 @@ func _handle_opponent_attack(a: AttackData, facing_right: bool) -> InputFrame:
 
 
 func _handle_punish(distance: int, facing_right: bool) -> InputFrame:
-	if distance > CLOSE_RANGE or rng.randf() > float(cfg["punish_chance"]):
+	if distance > maxi(CLOSE_RANGE, _punch_reach()) or rng.randf() > float(cfg["punish_chance"]):
 		return InputFrame.new()
 	var sup := _affordable_super()
 	if sup and rng.randf() < float(cfg["special_chance"]) * 2.0:
@@ -274,11 +278,14 @@ func _parry_special() -> CharacterData.SpecialMove:
 	return null
 
 
-## Anti-air with an invincible reversal if I have one (the uppercut), else a launcher, else a jumping punch.
+## Anti-air with an invincible reversal if I have one (the uppercut), else a fast launcher, else a jumping punch.
+const ANTI_AIR_MAX_STARTUP := 8
 func _make_anti_air(facing_right: bool) -> InputFrame:
 	for prop: String in ["invincible_startup", "launcher"]:
 		for sp in character.specials:
-			if sp.meter_cost <= 0 and sp.attack.has(prop) and not sp.attack.is_projectile():
+			# a slow launcher (Bashir's Akhara Pound) comes out after the jump has landed: not an anti-air
+			if sp.meter_cost <= 0 and sp.attack.has(prop) and not sp.attack.is_projectile() \
+					and sp.attack.startup <= ANTI_AIR_MAX_STARTUP:
 				return _special_input(sp, facing_right)
 	return InputFrame.parse("up+punch")
 
@@ -377,6 +384,8 @@ func _try_special(distance: int, facing_right: bool) -> InputFrame:
 	var pool := specials
 	if distance > MID_RANGE:
 		var proj := specials.filter(func(s): return s.attack.is_projectile())
+		if proj.is_empty():                   # no projectile: a charging move closes the gap
+			proj = specials.filter(func(s): return s.attack.has("lunge"))
 		if not proj.is_empty(): pool = proj
 	elif distance < CLOSE_RANGE:
 		var grabs := specials.filter(func(s): return s.attack.is_throw())
@@ -410,9 +419,41 @@ static func build_motion_inputs(motion: int, button: String, facing_right: bool)
 	return out
 
 
-func on_hit_landed(combo_count: int) -> void:
-	if combo_count > 0 and rng.randf() < float(cfg["combo_chance"]):
-		queue.append(InputFrame.parse("punch" if rng.randf() < 0.5 else "kick"))
+## A hit landed with `move_id`: maybe (combo_chance) follow it up. On the character's auto-combo route the CPU
+## presses the route's next move, the same combo a player gets from ATTACK; otherwise a random button.
+func on_hit_landed(combo_count: int, move_id := "") -> void:
+	if combo_count <= 0 or rng.randf() >= float(cfg["combo_chance"]):
+		return
+	for route: Array[String] in [character.auto_combo, character.auto_combo_low]:
+		var i := route.find(move_id)
+		if i >= 0 and i + 1 < route.size():
+			var inputs := _inputs_for(route[i + 1])
+			if not inputs.is_empty():
+				queue.clear()
+				queue.append(InputFrame.new())        # release first: a cancel needs a fresh press
+				queue.append_array(inputs)
+				return
+	queue.append(InputFrame.parse("punch" if rng.randf() < 0.5 else "kick"))
+
+
+## The classic inputs that perform move `id` (a special's motion, or the button + direction of a normal).
+func _inputs_for(id: String) -> Array[InputFrame]:
+	for sp in character.specials:
+		if sp.attack.id == id:
+			return build_motion_inputs(sp.motion, sp.button, _facing_right)
+	if _resolver == null:
+		_resolver = MoveResolver.new(character)
+	var ctx := {"facing_right": true, "grounded": true}
+	for pre: String in ["", "down+", "up+", "right+"]:
+		for btn: String in ["punch", "kick", "punch+heavy", "kick+heavy"]:
+			var inp := InputFrame.parse(pre + btn)
+			var hit := _resolver.resolve(inp, _no_motion, ctx)
+			if hit and hit.id == id:
+				if not _facing_right and inp.right:
+					inp.right = false
+					inp.left = true
+				return [inp]
+	return []
 
 
 func on_blocked() -> void:

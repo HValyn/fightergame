@@ -5,6 +5,8 @@
 class_name FighterSim
 extends RefCounted
 
+## Speed (px/frame) of a move with the `lunge` property (Bashir's Kushti Charge) during startup and active.
+const LUNGE_SPEED := 8.0
 const COYOTE_TIME_FRAMES := 3
 ## Parry (Mahnaz): a stance move with the "parry" property. A melee or projectile hit that lands while the stance is
 ## active does nothing; a melee attacker is left reeling for PARRIED_STUN frames and the stance's `counter` move
@@ -405,6 +407,10 @@ func _update_attack(opponent: FighterSim, _frame: int) -> void:
 	else:
 		state = FT.State.ATTACK_RECOVERY
 		active_hitbox = null
+	if a.has("lunge") and not attack_started_airborne:
+		# a charging move travels through startup and active, and stops once it connects (or is blocked)
+		var moving := state != FT.State.ATTACK_RECOVERY and not has_hit_opponent and not attack_was_blocked
+		vel_x = LUNGE_SPEED * facing if moving else 0.0
 
 	can_cancel_attack = (has_hit_opponent and a.cancel_window > 0
 		and attack_frame >= active_end and attack_frame < recovery_end

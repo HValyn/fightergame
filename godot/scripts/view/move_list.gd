@@ -57,6 +57,7 @@ static func _note(a: AttackData) -> String:
 	if a.has("low_profile"): bits.append("ducks under high attacks")
 	if a.teleport_behind: bits.append("ends up behind them")
 	if a.has("throw") or a.move_type == FT.MoveType.THROW: bits.append("grab: can't be blocked")
+	if a.has("lunge"): bits.append("charges forward")
 	if a.has("armor"): bits.append("armor: takes a hit without flinching")
 	if a.height == FT.Height.LOW: bits.append("low")
 	elif a.height == FT.Height.OVERHEAD: bits.append("overhead")

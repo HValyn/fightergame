@@ -46,7 +46,8 @@ Don't trust their claims about the code without checking (Gemini's frame-data in
   (advantage, punishers, combo + infinite search). Measure, don't compute: the JSON formulas are off (see the
   F1 overlay issue in docs/TESTING.md).
 - `scripts/balance.sh` = CPU vs CPU win-rate table (all cores, seconds). It measures the generic CPU, so find
-  out which moves deal the damage before retuning; a CPU blind spot looks exactly like an overpowered fighter.
+  out which moves deal the damage before retuning (`tools/damage_report.gd`); a CPU blind spot looks exactly like
+  an overpowered fighter. `tools/casual_check.gd` = a button-masher vs each CPU level.
 - Known issues are listed in docs/TESTING.md. The audit fails CI on any infinite combo (no `--allow-infinites`).
 - Locally the Godot binary may not be on PATH in cloud sessions: `GODOT=/path/to/godot scripts/run_godot_tests.sh`.
 
@@ -78,6 +79,12 @@ Don't trust their claims about the code without checking (Gemini's frame-data in
   nothing, and melee starts its `counter` move (in the character's `extras` list). Throws beat it.
 - Adaptive CPU: `AIController.skill` is a float (-1 BEGINNER .. 3 BRUTAL); `MatchSim.adaptive_cpu` moves it
   between rounds; main.gd (`session_skill`) carries it between matches.
+- `lunge` (Bashir's Kushti Charge): the move travels at `LUNGE_SPEED` through startup + active, stops on contact.
+- Training (`MatchSim.training`, practice mode + tutorial): no clock, no KO (health stops at 1), health and meter
+  refill after 60 frames in neutral. The tutorial (`scripts/view/tutorial.gd`) is view-side: it reads the sim to
+  tick its steps and drives the partner's input; `save.tutorial_done` makes it run once on first launch.
+- The CPU follows up a landed hit along the fighter's `auto_combo` (`AIController.on_hit_landed`), so an
+  `auto_combo` change also changes the CPU and the balance table.
 - Not simulated yet: `wall_bounce`, `ground_bounce`; `chip_kills` exists.
 
 ## Audio

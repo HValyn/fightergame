@@ -11,6 +11,7 @@ func _main() -> Node:
 	var m: Node = load("res://scenes/main.tscn").instantiate()
 	tree.root.add_child(m)
 	m.save.path = TEST_SAVE
+	m.save.tutorial_done = true       # the machine's own save may say either; tests that want it set it
 	return m
 
 
@@ -282,3 +283,75 @@ func test_endings_have_text() -> void:
 func test_every_release_fighter_has_a_portrait() -> void:
 	for id: String in CharacterDB.selectable_ids():
 		check(UiKit.portrait(id) != null, "%s has no assets/portraits/%s.jpg (tools/ui/import_portraits.py)" % [id, id])
+
+
+func test_first_launch_runs_the_tutorial() -> void:
+	var m := _main()
+	m.save.tutorial_done = false
+	(m.current as TitleScreen).start.emit()
+	eq(m.screen, m.Screen.FIGHT, "first launch: straight into the tutorial")
+	check(m.fight.tutorial != null and m.sim.training, "a training fight with the tutorial")
+	m._pause()
+	var om := m.current as OverlayMenu
+	check(om.items.has("SKIP TUTORIAL"), "the pause menu can skip it: %s" % str(om.items))
+	om.chosen.emit("SKIP TUTORIAL")
+	eq(m.screen, m.Screen.MENU)
+	check(m.save.tutorial_done, "leaving the tutorial counts as done")
+	check(m.fight.tutorial == null, "the tutorial is cleared with the fight")
+	(m.current as MainMenu).chosen.emit("TUTORIAL")
+	eq(m.screen, m.Screen.FIGHT, "the menu replays it")
+	m.fight.tutorial_done.emit()
+	eq(m.screen, m.Screen.RESULTS)
+	(m.current as OverlayMenu).chosen.emit("PLAY ARCADE")
+	eq(m.screen, m.Screen.SELECT)
+	eq((m.current as CharacterSelect).mode, "ARCADE")
+	m.queue_free()
+
+
+## Plays the tutorial with scripted presses, the way a player would, and checks every step can be finished.
+func test_tutorial_steps_can_all_be_done() -> void:
+	var m := MatchSim.new(ch("hamza"), ch("bashir"))
+	m.training = true
+	m.f1.simple_controls = true
+	var tut := Tutorial.new()
+	var frames := 0
+	while not tut.finished() and frames < 60 * 90:
+		var i := InputFrame.new()
+		var tap := frames % 2 == 0
+		match tut.step:
+			Tutorial.Step.WALK: i.right = true
+			Tutorial.Step.ATTACK:
+				i.punch = true
+				i.right = absf(m.f1.pos_x - m.f2.pos_x) > 110.0     # step in if knocked out of range
+			Tutorial.Step.SPECIAL: i.special = tap
+			Tutorial.Step.SPECIAL_DIR:
+				i.special = tap
+				i.down = true
+			Tutorial.Step.BLOCK:
+				i.left = m.f1.pos_x < m.f2.pos_x
+				i.right = not i.left
+			Tutorial.Step.SUPER: i.super_btn = tap
+		m.step(i, tut.partner_input(m))
+		tut.observe(m)
+		frames += 1
+	check(tut.finished(), "stuck at step %d after %d frames" % [tut.step, frames])
+	check(frames < 60 * 60, "a scripted player takes %.1f s; a new player needs a minute or so" % (frames / 60.0))
+	check(m.f1.health > 0 and m.f2.health > 0 and m.phase == MatchSim.Phase.FIGHT, "training: nobody is KO'd")
+
+
+func test_training_never_ends_and_refills() -> void:
+	var m := MatchSim.new(ch("hamza"), ch("bashir"))
+	m.training = true
+	for i in FT.ROUND_INTRO_FRAMES + 5:
+		m.step(InputFrame.new(), InputFrame.new())
+	m.f2.health = 3
+	m.f1.super_meter = 0
+	for i in 60 * 120:                 # two minutes: no clock
+		m.step(InputFrame.new(), InputFrame.new())
+	eq(m.phase, MatchSim.Phase.FIGHT, "no time-out")
+	eq(m.f2.health, m.f2.max_health, "health refills in neutral")
+	eq(m.f1.super_meter, FT.MAX_SUPER_METER, "the meter refills too")
+	m.f2.health = 0
+	m.step(InputFrame.new(), InputFrame.new())
+	eq(m.phase, MatchSim.Phase.FIGHT, "no KO")
+	check(m.f2.health >= 1)

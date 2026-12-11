@@ -129,7 +129,8 @@ buttons, `ui_accept` presses), mouse and touch for free. A few Godot ideas you'l
   writes `user://save.json` there with `FileAccess`, like `open(path, "w")` in Python. Delete it to start fresh.
 
 Open a screen directly for a screenshot: `godot --path godot -- --screen=select` (title, menu, select,
-options, vs, ladder, ending, moves; `--p1=hamza --p2=mahnaz` picks the fighters).
+options, vs, ladder, ending, moves, tutorial; `--p1=hamza --p2=mahnaz` picks the fighters). The tutorial runs by
+itself on first launch: delete `user://save.json` (or pass `--save=user://fresh.json`) to see it again.
 
 ## 5. Common tasks
 
