@@ -92,7 +92,7 @@ out of `renderer.py` in the prototype.
 
 ## 4. Your first session
 
-1. **Open the project**: run `godot`, click *Import*, choose `fightergame/godot/project.godot`. The first
+1. **Open the project**: run `godot`, click *Import*, choose `nokjhok/godot/project.godot`. The first
    open takes a few seconds while Godot imports everything (it creates a hidden `.godot/` cache folder;
    that's normal and it's git-ignored).
 2. **Run it**: press **F5** (or the ▶ button top-right). Any key on the title, ARCADE, pick a fighter with
@@ -196,9 +196,11 @@ match the editor version exactly.
 - **From the editor:** *Project → Export…* shows the same three presets (**Android**, **Linux**, **Windows**);
   they're stored in `godot/export_presets.cfg`, which is a plain text file you can diff.
 - **Android** additionally needs the Android SDK and JDK 17 (set in *Editor → Editor Settings → Export → Android*)
-  and a *keystore*, the key an APK is signed with. Debug builds use a throwaway debug key; the release key for Google
-  Play is created once in phase 6 and must never be lost (you can't update the app without it).
-- **On the phone:** enable USB debugging, connect the cable, then `adb install -r build/android/fightergame-*.apk`
+  and a *keystore*, the key an APK is signed with. Debug builds use a throwaway debug key; the release key is created
+  once with `scripts/make_release_keystore.sh` (it asks you for a password) and must never be lost (you can't
+  update the app without it). `scripts/build_all.sh --release` signs with it; Godot picks the key up from the
+  `GODOT_ANDROID_KEYSTORE_RELEASE_*` environment variables the script sets, so no password is stored in the repo.
+- **On the phone:** enable USB debugging, connect the cable, then `adb install -r build/android/nokjhok-*.apk`
   (`adb` lives in `~/Android/Sdk/platform-tools/`). `adb logcat -s godot` shows the game's `print()` output, like
   a terminal for the phone.
 - The version number lives only in `godot/project.godot` (`config/version`); the build script copies it into the

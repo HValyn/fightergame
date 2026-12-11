@@ -3,15 +3,18 @@
 Until Google Play is set up (Phase 6), testers get the files directly. Builds are debug-signed with
 `~/.local/share/godot/keystores/debug.keystore`. **Back that file up.** Android only installs an update over an
 older copy if both were signed with the same key, so if the key is lost, every tester has to uninstall first.
+Since 2026-12-11 the package is `com.abubakar.nokjhok` (was `com.example.nokjhok`): it installs as a new app
+next to any old test copy, which testers can uninstall. Public builds (itch.io, Play) are signed with the
+**release** key instead: `scripts/make_release_keystore.sh` once, then `scripts/build_all.sh --release`.
 
 ## Make the builds
 ```bash
 scripts/build_all.sh            # android + linux + windows, into build/
 ```
-- Android: `build/android/fightergame-0.1.0.apk` (~31 MB). Send this one file.
-- Windows: `build/windows/fightergame.exe` (game data is embedded; one file). Zip it before sending: mail and
+- Android: `build/android/nokjhok-0.1.0.apk` (~60 MB). Send this one file.
+- Windows: `build/windows/nokjhok.exe` (game data is embedded; one file). Zip it before sending: mail and
   chat apps block bare `.exe` files.
-- Linux: `build/linux/fightergame.x86_64` (+ `fightergame.sh`).
+- Linux: `build/linux/nokjhok.x86_64` (+ `nokjhok.sh`).
 
 Raise `config/version` in `godot/project.godot` before each round you send out, so testers and bug reports can
 name the version.
@@ -29,7 +32,7 @@ page plus the Play closed test in Phase 4/5 as the release plan says.
 
 ## Message to paste for Android testers
 > Thanks for testing! It's a free fighting game I'm making, an early build, so the art is not final.
-> 1. Open the link on your phone and download `fightergame-0.1.0.apk`.
+> 1. Open the link on your phone and download `nokjhok-0.1.0.apk`.
 > 2. Tap the file. If Android asks, allow "Install unknown apps" for your browser/Files app.
 > 3. If Google Play Protect says "unrecognised app", tap *More details → Install anyway*. It's unsigned by Play,
 >    not harmful.

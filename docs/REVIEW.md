@@ -31,7 +31,7 @@ of 47 release-plan items are done, and the plan's middle phases (modes, stages, 
 | Modes and menus | One combined select screen; no title, story/arcade, practice, tutorial, options or save | **F** |
 | Audio | Every sound and music loop synthesized by a script; no voices | **C** |
 | Juice | Hitstop, sparks, afterimages, Roman-Urdu praise/taunts, swing smears, camera zoom | **B** |
-| Release readiness | Builds for Android/Linux/Windows; package is still `com.example.*`, no release key, no store page | **D** |
+| Release readiness | Builds for Android/Linux/Windows; package `com.abubakar.nokjhok`, release signing scripted, no store page | **D** |
 | Codebase health | Clean sim/view split; `main.gd` (922 lines) does menus, HUD, camera, effects in immediate-mode drawing | **B** |
 
 ## What a player sees today
@@ -97,8 +97,8 @@ Synthesized sfx and music are a good placeholder. Before release: recorded hits,
 voice grunts. The user's family recording them would add personality for free.
 
 ### 6. Release plumbing (Phase 6)
-Package name (`com.example.fightergame` is rejected by Google Play and can never change after the first upload),
-a release keystore backed up in two places, an AAB build, the store listing, the data-safety form, the itch.io page
+Package name done (`com.abubakar.nokjhok`, 2026-12-11), release keystore script done (the key itself is the
+user's to make and back up in two places), an AAB build, the store listing, the data-safety form, the itch.io page
 and an AI-content disclosure.
 
 ## Engineering notes

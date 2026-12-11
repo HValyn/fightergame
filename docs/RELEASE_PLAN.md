@@ -178,8 +178,8 @@ Session D1: the first impression
       subtitle tells strangers it's a fighting game). **"Bo Kata!"** (the Basant shout when a kite is cut) is the
       knockout shout: the announcer clip is requested in `inbox/PROMPTS_2026-12-11.md`. Window title, export names
       and the menu text are renamed. Also considered: Pecha, Basant Brawl, Brawl in Gwalmandi (a stage idea now),
-      Acha!. Still open for D5: the Android package id (`com.example.fightergame` is refused by Play; it becomes
-      permanent at the first upload).
+      Acha!. Android package id (user's pick, 2026-12-11): **`com.abubakar.nokjhok`**,
+      permanent from the first Play upload.
 
 Session D2: the shell, part 1
 - [x] Split `main.gd` (938 lines): `main.gd` (380) = screen flow only; `fight/fight_view.gd` = sim stepping,
@@ -239,6 +239,10 @@ Session D4: first-time player and fairness
 
 Session D5: out the door
 - [ ] Release keystore (backed up in two places), signed APK, Windows + Linux builds from `scripts/build_all.sh`.
+      Done 2026-12-11: package id `com.abubakar.nokjhok`, builds named `nokjhok*`, `scripts/make_release_keystore.sh`
+      (user runs it: types the password; key in `~/keys/`, outside the repo), `build_all.sh --release` signs with it
+      (tested with a throwaway key: apksigner OK, not debuggable). **Left:** the user makes the key, backs it up
+      twice, and runs `scripts/build_all.sh --release`.
 - [ ] itch.io page (user makes the account): screenshots, a GIF, "early demo, free, no ads", AI-content disclosure,
       credits (Gemini art/audio). Upload with `butler`.
 - [ ] 5 playtesters (`docs/TESTERS.md`); fix the top three complaints.
@@ -301,8 +305,7 @@ toon-rendered sprites) was piloted and rejected on 2026-12-10; the cutout rig st
 - **Exit:** no "unfair" or "confusing" item repeated by more than one tester is left unfixed.
 
 ### Phase 6: Store release (2 sessions + store waiting times)
-- [ ] Change the Android package name from `com.example.fightergame` (Google Play rejects `com.example.*`; it can
-  never change after the first upload).
+- [x] Change the Android package name: `com.abubakar.nokjhok` (2026-12-11, D5).
 - [ ] Release keystore (backed up in two places), Android App Bundle (`.aab`), target API level Google requires.
 - [ ] Google Play: listing, screenshots, content rating questionnaire, data safety form ("no data collected"),
       privacy policy page. **Closed test with 12+ testers for 14 days** (required for new personal developer
@@ -391,7 +394,7 @@ simple tournament/lobby features · golden replay tests and visual baselines.
   Mahnaz. Training mode cut for a tutorial + practice.
 - 2026-12-08: Phase 0 exit test passed on the user's Galaxy A16 (Android 16, Mali-G57): steady 60 fps, no
   dropped frames, touch controls work. New fps meter (`--fps`; always on in mobile debug builds, logs to logcat).
-  Install/launch/log: `adb install -r build/android/fightergame-0.1.0.apk`, `adb logcat -s godot`.
+  Install/launch/log: `adb install -r build/android/nokjhok-0.1.0.apk`, `adb logcat -s godot`.
 - 2026-12-08: Palwasha done but for the ending images. New sim feature: wall-bounce projectiles (`bounces`, `back`)
   and the rear guard (hold toward the opponent to block a ball from behind), 6 tests. Her moveset (racquet reach on
   the punch button, Boast to the far wall and back, Back Wall Drive off her own wall, Racquet Rise, Match Point

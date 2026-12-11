@@ -82,6 +82,6 @@ Details: [docs/RIG_PLAN.md](docs/RIG_PLAN.md). Check poses by eye:
 
 `scripts/build_all.sh` builds Android (APK), Linux and Windows into `build/` (git-ignored). The version lives only
 in `application/config/version` in `godot/project.godot`. One-time setup: Godot 4.7.2 export templates, Android
-SDK + JDK 17 and a debug keystore in Godot's Editor Settings. Install on a phone: `adb install -r build/android/fightergame-*.apk`.
+SDK + JDK 17 and a debug keystore in Godot's Editor Settings. Install on a phone: `adb install -r build/android/nokjhok-*.apk`.
 Testers: [docs/TESTERS.md](docs/TESTERS.md). Before publishing see `docs/RELEASE_PLAN.md` phase 6 (package name,
 release keystore).
