@@ -98,7 +98,7 @@ Don't trust their claims about the code without checking (Gemini's frame-data in
   (`aurat project/YoutubeVS/tools/captions.py` does the same). The `pygame` env has no ffmpeg or scipy.
 - Delivered assets (Gemini, ChatGPT) land in `inbox/<who>/<date>/` untouched; importer scripts
   (`tools/audio/import_music.py`, `cut_announcer.py`, `tools/stages/import_stage.py`) turn them into game files,
-  so a better delivery is a re-run, not hand work.
+  so a better delivery is a re-run, not hand work. Same for `tools/ui/import_portraits.py` and `import_endings.py`.
 
 ## Art pipeline
 - A held prop drawn the wrong way round: `"rotate": 180` on the part in `tools/rig_art/rigs/<id>/pivots.json`, then
@@ -106,6 +106,11 @@ Don't trust their claims about the code without checking (Gemini's frame-data in
   `props.strike` in `data/poses/<rig>.json` makes `hitbox_check` measure along the prop (per button or
   `attack:<move id>`). Check poses by eye with `godot/tools/pose_gallery.gd` (`--poses=a,b --zoom=4`).
 - Sending builds to testers: `docs/TESTERS.md`. Back up the debug keystore (updates need the same key).
+- Package id `com.abubakar.nokjhok` (permanent from the first Play upload). Release key: the user runs
+  `scripts/make_release_keystore.sh` (types the password; key in `~/keys/`, never in the repo); `build_all.sh --release`
+  signs via Godot's `GODOT_ANDROID_KEYSTORE_RELEASE_*` env vars. Never handle the password yourself.
+- Phone install: `~/Android/Sdk/platform-tools/adb install -r build/android/nokjhok-*.apk`. If the phone stays
+  "unauthorized" after the user taps Allow, `adb kill-server; adb start-server` so it prompts afresh.
 
 ## Weapons (2026-12-10, `docs/WEAPONS.md`)
 - Fighters fight mostly with a held weapon (user's decision). Hamza: bamboo kite-catcher's pole. Recipe per fighter

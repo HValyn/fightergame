@@ -348,6 +348,14 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines.
 
 ## Progress log
+- 2026-12-11, D5 started. Ending paintings for all six (Gemini) in via `tools/ui/import_endings.py`; "Bo Kata!" KO
+  shout in (two takes, the long one on the match-winning KO); package id **`com.abubakar.nokjhok`** (builds named
+  `nokjhok*`); release signing scripted (`scripts/make_release_keystore.sh`, `build_all.sh --release`, tested with a
+  throwaway key). Debug APK installed on the user's Galaxy A16 (starts clean; the old `com.example.fightergame`
+  copy is still on the phone). "Mahnaz" pronunciation: OK for now (user). 142 tests pass; pushed.
+  **Next session starts here: D5 continued.** Waiting on the user: making + backing up the release key (then
+  `scripts/build_all.sh --release`), an itch.io account, feedback from playing the phone build (Bo Kata, endings,
+  tutorial). Claude next: itch.io page text, screenshots and a GIF; credits; then the 5 playtesters.
 - 2026-12-11. Game named **Nok Jhok: Rooftop Fighters** ("Bo Kata!" = KO shout, clip requested). D2 done: main.gd
   split, title screen, main menu, options, character select, VS screen (see the D2 boxes). Checks: 132 tests, 50-match
   soak, frame audit pass. Portraits in (all six). D3 done the same day: arcade ladder with continues and endings,
