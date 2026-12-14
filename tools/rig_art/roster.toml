@@ -17,11 +17,24 @@
 #   cloth     loose pieces that must be cut as their own parts (Polygon2D + bone weights / jiggle)
 #   props     held or worn objects that get their own bone
 #   rig       easy | medium | hard  (how much loose cloth there is). Rig the easy ones first.
+#
+# Version 2 of the art (RIG_ART=v2; the six only, docs/REDO_PLAN.md): new designs of the same people, made WITHOUT
+# attaching the old picture (2026-12-14: attached, the model copied it, mistakes included).
+#   v2_look       replaces look. Covered clothes for a Pakistani audience; nothing pink (the key is magenta).
+#                 Weapons are their own pictures, see weapons.toml.
+#   v2_cloth / v2_props   replace cloth / props
+#   v2_parts_note         added to the parts sheet prompt; written after looking at the chosen reference
 
 [style]
 preamble = "2D fighting game character art made for cutout (puppet) animation, hand-painted cel-shaded illustration, bold clean dark outlines, flat even lighting with simple two-tone shading, vivid colours with accents inspired by Pakistani truck art, strong readable silhouette, contemporary Pakistan, grounded and respectful, not a caricature"
 rig_pose = "full body from head to feet, strict side view (profile) facing to the RIGHT of the image, neutral rig pose: standing upright, feet a little apart, arms held slightly away from the body with elbows a little bent, hands relaxed, no limb overlapping the torso, no cast shadows, no floor, no text, no watermark, no other characters"
 default_key = "#FF00FF"
+# version 2 only (RIG_ART=v2)
+flair = "drawn with flair: confident expressive line work with varied line weight, crisp graphic shadow shapes, lively fabric folds, rich textile patterns kept to borders and accents, real attitude in the face and the set of the shoulders; natural body proportions, limbs not lengthened or exaggerated"
+cover = "Modest, respectful clothing for a Pakistani family audience: torso, shoulders, hips and legs are fully covered by opaque, loosely cut cloth down to the ankle, no bare chest, belly, waist, hip or thigh, no tight or clinging fabric"
+anatomy = "Exactly one person with exactly two arms, two hands, two legs and two feet. Nose, chest and toes point to the RIGHT edge of the image. Empty hands, no weapon. No pink, magenta or purple-pink anywhere on the character, also not in the embroidery"
+joints = "The chest piece ends a little below the waist; the hem pieces are the rest of that garment, starting at the waist and hanging over the hips; the pelvis and thigh pieces are covered completely by trouser cloth, with no skin-coloured circle or patch where the leg joins. Every joint end (neck, shoulder, elbow, wrist, waist, hip, knee, ankle) is a smooth rounded shape filled with the same cloth or skin as the rest of the piece: no hole, no dark opening, no visible inside, no cross-section, no line drawn across the limb at the joint. The sleeve and trouser colours match exactly on both sides of a joint"
+grip_hand = "the hand piece is a closed hand in a relaxed grip, as if holding a stick, seen from the side with the thumb toward the viewer, empty, no object in it"
 
 # One skeleton shared by every fighter (bone names = part names = Godot Bone2D names).
 # near_* = the limb closer to the camera, far_* = the one behind the body.
@@ -44,6 +57,10 @@ look = "Hamza, a wiry Lahori rooftop runner in his early twenties from the Walle
 cloth = ["kurta hem"]
 props = ["charkhi spool"]
 rig = "medium"
+v2_look = "Hamza, a wiry Lahori rooftop kite-flyer in his early twenties from the Walled City, warm brown skin, light stubble, messy black hair swept back by rooftop wind, cocky raised eyebrow and a mischievous grin, a charcoal-black cotton kurta reaching mid-thigh with sleeves rolled to the elbow and a saffron-and-turquoise embroidered band at collar, cuffs and hem, two small orange and turquoise kite-paper patches stitched on it, a saffron-yellow cotton scarf wound once around his neck with a short loose tail, olive cargo joggers gathered at the ankle, worn grey sneakers, a red cloth tied around one wrist, white tape on his fingertips, a small yellow-and-turquoise kite-string spool (charkhi) hanging at his hip"
+v2_cloth = ["kurta hem (front and back)", "scarf tail"]
+v2_props = ["charkhi spool"]
+v2_parts_note = "The scarf wrap around the neck stays on the chest piece, its loose tail is a separate piece. Hands and tape in plain skin and white colours, no pink glow on them"
 
 [[fighter]]
 id = "ayesha"
@@ -74,6 +91,10 @@ look = "Bashir, a massive Punjabi pehlwan (traditional kushti wrestler) in his t
 cloth = ["tehmat hem"]
 props = ["mugdar club on back"]
 rig = "easy"
+v2_look = "Bashir, a massive, dignified Punjabi pehlwan (champion kushti wrestler) in his thirties, huge shoulders, thick neck and a big solid belly under his clothes, warm brown skin, shaved head, cauliflower ears, thick handlebar mustache waxed into proud upturned points, the calm half-smile of a champion, fully dressed: a loose brick-red cotton kurta reaching just above the knee, closed at the neck, covering the whole chest, belly, back and shoulders, sleeves rolled to the elbow, a gold and cream woven border at the hem, a broad cream cotton sash (patka) tied tightly around his waist with a short hanging end, an off-white cotton shalwar covering the legs completely down to the ankle, not too baggy, smudges of dry akhara clay on the sleeves and knees, a black thread on one wrist, plain brown leather khussa shoes"
+v2_cloth = ["kurta hem (front and back)", "sash end"]
+v2_props = []
+v2_parts_note = "The wide sash with its knot stays on the pelvis piece, its hanging end is a separate piece. Keep him very big and heavy, with a solid round belly under the kurta"
 
 [[fighter]]
 id = "rani"
@@ -121,6 +142,10 @@ look = "Sana, a Karachi motorbike delivery rider and taekwondo black belt in her
 cloth = ["kurti hem", "denim jacket tails"]
 props = ["helmet on hip"]
 rig = "medium"
+v2_look = "Sana, a Karachi motorbike delivery rider and taekwondo black belt in her mid-twenties, light-brown skin, short wavy black hair blown back under a wide black headband, quick confident smirk, an oversized faded denim jacket buttoned over a loose straight-cut maroon kurti that reaches the knee, jacket sleeves worn long to the wrist with one orange reflective strip on each, a few bright stitched patches, an indigo-and-red ajrak-print scarf wrapped high around her neck covering it fully with a long loose tail at the back, loose straight black trousers down to the ankle, chunky white high-top sneakers with orange laces, black half-finger riding gloves"
+v2_cloth = ["kurti hem (front and back)", "scarf tail"]
+v2_props = []
+v2_parts_note = "The scarf wrap covers the whole neck and collar, no skin below it, and stays on the chest piece; its loose tail is a separate piece"
 
 [[fighter]]
 id = "mureed"
@@ -183,6 +208,10 @@ look = "Palwasha, a lean, explosive squash champion from Peshawar in her early t
 cloth = []
 props = ["squash racquet"]
 rig = "easy"
+v2_look = "Palwasha, an explosive squash champion from Peshawar in her early twenties, wheatish skin, chin up, determined stare, a neat black sports hijab covering her hair and neck, tucked into her collar and edged with a thin line of red and gold Peshawari embroidery, a loose green-and-white long-sleeved squash tunic that reaches mid-thigh, straight cut and not tight, sleeves down to the wrist, red and gold embroidery on collar and cuffs, loose black track trousers down to the ankle with one white stripe along the side, a white sweatband over the cuff of one sleeve, white court shoes with green and red accents"
+v2_cloth = ["tunic hem (front and back)"]
+v2_props = []
+v2_parts_note = "The head piece is the whole hijab with the face, down to the collar"
 
 [[fighter]]
 id = "zarghun"
@@ -230,6 +259,10 @@ look = "Ali Changezi, a disciplined karate instructor from Quetta in his late tw
 cloth = ["hoodie sleeves at the waist"]
 props = []
 rig = "easy"
+v2_look = "Ali Changezi, a disciplined karate instructor from Quetta in his late twenties with Hazara features, light skin, short black hair, clean-shaven, a small scar through one eyebrow, quiet intensity in the eyes, a heavy white karate gi jacket crossed and closed high at the chest, reaching mid-thigh, with wide sleeves to the middle of the forearm, a narrow band of fine geometric Hazara embroidery in red and deep blue on the lapel and cuffs only, a worn black belt frayed almost white at the edges with two long hanging tails, loose indigo-blue trousers down to the ankle, white hand wraps with red thread over the knuckles, bare feet"
+v2_cloth = ["jacket hem (front and back)", "belt tails"]
+v2_props = []
+v2_parts_note = "Embroidery in clear red and deep blue only, no purple"
 
 [[fighter]]
 id = "mahnaz"
@@ -245,6 +278,10 @@ look = "Mahnaz, a marine-biology student and free-diver from Gwadar in her mid-t
 cloth = ["pashk hem", "jacket sleeves at the waist"]
 props = []
 rig = "medium"
+v2_look = "Mahnaz, a marine-biology student and free-diver from Gwadar in her mid-twenties, dark brown skin, serene look with a hint of a smile, curly black hair with sun-bleached copper ends tied up high, a thin sea-green headscarf folded into a wide band around her hair, a loose knee-length Baloch dress (pashk) in deep teal, closed high at the neck, straight and flowing, not tight, with sleeves down to the wrist, the traditional large embroidered front panel and pocket (pudo) and cuffs in red and gold with small wave shapes, a faded denim jacket tied around her waist by its sleeves, loose black trousers down to the ankle, bracelets of shell and silver over one cuff, white canvas sneakers"
+v2_cloth = ["dress hem (front and back)", "jacket sleeves at the waist"]
+v2_props = []
+v2_parts_note = "Keep her dark brown skin exactly as in the attached picture. The jacket knot stays on the pelvis piece, the hanging sleeves are a separate piece"
 
 [[fighter]]
 id = "chakar"

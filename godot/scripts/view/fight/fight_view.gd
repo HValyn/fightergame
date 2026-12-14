@@ -219,7 +219,7 @@ func _update_camera(snap := false) -> void:
 ## Afterimages: while a fighter does a special, a super or a dash, every other frame leaves a fading copy behind.
 func _record_ghosts() -> void:
 	for f in sim.fighters():
-		var rig := FighterRig.for_character(f.character.id)
+		var rig := FighterRig.for_character(f.character.id, f.player_id)
 		if rig == null:
 			continue
 		var trail: Array = ghosts.get(f, [])
@@ -240,9 +240,10 @@ func _record_ghosts() -> void:
 ## Swing smear: while a weapon fighter attacks, keep the weapon's last few positions (view only, like the ghosts).
 func _record_swings() -> void:
 	for f in sim.fighters():
-		var rig := FighterRig.for_character(f.character.id)
+		var rig := FighterRig.for_character(f.character.id, f.player_id)
 		var trail: Array = swings.get(f, [])
-		if rig == null or rig.weapon < 0 or not f.in_attack:
+		var swinging := f.in_attack and (f.current_attack.button != "kick" or f.current_attack.has("weapon"))
+		if rig == null or rig.weapon < 0 or not swinging:
 			trail.clear()
 		elif f.hitstop_frames <= 0:
 			var ends := rig.weapon_ends(RigPoses.pose_for(f, rig.id, pose_context(f)), Vector2(f.pos_x, f.pos_y), f.facing)
@@ -400,7 +401,7 @@ func _draw_background() -> void:
 
 func _draw_fighter(f: FighterSim, rx: float) -> void:
 	# the cutout rig, or a procedural placeholder for a character without one
-	var rig := FighterRig.for_character(f.character.id)
+	var rig := FighterRig.for_character(f.character.id, f.player_id)
 	if rig:
 		cv.draw_set_transform(Vector2(rx, FT.GROUND_Y + 2), 0, Vector2(1, 0.25))
 		cv.draw_circle(Vector2.ZERO, f.character.width * 0.7, Color(0, 0, 0, 0.35))
@@ -422,7 +423,7 @@ func _draw_ghosts(f: FighterSim) -> void:
 	for i in trail.size():
 		var g: Dictionary = trail[i]
 		var c := Color(col, 0.10 + 0.07 * i)
-		FighterRig.for_character(f.character.id).draw_pose(cv, g["pose"], g["pos"], g["facing"], c)
+		FighterRig.for_character(f.character.id, f.player_id).draw_pose(cv, g["pose"], g["pos"], g["facing"], c)
 
 
 ## The smear itself: a band swept between consecutive weapon positions, fading toward the oldest. Only drawn where
@@ -449,7 +450,7 @@ func _draw_swing(f: FighterSim) -> void:
 func _draw_projectiles() -> void:
 	for p in sim.projectiles:
 		# a rig prop thrown as the projectile (data/poses/<rig>.json "props": {"projectile": part, "tether": bool})
-		var rig := FighterRig.for_character(p.owner.character.id)
+		var rig := FighterRig.for_character(p.owner.character.id, p.owner.player_id)
 		if rig:
 			var props: Dictionary = RigPoses.library(rig.id)["props"]
 			if props.has("wave"):    # a breaking wave rolling along the ground ("wave": {"color", "height"})

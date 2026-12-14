@@ -67,3 +67,35 @@ def test_agent_prompt_covers_every_fighter_once(roster):
         assert f.key.upper() in text
         assert all(x in text for x in f.cloth + f.props)
     assert "facing to the RIGHT" in text
+
+
+SIX = {"hamza", "bashir", "ali", "sana", "palwasha", "mahnaz"}
+
+
+def test_v2_is_the_six_newly_designed_without_weapons():
+    old = {f.id: f for f in R.load_roster(art="v1")["fighters"]}
+    new = {f.id: f for f in R.load_roster(art="v2")["fighters"]}
+    assert set(new) == SIX and len(old) == 16
+    for f in new.values():
+        assert f.look != old[f.id].look and f.look.startswith(f.name.split()[0])
+        assert not any(w in f.look.lower() for w in ("racquet", "club", "pink", "langot", "magenta"))
+        assert "down to the ankle" in f.look or "at the ankle" in f.look     # covered legs, everyone
+    assert not new["palwasha"].props and not new["bashir"].props
+
+
+def test_v2_references_attach_nothing_and_ask_for_cover():
+    roster = R.load_roster(art="v2")
+    md = R.render_v2_markdown(roster)
+    assert "_old" not in md and md.count("Attach nothing") == 6
+    assert md.count(roster["raw"]["style"]["cover"]) == 6
+    assert md.count("no skin-coloured circle") == 6
+
+
+def test_v2_markdown_has_every_picture():
+    md = R.render_v2_markdown(R.load_roster(art="v2"))
+    for i in SIX:
+        assert f"rig_raw/v2/{i}/reference.png" in md and f"rig_raw/v2/{i}/parts.png" in md
+    weapons = R.load_weapons()[1]
+    assert {w["fighter"] for w in weapons.values()} == SIX - {"ali"}
+    assert all(f"rig_raw/v2/weapons/{w}.png" in md for w in weapons)
+    assert md.count("```text") == 17

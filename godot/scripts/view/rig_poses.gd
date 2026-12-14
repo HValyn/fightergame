@@ -8,6 +8,14 @@ const DIR := "res://data/poses"
 const PATH := DIR + "/poses.json"
 
 static var _libs: Dictionary = {}    # rig id ("" = shared) -> library
+static var _holds: Dictionary = {}   # rig id -> how its weapon is held: {"pole_aim": .., "far_grip": ..} or {}
+
+
+## Called when a rig is loaded with a weapon: the weapon's "hold" keys go into every pose that doesn't name them.
+static func set_hold(rig_id: String, hold: Dictionary) -> void:
+	if _holds.get(rig_id, {}) != hold:
+		_libs.erase(rig_id)
+	_holds[rig_id] = hold
 
 
 ## The shared library, merged with res://data/poses/<rig_id>.json when that exists. An override file has the
@@ -34,17 +42,8 @@ static func library(rig_id := "") -> Dictionary:
 							lib["poses"][k].merge(add[k], true)
 						else:
 							lib[section][k] = add[k]
-	if rig_id != "":
-		var path2 := "%s/%s.json" % [DIR, rig_id]
-		if FileAccess.file_exists(path2):
-			var o2 = JSON.parse_string(FileAccess.get_file_as_string(path2))
-			if o2 is Dictionary:
-				# "defaults": keys every pose of this rig gets unless it names them (e.g. how the weapon is held)
-				var defs2: Dictionary = o2.get("defaults", {})
-				for k in lib["poses"]:
-					for dk in defs2:
-						if not lib["poses"][k].has(dk):
-							lib["poses"][k][dk] = defs2[dk]
+		for k in lib["poses"]:
+			lib["poses"][k].merge(_holds.get(rig_id, {}))
 	_libs[rig_id] = lib
 	return lib
 

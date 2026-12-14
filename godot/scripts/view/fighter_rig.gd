@@ -9,6 +9,14 @@ class_name FighterRig
 extends RefCounted
 
 const ROOT := "res://assets/rigs"
+## Version 2 of the art (docs/REDO_PLAN.md) lives beside version 1. Whatever has no version 2 yet shows version 1.
+const ROOT_NEW := "res://assets/rigs_v2"
+const WEAPONS := "res://assets/weapons"
+const WEAPONS_NEW := "res://assets/weapons_v2"
+## Which art to show: "old", "new", or "both" = player 1 new against player 2 old (--art=, or the options row).
+const ARTS := ["old", "new", "both"]
+static var art := "old"
+static var root_new := ROOT_NEW        # tests point this somewhere else
 const UP_BONES := ["chest", "head"]    # bones pointing up the body: "forward" is the other rotation sense
 ## Bones whose name contains one of these are loose cloth/hair and sway with movement (view only).
 const CLOTH_WORDS := ["hem", "skirt", "panel", "kameez", "ghagra", "chadar", "shawl", "tail", "braid", "ponytail",
@@ -30,6 +38,7 @@ var parent: PackedInt32Array = []
 var rest_pos: Array[Vector2] = []
 var length: PackedFloat32Array = []
 var tex: Array[Texture2D] = []
+var tex_size: Array[Vector2] = []      # each part's drawn size in rig px (the texture's own size, except weapons)
 var offset: Array[Vector2] = []
 var tint: PackedFloat32Array = []
 var sense: PackedFloat32Array = []     # +1 / -1: pose degrees -> Godot rotation
@@ -42,41 +51,74 @@ var weapon := -1                       # bone index of the held weapon, or -1
 var weapon_back := 0.0                 # texture px of weapon behind the grip
 
 
-## The rig whose rig.json names this character as its moveset, or null.
-static func for_character(char_id: String) -> FighterRig:
-	if _by_char.has(char_id):
-		return _by_char[char_id]
+## The rig whose rig.json names this character as its moveset, holding the character's weapon, or null.
+## `side` (1 or 2) only matters when art is "both".
+static func for_character(char_id: String, side := 1) -> FighterRig:
+	var fresh := art == "new" or (art == "both" and side == 1)
+	var key := char_id + ("/new" if fresh else "")
+	if _by_char.has(key):
+		return _by_char[key]
 	var found: FighterRig = null
-	if DirAccess.dir_exists_absolute(ROOT):
-		for dir in DirAccess.get_directories_at(ROOT):
-			var path := "%s/%s/rig.json" % [ROOT, dir]
+	for root: String in ([root_new, ROOT] if fresh else [ROOT]):
+		if found != null or not DirAccess.dir_exists_absolute(root):
+			continue
+		for dir in DirAccess.get_directories_at(root):
+			var path := "%s/%s/rig.json" % [root, dir]
 			if not FileAccess.file_exists(path):
 				continue
 			var d = JSON.parse_string(FileAccess.get_file_as_string(path))
 			if d is Dictionary and str(d.get("moveset", "")) == char_id:
-				found = from_dict(dir, d)
+				found = from_dict(dir, d, load_weapon(weapon_of(char_id), fresh), root)
 				break
-	_by_char[char_id] = found
+	_by_char[key] = found
 	return found
 
 
-static func load_id(rig_id: String) -> FighterRig:
-	var path := "%s/%s/rig.json" % [ROOT, rig_id]
+## `weapon_id`: hold this instead of the character's own weapon ("none" = bare hands).
+static func load_id(rig_id: String, weapon_id := "", fresh := false) -> FighterRig:
+	var root := root_new if fresh else ROOT
+	var path := "%s/%s/rig.json" % [root, rig_id]
 	if not FileAccess.file_exists(path):
 		return null
 	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
-	return from_dict(rig_id, d) if d is Dictionary else null
+	if not (d is Dictionary):
+		return null
+	var held := weapon_id if weapon_id != "" else weapon_of(str(d.get("moveset", "")))
+	return from_dict(rig_id, d, load_weapon(held, fresh), root)
+
+
+static func has_new_art() -> bool:
+	return DirAccess.dir_exists_absolute(root_new) and not DirAccess.get_directories_at(root_new).is_empty()
+
+
+static func weapon_of(char_id: String) -> String:
+	return CharacterDB.get_character(char_id).weapon if char_id in CharacterDB.ids() else ""
+
+
+## A weapon's spec (written by tools/rig_art/weapon.py, format documented there) plus its "texture" path, or {}.
+static func load_weapon(weapon_id: String, fresh := false) -> Dictionary:
+	for dir: String in ([WEAPONS_NEW, WEAPONS] if fresh else [WEAPONS]):
+		var path := "%s/%s.json" % [dir, weapon_id]
+		if FileAccess.file_exists(path):
+			var d = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if d is Dictionary:
+				d["texture"] = "%s/%s.png" % [dir, weapon_id]
+				return d
+	return {}
 
 
 static func clear_cache() -> void:
 	_by_char.clear()
 
 
-static func from_dict(rig_id: String, d: Dictionary) -> FighterRig:
+static func from_dict(rig_id: String, d: Dictionary, held := {}, root := ROOT) -> FighterRig:
 	var r := FighterRig.new()
 	r.id = rig_id
 	r.scale = float(d.get("scale", 0.5))
-	var bones: Array = d.get("bones", [])
+	var bones: Array = d.get("bones", []).duplicate()
+	if not held.is_empty():
+		bones.append(_weapon_bone(held, bones, r.scale))
+	RigPoses.set_hold(rig_id, held.get("hold", {}))
 	for b: Dictionary in bones:
 		var i := r.names.size()
 		var name := str(b["name"])
@@ -98,8 +140,10 @@ static func from_dict(rig_id: String, d: Dictionary) -> FighterRig:
 		r.sense.append(1.0 if plain in UP_BONES else -1.0)
 		var t: Texture2D = null
 		if b.get("texture") != null:
-			t = FighterRig.load_tex("%s/%s/%s" % [ROOT, rig_id, str(b["texture"])])
+			var file := str(b["texture"])
+			t = FighterRig.load_tex(file if file.begins_with("res://") else "%s/%s/%s" % [root, rig_id, file])
 		r.tex.append(t)
+		r.tex_size.append(t.get_size() * float(b.get("tex_scale", 1.0)) if t else Vector2.ZERO)
 		for w: String in CLOTH_WORDS:
 			if name.contains(w):
 				r.cloth.append(i)
@@ -110,6 +154,21 @@ static func from_dict(rig_id: String, d: Dictionary) -> FighterRig:
 	r.draw_order = PackedInt32Array(order)
 	r.rest_ankle_y = r.pose_transforms({"plant": "none"})[r.index.get("near_foot", 0)].origin.y
 	return r
+
+
+## A held weapon as one more bone on the near hand, in this rig's units (rigs and weapons can differ in resolution).
+static func _weapon_bone(w: Dictionary, bones: Array, rig_scale: float) -> Dictionary:
+	var hand_len := 0.0
+	for b: Dictionary in bones:
+		if str(b["name"]) == "near_hand":
+			hand_len = float(b.get("length", 0.0))
+	var k := 1.0 / (float(w["px"]) * rig_scale)          # weapon texture px -> rig texture px
+	var grip: Array = w["grip"]
+	return {"name": str(w["id"]), "parent": "near_hand", "weapon": true, "z": 24, "texture": str(w["texture"]),
+		"position": [0.0, hand_len * float(w.get("along_hand", 0.5))],
+		"offset": [-float(grip[0]) * k, -float(grip[1]) * k], "tex_scale": k,
+		"length": float(w["front"]) / rig_scale, "back": float(w["back"]) / rig_scale,
+		"rest_angle": float(w.get("rest_angle", 0.0))}
 
 
 ## A PNG as a texture: the imported resource, or the raw file when it hasn't been imported yet (tool runs).
@@ -130,7 +189,7 @@ func height_px() -> float:
 	for i in names.size():
 		if tex[i] == null or i == weapon:
 			continue
-		var s := tex[i].get_size()
+		var s := tex_size[i]
 		for c: Vector2 in [offset[i], offset[i] + Vector2(s.x, 0), offset[i] + s, offset[i] + Vector2(0, s.y)]:
 			top = minf(top, (xf[i] * c).y)
 	return -top * scale
@@ -159,7 +218,7 @@ func pose_transforms(pose: Dictionary) -> Array[Transform2D]:
 		var local := Transform2D(rot, rest_pos[i])
 		xf[i] = xf[parent[i]] * local if parent[i] >= 0 else local
 	if weapon >= 0 and pose.has("far_grip"):
-		_far_hand_on_weapon(xf, float(pose["far_grip"]))
+		_far_hand_on_weapon(xf, float(pose["far_grip"]) * 0.5 / scale)       # half world px -> rig px
 	var plant: String = pose.get("plant", "feet")
 	var dy := 0.0
 	if plant == "feet" and index.has("near_foot") and index.has("far_foot"):
@@ -180,7 +239,7 @@ static func aim_rotation(deg: float) -> float:
 	return atan2(-cos(a), -sin(a))
 
 
-## Two-bone IK: put the far hand's grip on the weapon, `along` texture px from the near grip (+ = toward the tip).
+## Two-bone IK: put the far hand's grip on the weapon, `along` rig px from the near grip (+ = toward the tip).
 ## The far hand is turned to lie along the weapon; the elbow bends downward. Out of reach = the arm stretches toward it.
 func _far_hand_on_weapon(xf: Array[Transform2D], along: float) -> void:
 	var ua: int = index.get("far_upper_arm", -1)
@@ -220,7 +279,7 @@ func _lowest_point(xf: Array[Transform2D]) -> float:
 	for i in names.size():
 		if tex[i] == null:
 			continue
-		var s := tex[i].get_size()
+		var s := tex_size[i]
 		for c: Vector2 in [offset[i], offset[i] + Vector2(s.x, 0), offset[i] + s, offset[i] + Vector2(0, s.y)]:
 			low = maxf(low, (xf[i] * c).y)
 	return low
@@ -275,7 +334,7 @@ func draw_part(ci: CanvasItem, bone: String, at: Vector2, angle: float, facing: 
 		return false
 	var s := scale * zoom
 	ci.draw_set_transform(at, angle, Vector2(s * facing, s))
-	ci.draw_texture(tex[i], -tex[i].get_size() / 2)
+	ci.draw_texture_rect(tex[i], Rect2(-tex_size[i] / 2, tex_size[i]), false)
 	ci.draw_set_transform(Vector2.ZERO)
 	return true
 
@@ -298,14 +357,14 @@ func draw_pose(ci: CanvasItem, pose: Dictionary, at: Vector2, facing: int, body 
 				if tex[i] == null or (not hide.is_empty() and names[i] in hide):
 					continue
 				ci.draw_set_transform_matrix(b2 * xf[i])
-				ci.draw_texture(tex[i], offset[i], ink)
+				ci.draw_texture_rect(tex[i], Rect2(offset[i], tex_size[i]), false, ink)
 	for i in order:
 		if tex[i] == null or (not hide.is_empty() and names[i] in hide):
 			continue
 		var shade := Color.WHITE if tint[i] >= 1.0 else Color.WHITE.lerp(FAR_SHADE, clampf((1.0 - tint[i]) / 0.3, 0.0, 1.0))
 		var m := Color(body.r * shade.r, body.g * shade.g, body.b * shade.b, body.a)
 		ci.draw_set_transform_matrix(base * xf[i])
-		ci.draw_texture(tex[i], offset[i], m)
+		ci.draw_texture_rect(tex[i], Rect2(offset[i], tex_size[i]), false, m)
 	ci.draw_set_transform(Vector2.ZERO)
 
 

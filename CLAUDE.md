@@ -114,8 +114,9 @@ Don't trust their claims about the code without checking (Gemini's frame-data in
 
 ## Weapons (2026-12-10, `docs/WEAPONS.md`)
 - Fighters fight mostly with a held weapon (user's decision). Hamza: bamboo kite-catcher's pole. Recipe per fighter
-  in WEAPONS.md: `tools/rig_art/rigs/<id>/extras.json` → `extras.py` (a painted `weapon` bone held halfway down the
-  near hand; build_rig.py re-runs it) → poses with `pole_aim` (absolute degrees above forward; the near hand turns
+  in WEAPONS.md. Weapons are separate from the rigs (2026-12-14): `tools/rig_art/weapons.toml` → `weapon.py` →
+  `godot/assets/weapons/<weapon>.{png,json}`; `"weapon"` in the character JSON says who holds it; `FighterRig` adds it
+  as a bone on the near hand, so any fighter can hold any weapon → poses with `pole_aim` (absolute degrees above forward; the near hand turns
   with it) and `far_grip` (far hand on the weapon by two-bone IK, drawn in front) → moves with the `weapon` property.
   The user **hated** the separately drawn hands (hands.jpg, tried 2026-12-10): keep the rig's own hands.
 - `weapon` property = extra hurtbox over 80 % of the hitbox during active + recovery (sim, recomputed every frame,
@@ -127,6 +128,14 @@ Don't trust their claims about the code without checking (Gemini's frame-data in
 - v2/v3: frame-by-frame AI sprites (dropped: the character drifted between frames). v4: cutout rigs (ships).
 - 2026-12-10: a 3D pilot (TRELLIS model → Blender toon render → sprites) was rejected: the cutouts feel more personal.
   The code is in git history (commit 20814a3 and before), removed from the tree.
+
+- 2026-12-14: the six get new designs (Phase V2, `docs/REDO_PLAN.md` "Version 2"): same people and proportions, made
+  without the old pictures. **Covered, modest clothes for a Pakistani audience**, men and women (user's decision). **No longer limbs** (user's decision). Old and new art live side by side (`RIG_ART=v2` for the tools,
+  `--art=old|new|both` in the game) until the user has compared them.
+  All six are built (2026-12-14). Workflow: reference picture -> parts sheet picture (made from the reference; the
+  sheet is what gets cut) -> `cut.py` -> labels -> `pivots.py` (the click tool; the user remembers it as "I clicked
+  and told you what to cut") -> `build_rig.py`. Sheets draw limbs at odd sizes: measure `scale`/`scale_x` against the
+  reference. Never attach the old picture when asking for a new design: the model copies it.
 
 ## Rig art (version 4)
 - **Start with `docs/RIG_PLAN.md`**: decisions, data layout, and the ordered implementation steps.

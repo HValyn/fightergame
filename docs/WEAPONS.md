@@ -19,14 +19,18 @@ smaller part. Hamza is built (below); the other five are proposals for the user 
 Questions for the user: Ali unarmed or not? Sana's bat (or a motorbike chain / helmet)? Mahnaz's oar (or a fishing
 spear)?
 
+**2026-12-14:** weapons are separate from the fighters now: one picture and one JSON each, and any rig can hold any of
+them (`pose_gallery.gd --rig=bashir --weapon=pole`). Pictures for all five are in `V2_PROMPTS.md`; Ali stays unarmed
+unless the user says otherwise.
+
 ## What each fighter needs (the Hamza recipe)
-1. **`tools/rig_art/rigs/<id>/extras.json`**: the weapon (`kind`, length in front of / behind the grip, width,
-   colour). `python tools/rig_art/extras.py <id>` (build_rig.py runs it too) paints it and adds the weapon bone to
-   `rig.json`, held halfway down the rig's own near hand. (Separately drawn hands were tried and rejected: the user
+1. **`tools/rig_art/weapons.toml`**: the weapon (sizes, grip, how it's held, its prompt). `python
+   tools/rig_art/weapon.py <weapon>` writes `godot/assets/weapons/<weapon>.png` + `.json`; `"weapon": "<weapon>"` in
+   `godot/data/characters/<id>.json` puts it in the rig's own near hand. (Separately drawn hands were tried and rejected: the user
    hated them. Use the fighter's own hands.)
-2. **Poses** in `godot/data/poses/<id>.json`: `"defaults": {"pole_aim": .., "far_grip": ..}` for how the weapon is
-   held everywhere, then the stance, block and attack poses (`pole_aim` = degrees above horizontal-forward,
-   `far_grip` = where the second hand holds it; leave `far_grip` out of `defaults` for a one-handed weapon).
+2. **Poses** in `godot/data/poses/<id>.json`: how the weapon is held everywhere comes from its `hold` (`pole_aim`, `far_grip`) in
+   `weapons.toml`; write the stance, block and attack poses (`pole_aim` = degrees above horizontal-forward,
+   `far_grip` = where the second hand holds it; leave `far_grip` out of `hold` for a one-handed weapon).
    `"follow"` in an attack entry adds a follow-through pose.
 3. **Moves**: weapon normals get the `weapon` property (the weapon can be hit while it's out, so long pokes are
    whiff-punishable) and hitboxes that end where the weapon ends: `hitbox_check.gd` prints "prop reaches N past the

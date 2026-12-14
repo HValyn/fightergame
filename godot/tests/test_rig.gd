@@ -91,3 +91,48 @@ func test_active_limb_sits_in_the_hitbox() -> void:
 		for row: Dictionary in HitboxCheck.measure(c):
 			check(float(row["dist"]) <= 10.0, "%s %s: striking limb %.1f px from the hitbox" % [
 				c, row["move"], row["dist"]])
+
+
+func test_any_fighter_can_hold_any_weapon() -> void:
+	for id: String in ["hamza", "bashir", "ali", "sana", "palwasha", "mahnaz"]:
+		for w: String in ["pole", "squash_racquet"]:
+			var r := FighterRig.load_id(id, w)
+			check(r.weapon >= 0 and r.names[r.weapon] == w, "%s should hold %s" % [id, w])
+			check(r.tex[r.weapon] != null, "%s has no texture" % w)
+			var ends := r.weapon_ends(RigPoses.named("guard", id), Vector2(500, 550), 1)
+			var size := float(FighterRig.load_weapon(w)["front"])
+			check(absf(ends[0].distance_to(ends[1]) - size) < size * 0.2, "%s in %s's hand has the wrong size" % [w, id])
+		eq(FighterRig.load_id(id, "none").weapon, -1, "bare hands")
+	_reload_rigs()
+
+
+func test_fighters_hold_their_own_weapon() -> void:
+	_reload_rigs()
+	for pair: Array in [["hamza", "pole"], ["palwasha", "squash_racquet"], ["ali", ""]]:
+		var r := _rig(pair[0])
+		eq(r.names[r.weapon] if r.weapon >= 0 else "", pair[1], pair[0])
+
+
+func test_new_art_falls_back_to_old_until_it_exists() -> void:
+	var was := FighterRig.root_new
+	FighterRig.root_new = "res://assets/no_such_folder"
+	check(not FighterRig.has_new_art(), "nothing there")
+	FighterRig.art = "new"
+	_reload_rigs()
+	check(_rig("ali") != null and _rig("ali").tex[0] != null, "falls back to the old art")
+	# the old rigs stand in for new ones: "both" gives player 1 the new art and player 2 the old
+	FighterRig.root_new = FighterRig.ROOT
+	check(FighterRig.has_new_art(), "there now")
+	FighterRig.art = "both"
+	_reload_rigs()
+	check(FighterRig.for_character("ali", 1) != FighterRig.for_character("ali", 2), "two versions at once")
+	FighterRig.root_new = was
+	FighterRig.art = "old"
+	_reload_rigs()
+
+
+## load_id() with another weapon changes how that rig id's poses hold it: go back to the fighters' own.
+func _reload_rigs() -> void:
+	FighterRig.clear_cache()
+	for c: String in CharacterDB.selectable_ids():
+		FighterRig.for_character(c)

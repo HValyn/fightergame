@@ -1,0 +1,16 @@
+# sana, version 2: piece numbers from _preview.png (format: see cut.py). Joints, scales and repairs: pivots.json.
+
+head = 1
+chest = 5
+pelvis = 7
+upper_arm = 3
+forearm = 4
+hand = 6
+thigh = 11
+shin = 11
+foot = 12
+
+# cloth and props
+kurti_hem = 9
+kurti_hem_back = 10
+scarf_tail = 2

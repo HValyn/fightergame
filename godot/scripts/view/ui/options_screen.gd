@@ -5,7 +5,8 @@ class_name OptionsScreen
 extends UiScreen
 
 const LABELS := {"cpu": "CPU LEVEL", "stage": "STAGE", "music": "MUSIC", "effects": "EFFECTS",
-	"announcer": "ANNOUNCER", "touch": "TOUCH BUTTONS"}
+	"announcer": "ANNOUNCER", "touch": "TOUCH BUTTONS",
+	"art": "FIGHTER ART"}
 
 var rows: Array[String] = []          # keys main.gd's option_text()/change_option() know
 var get_text: Callable                # (key) -> String

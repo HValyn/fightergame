@@ -1,0 +1,282 @@
+{
+ "id": "palwasha",
+ "name": "Palwasha",
+ "moveset": "palwasha",
+ "scale": 0.25,
+ "height": 120.0,
+ "far_tint": 0.7,
+ "bones": [
+  {
+   "name": "pelvis",
+   "parent": "",
+   "position": [
+    0.0,
+    -293.49
+   ],
+   "length": 30.89,
+   "offset": [
+    -46.55,
+    -7.38
+   ],
+   "tint": 1.0,
+   "z": 10,
+   "texture": "parts/pelvis.png"
+  },
+  {
+   "name": "chest",
+   "parent": "pelvis",
+   "position": [
+    0,
+    0
+   ],
+   "length": 82.13,
+   "offset": [
+    -53.38,
+    -119.08
+   ],
+   "tint": 1.0,
+   "z": 20,
+   "texture": "parts/chest.png"
+  },
+  {
+   "name": "head",
+   "parent": "chest",
+   "position": [
+    -9.64,
+    -114.44
+   ],
+   "length": 0.0,
+   "offset": [
+    -34.54,
+    -72.14
+   ],
+   "tint": 1.0,
+   "z": 19,
+   "texture": "parts/head.png"
+  },
+  {
+   "name": "near_upper_arm",
+   "parent": "chest",
+   "position": [
+    -36.2,
+    -73.72
+   ],
+   "length": 61.43,
+   "offset": [
+    -19.92,
+    -26.32
+   ],
+   "tint": 1.0,
+   "z": 27,
+   "texture": "parts/upper_arm.png"
+  },
+  {
+   "name": "near_forearm",
+   "parent": "near_upper_arm",
+   "position": [
+    0.0,
+    61.43
+   ],
+   "length": 56.59,
+   "offset": [
+    -16.56,
+    -12.22
+   ],
+   "tint": 1.0,
+   "z": 26,
+   "texture": "parts/forearm.png"
+  },
+  {
+   "name": "near_hand",
+   "parent": "near_forearm",
+   "position": [
+    -0.0,
+    56.59
+   ],
+   "length": 34.03,
+   "offset": [
+    -14.9,
+    -6.87
+   ],
+   "tint": 1.0,
+   "z": 25,
+   "texture": "parts/hand.png"
+  },
+  {
+   "name": "near_thigh",
+   "parent": "pelvis",
+   "position": [
+    -5.53,
+    30.39
+   ],
+   "length": 113.49,
+   "offset": [
+    -28.99,
+    -35.68
+   ],
+   "tint": 1.0,
+   "z": 14,
+   "texture": "parts/thigh.png"
+  },
+  {
+   "name": "near_shin",
+   "parent": "near_thigh",
+   "position": [
+    0.0,
+    113.49
+   ],
+   "length": 117.99,
+   "offset": [
+    -24.86,
+    -22.47
+   ],
+   "tint": 1.0,
+   "z": 13,
+   "texture": "parts/shin.png"
+  },
+  {
+   "name": "near_foot",
+   "parent": "near_shin",
+   "position": [
+    0.0,
+    117.99
+   ],
+   "length": 50.06,
+   "offset": [
+    -17.02,
+    -13.38
+   ],
+   "tint": 1.0,
+   "z": 12,
+   "texture": "parts/foot.png"
+  },
+  {
+   "name": "far_upper_arm",
+   "parent": "chest",
+   "position": [
+    -36.2,
+    -73.72
+   ],
+   "length": 61.43,
+   "offset": [
+    -19.92,
+    -26.32
+   ],
+   "tint": 0.7,
+   "z": 3,
+   "texture": "parts/upper_arm.png"
+  },
+  {
+   "name": "far_forearm",
+   "parent": "far_upper_arm",
+   "position": [
+    0.0,
+    61.43
+   ],
+   "length": 56.59,
+   "offset": [
+    -16.56,
+    -12.22
+   ],
+   "tint": 0.7,
+   "z": 2,
+   "texture": "parts/forearm.png"
+  },
+  {
+   "name": "far_hand",
+   "parent": "far_forearm",
+   "position": [
+    -0.0,
+    56.59
+   ],
+   "length": 34.03,
+   "offset": [
+    -14.9,
+    -6.87
+   ],
+   "tint": 0.7,
+   "z": 1,
+   "texture": "parts/hand.png"
+  },
+  {
+   "name": "far_thigh",
+   "parent": "pelvis",
+   "position": [
+    -5.53,
+    30.39
+   ],
+   "length": 113.49,
+   "offset": [
+    -28.99,
+    -35.68
+   ],
+   "tint": 0.7,
+   "z": 6,
+   "texture": "parts/thigh.png"
+  },
+  {
+   "name": "far_shin",
+   "parent": "far_thigh",
+   "position": [
+    0.0,
+    113.49
+   ],
+   "length": 117.99,
+   "offset": [
+    -24.86,
+    -22.47
+   ],
+   "tint": 0.7,
+   "z": 5,
+   "texture": "parts/shin.png"
+  },
+  {
+   "name": "far_foot",
+   "parent": "far_shin",
+   "position": [
+    0.0,
+    117.99
+   ],
+   "length": 50.06,
+   "offset": [
+    -17.02,
+    -13.38
+   ],
+   "tint": 0.7,
+   "z": 4,
+   "texture": "parts/foot.png"
+  },
+  {
+   "name": "tunic_hem",
+   "parent": "pelvis",
+   "position": [
+    0.0,
+    0.0
+   ],
+   "length": 0.0,
+   "offset": [
+    -59.2,
+    -4.9
+   ],
+   "tint": 1.0,
+   "z": 16,
+   "texture": "parts/tunic_hem.png"
+  },
+  {
+   "name": "tunic_hem_back",
+   "parent": "pelvis",
+   "position": [
+    0.0,
+    0.0
+   ],
+   "length": 0.0,
+   "offset": [
+    -48.88,
+    -6.52
+   ],
+   "tint": 1.0,
+   "z": 0,
+   "texture": "parts/tunic_hem_back.png"
+  }
+ ]
+}

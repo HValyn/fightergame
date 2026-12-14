@@ -1,0 +1,17 @@
+# hamza, version 2: piece numbers from _preview.png (format: see cut.py). Joints, scales and repairs: pivots.json.
+
+head = 1
+chest = 4
+pelvis = 6
+upper_arm = 5
+forearm = 5
+hand = 5
+thigh = 9
+shin = 9
+foot = 13
+
+# cloth and props
+kurta_hem = 11
+kurta_hem_back = 12
+scarf_tail = 2
+charkhi_spool = 7

@@ -1,6 +1,5 @@
 {
- "_doc": "Hamza's overrides of the shared poses.json. He fights with a kite-catcher's bamboo pole (bone 'pole', tools/rig_art/rigs/hamza/extras.json). pole_aim = the pole's direction in degrees above horizontal-forward (the near hand turns with it); far_grip = where the far hand holds it, texture px from the near grip (+ toward the thorny tip, - toward the butt), placed by IK. defaults go into every pose that doesn't name them. Attack entries may add 'follow': a follow-through pose the recovery passes through. props: the charkhi spool is his projectile, on a kite string back to the pole's tip, hidden on his hip while it flies.",
- "defaults": {"pole_aim": 28, "far_grip": 50},
+ "_doc": "Hamza's overrides of the shared poses.json. He fights with a kite-catcher's bamboo pole (assets/weapons/pole.json: its 'hold' goes into every pose that doesn't name pole_aim / far_grip). pole_aim = the pole's direction in degrees above horizontal-forward (the near hand turns with it); far_grip = where the far hand holds it, half world px from the near grip (+ toward the thorny tip, - toward the butt), placed by IK. Attack entries may add 'follow': a follow-through pose the recovery passes through. props: the charkhi spool is his projectile, on a kite string back to the pole's tip, hidden on his hip while it flies.",
  "poses": {
   "guard":        {"chest": 8, "head": -6, "near_upper_arm": 18, "near_forearm": 88, "pole_aim": 26, "far_grip": 52},
   "guard_breath": {"chest": 9, "head": -7, "near_upper_arm": 19, "near_forearm": 84, "pole_aim": 30, "far_grip": 52},

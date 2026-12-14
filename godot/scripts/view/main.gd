@@ -13,6 +13,7 @@
 ##   --p1=ID --p2=ID       fighters for --autoplay / --screen=vs
 ##   --seed=N              fixed AI seed
 ##   --stage=ID            stage (default lahore_rooftop, or the one saved in the options)
+##   --art=old|new|both    fighter art version (both = player 1 new, player 2 old)
 ##   --save=PATH           save file to use instead of user://save.json
 ##   --screen=ladder|ending|moves  also: the arcade ladder, --p1's ending, the pause move list (versus)
 ##   --screenshot=PATH     save a PNG at frame --shot-frame=N (default 240) and quit
@@ -72,6 +73,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	if args.get("art", "") in FighterRig.ARTS:
+		FighterRig.art = args["art"]
 	char_ids = CharacterDB.selectable_ids(args.has("all-fighters"))
 	stages = StageArt.list()
 	save = SaveData.load_from(args.get("save", SaveData.PATH))
@@ -186,7 +189,7 @@ func _on_menu(item: String) -> void:
 
 
 func _show_options() -> void:
-	_set_screen(Screen.OPTIONS, OptionsScreen.new(sound, MENU_OPTIONS, option_text, change_option))
+	_set_screen(Screen.OPTIONS, OptionsScreen.new(sound, _menu_options(), option_text, change_option))
 
 
 func to_select() -> void:
@@ -474,8 +477,17 @@ func _adapt_session() -> void:
 # ---------------------------------------------------------------------------
 # options (shown by OptionsScreen)
 # ---------------------------------------------------------------------------
+## The art row is for comparing the redrawn fighters with the old ones: only there while new art exists.
+func _menu_options() -> Array[String]:
+	var keys := MENU_OPTIONS.duplicate()
+	if FighterRig.has_new_art():
+		keys.append("art")
+	return keys
+
+
 func option_text(key: String) -> String:
 	match key:
+		"art": return {"old": "OLD", "new": "NEW", "both": "P1 NEW, P2 OLD"}[FighterRig.art]
 		"cpu": return AIController.DIFFICULTY_ORDER[sel["cpu"]]
 		"stage": return "BASIC ARENA" if sel["stage"] == 0 else stages[sel["stage"] - 1].display_name.to_upper()
 		"music", "effects", "announcer":
@@ -488,6 +500,8 @@ func option_text(key: String) -> String:
 ## Changes an option and saves it straight away.
 func change_option(key: String, d: int) -> void:
 	match key:
+		"art":                          # a test switch: not saved
+			FighterRig.art = FighterRig.ARTS[wrapi(FighterRig.ARTS.find(FighterRig.art) + d, 0, FighterRig.ARTS.size())]
 		"cpu":
 			sel["cpu"] = wrapi(sel["cpu"] + d, 0, AIController.DIFFICULTY_ORDER.size())
 			save.cpu = sel["cpu"]

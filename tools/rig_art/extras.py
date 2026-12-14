@@ -1,31 +1,11 @@
-"""
-Extra rig parts that don't come from the parts sheet (run after build_rig.py; build_rig.py calls it itself):
-
-    python tools/rig_art/extras.py hamza
-
-Reads tools/rig_art/rigs/<id>/extras.json:
-{
-  "weapon": {"name": "pole", "kind": "bamboo", "front": 126, "back": 46, "width": 7, "color": [r, g, b],
-             "tip": "thorns", "grip_along": 0.5}
-}
-A procedurally painted weapon (texture px; front/back = length in front of / behind the grip), added to rig.json as
-a bone {"name": "pole", "parent": "near_hand", "rest_angle": -90, "weapon": true, "back": ...} held halfway down
-the near hand. Poses aim it with "pole_aim" (see godot/data/poses/hamza.json).
-"""
+"""Paints a weapon when there is no picture of it (weapon.py; "paint" in weapons.toml)."""
 from __future__ import annotations
 
-import json
 import math
-import sys
-from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw
 
-HERE = Path(__file__).resolve().parent
-
-ROOT = HERE.parent.parent
-RIGS = ROOT / "godot" / "assets" / "rigs"
 INK = (24, 18, 20, 255)
 
 
@@ -88,36 +68,3 @@ def paint_bamboo(spec: dict) -> tuple[Image.Image, float]:
         d.line([tri[0], tri[2]], fill=(255, 214, 60, 255), width=int(1.2 * ss))
     out = im.resize((W // ss, H // ss), Image.LANCZOS)
     return out, float(pad + back)
-
-
-def apply(rig_id: str) -> bool:
-    spec_path = HERE / "rigs" / rig_id / "extras.json"
-    out_dir = RIGS / rig_id
-    if not spec_path.exists() or not (out_dir / "rig.json").exists():
-        return False
-    spec = json.loads(spec_path.read_text())
-    rig = json.loads((out_dir / "rig.json").read_text())
-    rig["bones"] = [b for b in rig["bones"] if not b.get("weapon")]
-    hand = next(b for b in rig["bones"] if b["name"] == "near_hand")
-    if "weapon" in spec:
-        ws = spec["weapon"]
-        img, grip_y = paint_bamboo(ws)
-        img.save(out_dir / "parts" / f"{ws['name']}.png")
-        rig["bones"].append({
-            # held across the palm, halfway down the hand, at right angles to it (pointing forward when the hand
-            # hangs down); poses aim it with "pole_aim" and the hand turns with it
-            "name": ws["name"], "parent": "near_hand",
-            "position": [0.0, round(float(hand["length"]) * float(ws.get("grip_along", 0.5)), 2)],
-            "length": float(ws["front"]), "offset": [round(-img.width / 2, 2), round(-grip_y, 2)], "tint": 1.0,
-            "z": 24, "texture": f"parts/{ws['name']}.png", "rest_angle": -90.0, "weapon": True,
-            "back": float(ws["back"]),
-        })
-        rig["weapon"] = ws["name"]
-    (out_dir / "rig.json").write_text(json.dumps(rig, indent=1))
-    print(f"{rig_id}: extras -> weapon {spec['weapon']['name']}" if "weapon" in spec else f"{rig_id}: no extras")
-    return True
-
-
-if __name__ == "__main__":
-    for a in sys.argv[1:]:
-        apply(a)

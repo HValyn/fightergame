@@ -48,9 +48,9 @@ import pivots as PV  # noqa: E402
 import rig_prompts as R  # noqa: E402
 
 GODOT = R.ROOT / "godot"
-OUT_ROOT = GODOT / "assets" / "rigs"
+OUT_ROOT = GODOT / "assets" / f"rigs{R.SUFFIX}"
 CHAR_DATA = GODOT / "data" / "characters"
-SUPERSAMPLE = 2
+SUPERSAMPLE = 2 if R.ART == "v1" else 4     # texture px per world px; 2 is soft on a phone (up to ~3 screen px)
 DEFAULT_HEIGHT = 120          # world px, for roster fighters whose moveset isn't chosen yet
 FAR_TINT = 0.7
 POINT_DOWN = ("upper_arm", "forearm", "hand", "thigh", "shin")   # rotated so the bone points straight down
@@ -120,9 +120,10 @@ def prepared_part(part: str, entry: dict, piece_dir: Path, k: float):
         bbox = img.getbbox() or (0, 0, img.width, img.height)
         img = img.crop(bbox)
         pts = [[x - bbox[0], y - bbox[1]] for x, y in pts]
+    sx = k * float(entry.get("scale_x", entry.get("scale", 1.0)))
     k = k * float(entry.get("scale", 1.0))
-    if abs(k - 1) > 1e-6:
-        w, h = max(1, round(img.width * k)), max(1, round(img.height * k))
+    if abs(k - 1) > 1e-6 or abs(sx - 1) > 1e-6:
+        w, h = max(1, round(img.width * sx)), max(1, round(img.height * k))
         kx, ky = w / img.width, h / img.height
         img = img.resize((w, h), Image.LANCZOS)
         pts = [[x * kx, y * ky] for x, y in pts]
@@ -182,10 +183,17 @@ def assemble(pivots: dict, labels: dict, piece_dir: Path, k: float) -> tuple[lis
             continue
         parent = e.get("parent", PV.default_parent(name))
         bone_parent = f"near_{parent}" if parent in ARM + LEG else parent
-        add(name, bone_parent, parent_anchor(parent, name, parts), name)
+        anchor = parent_anchor(parent, name, parts)
+        if "at" in e and parent in parts:       # a point on the parent's piece (head, chest, pelvis: never rotated)
+            pe = pivots[parent]
+            ky = k * float(pe.get("scale", 1.0))
+            kx = k * float(pe.get("scale_x", pe.get("scale", 1.0)))
+            anchor = [(e["at"][0] - pe["points"][0][0]) * kx, (e["at"][1] - pe["points"][0][1]) * ky]
+        add(name, bone_parent, anchor, name)
     for b in bones:
         b["tint"] = FAR_TINT if b["name"].startswith("far_") else 1.0
-        b["z"] = Z.get(b["name"], pivots.get(b["name"], {}).get("z", default_z(b["name"], pivots.get(b["name"], {}).get("parent", ""))))
+        own = pivots.get(b["part"] or "", {}).get("z")
+        b["z"] = own if own is not None and b["part"] == b["name"] else Z.get(b["name"], pivots.get(b["name"], {}).get("z", default_z(b["name"], pivots.get(b["name"], {}).get("parent", ""))))
     return bones, parts
 
 
@@ -302,6 +310,9 @@ def build_fighter(roster: dict, f: R.Fighter, out_root: Path = OUT_ROOT) -> bool
     import tomllib
     labels = tomllib.loads(lpath.read_text())
     pivots = json.loads(ppath.read_text())["parts"]
+    for held in set(R.load_weapons()[1]) & set(pivots):      # a weapon on the sheet: weapon.py's job, not the rig's
+        del pivots[held]
+        labels.pop(held, None)
     problems = PV.validate_pivots(pivots, labels)
     if problems:
         print(f"{f.id}: pivots incomplete: " + "; ".join(problems))
@@ -328,8 +339,6 @@ def build_fighter(roster: dict, f: R.Fighter, out_root: Path = OUT_ROOT) -> bool
     side_by_side(render_rest(bones, parts), R.raw_file(f, "reference")).save(rig_dir / "_assembled.png")
     print(f"{f.id}: {len(bones)} bones, sheet scale {k:.3f}, height {height:.0f} -> {C._rel(out)}/rig.json, "
           f"check {C._rel(rig_dir / '_assembled.png')}")
-    import extras  # alternative hands and a held weapon (rigs/<id>/extras.json), added on top of the sheet parts
-    extras.apply(f.id)
     return True
 
 

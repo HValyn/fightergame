@@ -149,7 +149,26 @@ the CPU parries slow attacks and sometimes stands in the stance under pressure; 
 wall-bounce projectile (Palwasha: `bounces`, `back`, rear guard), tether pull (Hamza's charkhi = a projectile with negative knockback, no sim change), supers spending meter
 (meter now carries between rounds), zero-damage moves (teleports) never connect.
 
-### Phase D: Basant demo on itch.io (added 2026-12-10, **do this first**; Claude drives)
+### Phase V2: the six redrawn, weapons apart (added 2026-12-14, **do this first**)
+**Why:** the user played the game and wants the fighters refreshed before anyone else sees it. Phase D (release) is
+paused at D5. Same six people, same proportions (no longer limbs: user's decision), but new designs made without the old
+pictures, in covered clothes for a Pakistani audience (user, 2026-12-14). Weapons are their own pictures and files, so any fighter can hold any weapon. The old art stays until the new
+art has beaten it side by side. How-to: `docs/REDO_PLAN.md`, "Version 2".
+- [x] Prompts: `tools/rig_art/prompts/V2_PROMPTS.md` (6 references, 6 parts sheets, 5 weapons).
+- [x] Engine: weapons out of the rigs (`godot/assets/weapons/`, `tools/rig_art/weapon.py`), old/new art switch
+      (`--art=old|new|both`, FIGHTER ART row in the options once new art exists).
+- [x] Round 1, first try (old pictures attached): came back as copies of the old art; not used (`docs/REDO_PLAN.md`).
+- [x] Round 1 again, nothing attached: two full families came back; Claude picked the detailed one for all six
+      (`rig_raw/v2/<id>/reference.png`).
+- [x] User: round 2, the parts sheets.
+- [x] Claude: cut, label, pivot, build (14 key poses per fighter checked by eye).
+- [ ] User: round 3, the five weapon pictures (not needed for the old/new test: the old pole and racquet are used).
+- [ ] Test old against new on the phone. **The user picks; if the old art wins, it ships.**
+- [ ] Then: moves for the new weapons (mugdar, bat, oar), portraits, endings to match.
+- Open idea, measured 2026-12-14: basic attacks never step forward, so a casual bot missed 62 % of them; a small
+  step-in cut that to 19 % (50 % more reach only to 54 %). Not built; ask the user after the art test.
+
+### Phase D: Basant demo on itch.io (added 2026-12-10; **paused 2026-12-14 at D5 until Phase V2 is done**; Claude drives)
 **Why:** five weeks of building, 17 of 47 boxes ticked, nothing in a player's hands. Three art directions in three
 weeks. The fights already work (123 tests pass, all six fighters play), so we wrap a game around what exists and
 put it out as a free **early demo** on itch.io. The redo (2R) continues afterwards as updates to a game that exists.
@@ -348,6 +367,17 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines.
 
 ## Progress log
+- 2026-12-14. Release paused; new Phase V2 (the six redrawn with flair, weapons separate). Prompts written, engine and
+  pipeline ready and tried with stand-in pictures. 145 Godot tests, 33 Python tests, soak and audit pass.
+  **Next session starts here:** prompts rewritten the same day (new covered designs, no old picture attached);
+  references chosen, parts sheets in, all six new
+  rigs built and fighting the old ones (`--art=both`, or Options -> FIGHTER ART; the game starts with the old art).
+  **Tomorrow starts here:** the user installs the APK from Google Drive, plays new against old and picks. If the new
+  six win: make them the default, then round 3 (five weapon pictures), portraits and endings to match.
+  Claude's small list: (1) camera: on a wide phone screen it can cut off the feet for a moment during a jump (old
+  bug, both arts; `FightView._update_camera`; see it with `--resolution 1517x700 --autoplay --seed=4 --p1=bashir
+  --p2=hamza --shot-frame=300`); (2) long hems (Bashir, Mahnaz) hang straight during kicks and Mahnaz's touches the
+  floor in a crouch: let the hem follow the thigh; (3) Hamza's kite spool sits half behind his arm.
 - 2026-12-11, D5 started. Ending paintings for all six (Gemini) in via `tools/ui/import_endings.py`; "Bo Kata!" KO
   shout in (two takes, the long one on the match-winning KO); package id **`com.abubakar.nokjhok`** (builds named
   `nokjhok*`); release signing scripted (`scripts/make_release_keystore.sh`, `build_all.sh --release`, tested with a

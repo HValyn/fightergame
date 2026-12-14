@@ -1,0 +1,69 @@
+# The weapons: separate from the fighters (user's decision, 2026-12-14). Each is its own picture, its own file in
+# the game and hangs on the shared "near_hand" bone, so any fighter can hold any weapon.
+#
+#   python tools/rig_art/weapon.py pole       # -> godot/assets/weapons/pole.png + pole.json
+#   RIG_ART=v2 python tools/rig_art/weapon.py --all    # new pictures in rig_raw/v2/weapons/ -> assets/weapons_v2/
+#
+# Who holds what is "weapon" in godot/data/characters/<id>.json. Sizes are world px (a fighter is about 120 tall).
+#   front / back   length in front of / behind the grip. Not final for the three new ones: their moves decide.
+#   tip            length of the picture past `front` that doesn't hit (the pole's thorns and kite paper)
+#   along_hand     where on the hand it sits: 0 = wrist, 1 = fingertips
+#   rest_angle     -90 = held across the palm, pointing forward (poses then aim it with "pole_aim");
+#                  0 = carries on past the fingers, as an extension of the arm
+#   hold           pose keys used in every pose that doesn't name them: "pole_aim" = degrees above forward,
+#                  "far_grip" = where the second hand holds it, in half world px from the grip (leave out = one hand)
+#   paint          painted by weapon.py when there is no picture
+#   look           sent to the image model
+
+[style]
+preamble = "2D fighting game prop art, hand-painted cel-shaded illustration, bold clean dark outlines with varied line weight, flat even lighting with simple two-tone shading, crisp graphic shadow shapes, vivid colours inspired by Pakistani truck art, strong readable silhouette"
+layout = "one single object, perfectly straight and vertical, the handle at the BOTTOM and the striking end at the TOP, seen flat from the side, the whole object visible with a wide empty margin, no hand, no person, no shadow, no floor, no text, no watermark, nothing magenta or hot pink on the object"
+
+[pole]
+name = "Kite-catcher's bamboo pole"
+fighter = "hamza"
+front = 63
+back = 23
+tip = 14
+along_hand = 0.5
+rest_angle = -90
+hold = { pole_aim = 28, far_grip = 50 }
+paint = { kind = "bamboo", front = 126, back = 46, width = 7, color = [178, 132, 86], tip = "thorns" }
+look = "a Lahori kite-catcher's bamboo pole: long slim pale-brown bamboo with dark nodes, a bunch of thorny twigs tied to the top end with red twine, scraps of orange and yellow kite paper and a loose kite string caught in the thorns, the lower third wrapped in worn bright cloth strips as a grip"
+
+[mugdar]
+name = "Mugdar"
+fighter = "bashir"
+front = 40
+back = 8
+along_hand = 0.5
+rest_angle = -90
+look = "a Punjabi wrestler's mugdar training club: one heavy solid wooden club, a short slim handle with a round knob at the bottom, swelling to a thick rounded barrel at the top, dark oiled wood, painted bands of truck-art flowers and peacock feathers around the barrel, dents and dried red clay, brass rings at the neck"
+
+[bat]
+name = "Tape-ball bat"
+fighter = "sana"
+front = 44
+back = 9
+along_hand = 0.5
+rest_angle = -90
+look = "a Karachi street-cricket bat for tape ball: scuffed pale willow blade seen flat from the front, red and blue electrical tape wrapped around the blade edges and the toe, a hand-painted truck-art flower and a pair of painted eyes on the blade, a black rubber handle grip with a bright orange tape ring"
+
+[squash_racquet]
+name = "Squash racquet"
+fighter = "palwasha"
+front = 36
+back = 6.5
+along_hand = 0.45
+rest_angle = 0
+look = "a squash racquet seen flat from the front: slim oval head with tight white strings, dark graphite frame with fine red, gold and green Peshawari embroidery patterns painted along it, a black grip tape handle with a coral band at the top of the grip"
+
+[oar]
+name = "Gwadar oar"
+fighter = "mahnaz"
+front = 58
+back = 24
+along_hand = 0.5
+rest_angle = -90
+hold = { pole_aim = 28, far_grip = 48 }
+look = "a wooden fishing-boat oar from Gwadar: long round sea-worn shaft, a long flat blade at the top painted like a Gwadar fishing boat in blue, white and red bands with a small painted fish, chipped paint, thin rope wound around the shaft as a grip"

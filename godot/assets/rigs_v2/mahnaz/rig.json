@@ -1,0 +1,298 @@
+{
+ "id": "mahnaz",
+ "name": "Mahnaz",
+ "moveset": "mahnaz",
+ "scale": 0.25,
+ "height": 120.0,
+ "far_tint": 0.7,
+ "bones": [
+  {
+   "name": "pelvis",
+   "parent": "",
+   "position": [
+    0.0,
+    -303.3
+   ],
+   "length": 41.71,
+   "offset": [
+    -61.24,
+    -10.27
+   ],
+   "tint": 1.0,
+   "z": 10,
+   "texture": "parts/pelvis.png"
+  },
+  {
+   "name": "chest",
+   "parent": "pelvis",
+   "position": [
+    0,
+    0
+   ],
+   "length": 77.77,
+   "offset": [
+    -52.08,
+    -104.82
+   ],
+   "tint": 1.0,
+   "z": 20,
+   "texture": "parts/chest.png"
+  },
+  {
+   "name": "head",
+   "parent": "chest",
+   "position": [
+    -13.01,
+    -97.5
+   ],
+   "length": 0.0,
+   "offset": [
+    -65.66,
+    -78.57
+   ],
+   "tint": 1.0,
+   "z": 19,
+   "texture": "parts/head.png"
+  },
+  {
+   "name": "near_upper_arm",
+   "parent": "chest",
+   "position": [
+    -37.97,
+    -67.87
+   ],
+   "length": 62.44,
+   "offset": [
+    -17.95,
+    -20.76
+   ],
+   "tint": 1.0,
+   "z": 27,
+   "texture": "parts/upper_arm.png"
+  },
+  {
+   "name": "near_forearm",
+   "parent": "near_upper_arm",
+   "position": [
+    0.0,
+    62.44
+   ],
+   "length": 56.96,
+   "offset": [
+    -21.03,
+    -11.27
+   ],
+   "tint": 1.0,
+   "z": 26,
+   "texture": "parts/forearm.png"
+  },
+  {
+   "name": "near_hand",
+   "parent": "near_forearm",
+   "position": [
+    -0.0,
+    56.96
+   ],
+   "length": 48.1,
+   "offset": [
+    -14.88,
+    -7.25
+   ],
+   "tint": 1.0,
+   "z": 25,
+   "texture": "parts/hand.png"
+  },
+  {
+   "name": "near_thigh",
+   "parent": "pelvis",
+   "position": [
+    -4.01,
+    41.52
+   ],
+   "length": 119.95,
+   "offset": [
+    -29.02,
+    -39.09
+   ],
+   "tint": 1.0,
+   "z": 14,
+   "texture": "parts/thigh.png"
+  },
+  {
+   "name": "near_shin",
+   "parent": "near_thigh",
+   "position": [
+    0.0,
+    119.95
+   ],
+   "length": 116.02,
+   "offset": [
+    -27.3,
+    -26.31
+   ],
+   "tint": 1.0,
+   "z": 13,
+   "texture": "parts/shin.png"
+  },
+  {
+   "name": "near_foot",
+   "parent": "near_shin",
+   "position": [
+    0.0,
+    116.02
+   ],
+   "length": 44.65,
+   "offset": [
+    -12.99,
+    -10.19
+   ],
+   "tint": 1.0,
+   "z": 12,
+   "texture": "parts/foot.png"
+  },
+  {
+   "name": "far_upper_arm",
+   "parent": "chest",
+   "position": [
+    -37.97,
+    -67.87
+   ],
+   "length": 62.44,
+   "offset": [
+    -17.95,
+    -20.76
+   ],
+   "tint": 0.7,
+   "z": 3,
+   "texture": "parts/upper_arm.png"
+  },
+  {
+   "name": "far_forearm",
+   "parent": "far_upper_arm",
+   "position": [
+    0.0,
+    62.44
+   ],
+   "length": 56.96,
+   "offset": [
+    -21.03,
+    -11.27
+   ],
+   "tint": 0.7,
+   "z": 2,
+   "texture": "parts/forearm.png"
+  },
+  {
+   "name": "far_hand",
+   "parent": "far_forearm",
+   "position": [
+    -0.0,
+    56.96
+   ],
+   "length": 48.1,
+   "offset": [
+    -14.88,
+    -7.25
+   ],
+   "tint": 0.7,
+   "z": 1,
+   "texture": "parts/hand.png"
+  },
+  {
+   "name": "far_thigh",
+   "parent": "pelvis",
+   "position": [
+    -4.01,
+    41.52
+   ],
+   "length": 119.95,
+   "offset": [
+    -29.02,
+    -39.09
+   ],
+   "tint": 0.7,
+   "z": 6,
+   "texture": "parts/thigh.png"
+  },
+  {
+   "name": "far_shin",
+   "parent": "far_thigh",
+   "position": [
+    0.0,
+    119.95
+   ],
+   "length": 116.02,
+   "offset": [
+    -27.3,
+    -26.31
+   ],
+   "tint": 0.7,
+   "z": 5,
+   "texture": "parts/shin.png"
+  },
+  {
+   "name": "far_foot",
+   "parent": "far_shin",
+   "position": [
+    0.0,
+    116.02
+   ],
+   "length": 44.65,
+   "offset": [
+    -12.99,
+    -10.19
+   ],
+   "tint": 0.7,
+   "z": 4,
+   "texture": "parts/foot.png"
+  },
+  {
+   "name": "dress_hem",
+   "parent": "pelvis",
+   "position": [
+    0.0,
+    0.0
+   ],
+   "length": 0.0,
+   "offset": [
+    -70.43,
+    -10.69
+   ],
+   "tint": 1.0,
+   "z": 16,
+   "texture": "parts/dress_hem.png"
+  },
+  {
+   "name": "dress_hem_back",
+   "parent": "pelvis",
+   "position": [
+    0.0,
+    0.0
+   ],
+   "length": 0.0,
+   "offset": [
+    -57.1,
+    -9.89
+   ],
+   "tint": 1.0,
+   "z": 0,
+   "texture": "parts/dress_hem_back.png"
+  },
+  {
+   "name": "jacket_sash",
+   "parent": "pelvis",
+   "position": [
+    0.0,
+    0.0
+   ],
+   "length": 0.0,
+   "offset": [
+    -60.96,
+    -10.55
+   ],
+   "tint": 1.0,
+   "z": 18,
+   "texture": "parts/jacket_sash.png"
+  }
+ ]
+}

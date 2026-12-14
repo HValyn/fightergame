@@ -1,0 +1,16 @@
+# bashir, version 2: piece numbers from _preview.png (format: see cut.py). Joints, scales and repairs: pivots.json.
+
+head = 1
+chest = 2
+pelvis = 3
+upper_arm = 4
+forearm = 5
+hand = 7
+thigh = 6
+shin = 10
+foot = 11
+
+# cloth and props
+kurta_hem = 8
+waist_sash = 3
+sash_end = 9

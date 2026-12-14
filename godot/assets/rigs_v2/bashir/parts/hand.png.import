@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c764yoj7av2yi"
-path="res://.godot/imported/squash_racquet.png-462211f3496ca9fb08ca325488b68494.ctex"
+uid="uid://bq6bhspme4fgt"
+path="res://.godot/imported/hand.png-d445f36391e4a711831889947ceebd62.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/rigs/palwasha/parts/squash_racquet.png"
-dest_files=["res://.godot/imported/squash_racquet.png-462211f3496ca9fb08ca325488b68494.ctex"]
+source_file="res://assets/rigs_v2/bashir/parts/hand.png"
+dest_files=["res://.godot/imported/hand.png-d445f36391e4a711831889947ceebd62.ctex"]
 
 [params]
 

@@ -1,0 +1,15 @@
+# palwasha, version 2: piece numbers from _preview.png (format: see cut.py). Joints, scales and repairs: pivots.json.
+
+head = 1
+chest = 2
+pelvis = 5
+upper_arm = 3
+forearm = 4
+hand = 4
+thigh = 8
+shin = 9
+foot = 10
+
+# cloth and props
+tunic_hem = 6
+tunic_hem_back = 7

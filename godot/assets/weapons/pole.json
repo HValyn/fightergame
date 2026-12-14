@@ -1,0 +1,17 @@
+{
+ "id": "pole",
+ "name": "Kite-catcher's bamboo pole",
+ "px": 2.0,
+ "front": 63.0,
+ "back": 23.0,
+ "grip": [
+  17.5,
+  49.0
+ ],
+ "along_hand": 0.5,
+ "rest_angle": -90,
+ "hold": {
+  "pole_aim": 28,
+  "far_grip": 50
+ }
+}

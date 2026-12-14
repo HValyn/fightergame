@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b4lfhh73ejck4"
-path="res://.godot/imported/pole.png-918f75e4a333390d4af69f4a0f82ef94.ctex"
+uid="uid://b0irxu0crp82i"
+path="res://.godot/imported/pelvis.png-8e072a70229483c5c0be084931df531e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/rigs/hamza/parts/pole.png"
-dest_files=["res://.godot/imported/pole.png-918f75e4a333390d4af69f4a0f82ef94.ctex"]
+source_file="res://assets/rigs_v2/sana/parts/pelvis.png"
+dest_files=["res://.godot/imported/pelvis.png-8e072a70229483c5c0be084931df531e.ctex"]
 
 [params]
 

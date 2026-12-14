@@ -14,6 +14,7 @@ class SpecialMove:
 var id := ""
 var display_name := ""
 var subtitle := ""
+var weapon := ""                     # the weapon they hold (assets/weapons/<id>.json), view only; "" = bare hands
 var body_style := "rectangle"
 
 # stats
@@ -54,6 +55,7 @@ static func from_dict(d: Dictionary) -> CharacterData:
 	c.id = d["id"]
 	c.display_name = d.get("name", c.id)
 	c.subtitle = d.get("subtitle", "")
+	c.weapon = str(d.get("weapon", ""))
 	c.body_style = d.get("body_style", "rectangle")
 	var s: Dictionary = d.get("stats", {})
 	for k in ["max_health", "dash_duration", "back_dash_duration", "back_dash_invincible_frames",

@@ -277,26 +277,6 @@
    "tint": 1.0,
    "z": 16,
    "texture": "parts/charkhi_spool.png"
-  },
-  {
-   "name": "pole",
-   "parent": "near_hand",
-   "position": [
-    0.0,
-    14.24
-   ],
-   "length": 126.0,
-   "offset": [
-    -17.5,
-    -49.0
-   ],
-   "tint": 1.0,
-   "z": 24,
-   "texture": "parts/pole.png",
-   "rest_angle": -90.0,
-   "weapon": true,
-   "back": 46.0
   }
- ],
- "weapon": "pole"
+ ]
 }

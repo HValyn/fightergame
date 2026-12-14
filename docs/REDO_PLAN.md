@@ -4,6 +4,36 @@ The user played the Phase 1.5 build on the phone: the game feels OK, but **the f
 are: cutout parts from one AI parts sheet) and **the movesets are too similar**. This plan fixes both before Phase 3.
 It does not touch the sim rules in CLAUDE.md; the view still only reads `FighterSim`.
 
+## Version 2 (2026-12-14): the six newly designed, weapons apart
+Version 2 lives beside version 1; nothing old is overwritten. `RIG_ART=v2` switches every tool in `tools/rig_art/`.
+
+1. Prompts: `rig_prompts.py v2` writes `prompts/V2_PROMPTS.md` from `roster.toml` (`v2_look`, `cover`, `anatomy`) and
+   `weapons.toml`. References are made with **nothing attached**; the parts sheet attaches the new reference. Pictures go in `rig_raw/v2/<id>/` and `rig_raw/v2/weapons/`.
+2. `RIG_ART=v2 python tools/rig_art/cut.py <id>`, label, `RIG_ART=v2 ... pivots.py <id>`, `RIG_ART=v2 ...
+   build_rig.py <id>` -> `godot/assets/rigs_v2/<id>/`, at 4 texture px per world px (version 1 has 2, soft on a phone).
+3. `RIG_ART=v2 python tools/rig_art/weapon.py --all` -> `godot/assets/weapons_v2/`.
+4. Compare: `godot --path godot -- --art=both --autoplay --p1=hamza --p2=hamza` (player 1 new, player 2 old), or the
+   FIGHTER ART row in the options (it appears once `rigs_v2` has a fighter). Anything without new art shows the old.
+
+What made version 1 look cut and pasted, seen on its sheets: holes and cut lines drawn at the joint ends, open hands
+that can't hold anything, and soft textures. The version 2 prompts ask for filled joints and a closed hand.
+
+**First round of pictures (2026-12-14), not used:** with the old picture attached, the model copied it: Hamza, Ali and
+Bashir came back nearly unchanged, Sana kept her third arm and one Mahnaz has three legs. So the second round is a
+new design from words only (user's decision). **Clothes are covered, for a Pakistani audience**: Bashir wears a kurta
+and shalwar (no more bare chest and langot), the women have loose tunics, long sleeves and a covered neck. Palwasha's
+bare hip in version 1 is a skin-coloured circle drawn on her pelvis piece (`rigs/palwasha/parts/pelvis.png`).
+
+**Second round (2026-12-14), chosen by Claude on the user's request:** two complete families came back: a bold, simple
+one (wide `.jpg`) and a detailed one with more movement (1024x1536 `.png`). All six `reference.png` come from the
+second, so the style matches. Mahnaz came out much lighter than her design, so her skin was darkened in
+`reference.png` (the original stays next to it). The unused pictures stay in the same folders.
+
+**Parts sheets (2026-12-14):** cut, labelled, jointed and built by Claude. The sheets draw some limbs too small or too
+wide, so each part's `scale` / `scale_x` in `rigs_v2/<id>/pivots.json` was measured against the reference, which the
+assembled fighter now matches. New optional keys there: `fixes` (erase or paint over drawing faults such as skin ovals
+at a sleeve's end), `at`, `z`, `trim_end` (see `pivots.py`). Compare with `_assembled.png` (git-ignored).
+
 ## Art: what was tried
 The user judged the cutout fighters "cut-and-paste" looking (2026-12-08). A 3D route (image-to-3D model, Blender toon
 render to sprites) was piloted on Hamza and **rejected** on 2026-12-10: the cutouts feel more personal. The cutout rig

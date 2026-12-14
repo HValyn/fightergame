@@ -10,6 +10,7 @@ godot/export_presets.cfg.local
 # Raw Flow images (not redistributed)
 rig_raw/
 tools/rig_art/rigs/*/_*
+tools/rig_art/rigs_v2/*/_*
 
 # Export output
 build/

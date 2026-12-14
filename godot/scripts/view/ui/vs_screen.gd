@@ -90,7 +90,7 @@ func _draw() -> void:
 		var cx := 290.0 + off if side == 0 else FT.SCREEN_W - 290.0 + off
 		var feet := Vector2(cx, 520)
 		var portrait := portraits[side]
-		var rig := FighterRig.for_character(ids[side])
+		var rig := FighterRig.for_character(ids[side], side + 1)
 		if portrait:
 			var sz := 440.0
 			var r := Rect2(cx - sz / 2.0, 70, sz, sz)

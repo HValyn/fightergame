@@ -1,0 +1,314 @@
+{
+ "id": "hamza",
+ "name": "Hamza",
+ "moveset": "hamza",
+ "scale": 0.25,
+ "height": 110.0,
+ "far_tint": 0.7,
+ "bones": [
+  {
+   "name": "pelvis",
+   "parent": "",
+   "position": [
+    0.0,
+    -262.78
+   ],
+   "length": 30.02,
+   "offset": [
+    -31.0,
+    -6.62
+   ],
+   "tint": 1.0,
+   "z": 10,
+   "texture": "parts/pelvis.png"
+  },
+  {
+   "name": "chest",
+   "parent": "pelvis",
+   "position": [
+    0,
+    0
+   ],
+   "length": 85.89,
+   "offset": [
+    -48.5,
+    -118.42
+   ],
+   "tint": 1.0,
+   "z": 20,
+   "texture": "parts/chest.png"
+  },
+  {
+   "name": "head",
+   "parent": "chest",
+   "position": [
+    -5.85,
+    -108.88
+   ],
+   "length": 0.0,
+   "offset": [
+    -32.53,
+    -67.48
+   ],
+   "tint": 1.0,
+   "z": 19,
+   "texture": "parts/head.png"
+  },
+  {
+   "name": "near_upper_arm",
+   "parent": "chest",
+   "position": [
+    -32.28,
+    -79.6
+   ],
+   "length": 64.09,
+   "offset": [
+    -23.15,
+    -19.32
+   ],
+   "tint": 1.0,
+   "z": 27,
+   "texture": "parts/upper_arm.png"
+  },
+  {
+   "name": "near_forearm",
+   "parent": "near_upper_arm",
+   "position": [
+    -0.0,
+    64.09
+   ],
+   "length": 47.02,
+   "offset": [
+    -20.95,
+    -13.27
+   ],
+   "tint": 1.0,
+   "z": 26,
+   "texture": "parts/forearm.png"
+  },
+  {
+   "name": "near_hand",
+   "parent": "near_forearm",
+   "position": [
+    0.0,
+    47.02
+   ],
+   "length": 40.23,
+   "offset": [
+    -24.65,
+    -12.22
+   ],
+   "tint": 1.0,
+   "z": 25,
+   "texture": "parts/hand.png"
+  },
+  {
+   "name": "near_thigh",
+   "parent": "pelvis",
+   "position": [
+    -2.71,
+    29.9
+   ],
+   "length": 98.8,
+   "offset": [
+    -24.44,
+    -30.11
+   ],
+   "tint": 1.0,
+   "z": 14,
+   "texture": "parts/thigh.png"
+  },
+  {
+   "name": "near_shin",
+   "parent": "near_thigh",
+   "position": [
+    0.0,
+    98.8
+   ],
+   "length": 102.78,
+   "offset": [
+    -23.72,
+    -28.88
+   ],
+   "tint": 1.0,
+   "z": 13,
+   "texture": "parts/shin.png"
+  },
+  {
+   "name": "near_foot",
+   "parent": "near_shin",
+   "position": [
+    0.0,
+    102.78
+   ],
+   "length": 51.18,
+   "offset": [
+    -12.3,
+    -8.7
+   ],
+   "tint": 1.0,
+   "z": 12,
+   "texture": "parts/foot.png"
+  },
+  {
+   "name": "far_upper_arm",
+   "parent": "chest",
+   "position": [
+    -32.28,
+    -79.6
+   ],
+   "length": 64.09,
+   "offset": [
+    -23.15,
+    -19.32
+   ],
+   "tint": 0.7,
+   "z": 3,
+   "texture": "parts/upper_arm.png"
+  },
+  {
+   "name": "far_forearm",
+   "parent": "far_upper_arm",
+   "position": [
+    -0.0,
+    64.09
+   ],
+   "length": 47.02,
+   "offset": [
+    -20.95,
+    -13.27
+   ],
+   "tint": 0.7,
+   "z": 2,
+   "texture": "parts/forearm.png"
+  },
+  {
+   "name": "far_hand",
+   "parent": "far_forearm",
+   "position": [
+    0.0,
+    47.02
+   ],
+   "length": 40.23,
+   "offset": [
+    -24.65,
+    -12.22
+   ],
+   "tint": 0.7,
+   "z": 1,
+   "texture": "parts/hand.png"
+  },
+  {
+   "name": "far_thigh",
+   "parent": "pelvis",
+   "position": [
+    -2.71,
+    29.9
+   ],
+   "length": 98.8,
+   "offset": [
+    -24.44,
+    -30.11
+   ],
+   "tint": 0.7,
+   "z": 6,
+   "texture": "parts/thigh.png"
+  },
+  {
+   "name": "far_shin",
+   "parent": "far_thigh",
+   "position": [
+    0.0,
+    98.8
+   ],
+   "length": 102.78,
+   "offset": [
+    -23.72,
+    -28.88
+   ],
+   "tint": 0.7,
+   "z": 5,
+   "texture": "parts/shin.png"
+  },
+  {
+   "name": "far_foot",
+   "parent": "far_shin",
+   "position": [
+    0.0,
+    102.78
+   ],
+   "length": 51.18,
+   "offset": [
+    -12.3,
+    -8.7
+   ],
+   "tint": 0.7,
+   "z": 4,
+   "texture": "parts/foot.png"
+  },
+  {
+   "name": "kurta_hem",
+   "parent": "pelvis",
+   "position": [
+    0.0,
+    0.0
+   ],
+   "length": 0.0,
+   "offset": [
+    -59.73,
+    -8.31
+   ],
+   "tint": 1.0,
+   "z": 16,
+   "texture": "parts/kurta_hem.png"
+  },
+  {
+   "name": "kurta_hem_back",
+   "parent": "pelvis",
+   "position": [
+    0.0,
+    0.0
+   ],
+   "length": 0.0,
+   "offset": [
+    -48.92,
+    -8.62
+   ],
+   "tint": 1.0,
+   "z": 0,
+   "texture": "parts/kurta_hem_back.png"
+  },
+  {
+   "name": "scarf_tail",
+   "parent": "chest",
+   "position": [
+    -36.74,
+    -106.45
+   ],
+   "length": 0.0,
+   "offset": [
+    -59.54,
+    -4.2
+   ],
+   "tint": 1.0,
+   "z": 9,
+   "texture": "parts/scarf_tail.png"
+  },
+  {
+   "name": "charkhi_spool",
+   "parent": "pelvis",
+   "position": [
+    -9.95,
+    0.0
+   ],
+   "length": 0.0,
+   "offset": [
+    -27.68,
+    -3.08
+   ],
+   "tint": 1.0,
+   "z": 17,
+   "texture": "parts/charkhi_spool.png"
+  }
+ ]
+}

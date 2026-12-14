@@ -1,0 +1,298 @@
+{
+ "id": "ali",
+ "name": "Ali Changezi",
+ "moveset": "ali",
+ "scale": 0.25,
+ "height": 120.0,
+ "far_tint": 0.7,
+ "bones": [
+  {
+   "name": "pelvis",
+   "parent": "",
+   "position": [
+    0.0,
+    -283.59
+   ],
+   "length": 33.09,
+   "offset": [
+    -39.85,
+    -11.04
+   ],
+   "tint": 1.0,
+   "z": 10,
+   "texture": "parts/pelvis.png"
+  },
+  {
+   "name": "chest",
+   "parent": "pelvis",
+   "position": [
+    0,
+    0
+   ],
+   "length": 82.33,
+   "offset": [
+    -54.39,
+    -142.21
+   ],
+   "tint": 1.0,
+   "z": 20,
+   "texture": "parts/chest.png"
+  },
+  {
+   "name": "head",
+   "parent": "chest",
+   "position": [
+    -1.21,
+    -126.77
+   ],
+   "length": 0.0,
+   "offset": [
+    -27.41,
+    -69.89
+   ],
+   "tint": 1.0,
+   "z": 19,
+   "texture": "parts/head.png"
+  },
+  {
+   "name": "near_upper_arm",
+   "parent": "chest",
+   "position": [
+    -31.08,
+    -76.24
+   ],
+   "length": 70.22,
+   "offset": [
+    -24.61,
+    -28.49
+   ],
+   "tint": 1.0,
+   "z": 27,
+   "texture": "parts/upper_arm.png"
+  },
+  {
+   "name": "near_forearm",
+   "parent": "near_upper_arm",
+   "position": [
+    -0.0,
+    70.22
+   ],
+   "length": 51.95,
+   "offset": [
+    -14.78,
+    -14.78
+   ],
+   "tint": 1.0,
+   "z": 26,
+   "texture": "parts/forearm.png"
+  },
+  {
+   "name": "near_hand",
+   "parent": "near_forearm",
+   "position": [
+    0.0,
+    51.95
+   ],
+   "length": 45.33,
+   "offset": [
+    -12.66,
+    -9.49
+   ],
+   "tint": 1.0,
+   "z": 25,
+   "texture": "parts/hand.png"
+  },
+  {
+   "name": "near_thigh",
+   "parent": "pelvis",
+   "position": [
+    -1.87,
+    33.04
+   ],
+   "length": 108.66,
+   "offset": [
+    -25.69,
+    -45.0
+   ],
+   "tint": 1.0,
+   "z": 14,
+   "texture": "parts/thigh.png"
+  },
+  {
+   "name": "near_shin",
+   "parent": "near_thigh",
+   "position": [
+    0.0,
+    108.66
+   ],
+   "length": 120.32,
+   "offset": [
+    -21.64,
+    -40.41
+   ],
+   "tint": 1.0,
+   "z": 13,
+   "texture": "parts/shin.png"
+  },
+  {
+   "name": "near_foot",
+   "parent": "near_shin",
+   "position": [
+    0.0,
+    120.32
+   ],
+   "length": 45.53,
+   "offset": [
+    -10.95,
+    -11.43
+   ],
+   "tint": 1.0,
+   "z": 12,
+   "texture": "parts/foot.png"
+  },
+  {
+   "name": "far_upper_arm",
+   "parent": "chest",
+   "position": [
+    -31.08,
+    -76.24
+   ],
+   "length": 70.22,
+   "offset": [
+    -24.61,
+    -28.49
+   ],
+   "tint": 0.7,
+   "z": 3,
+   "texture": "parts/upper_arm.png"
+  },
+  {
+   "name": "far_forearm",
+   "parent": "far_upper_arm",
+   "position": [
+    -0.0,
+    70.22
+   ],
+   "length": 51.95,
+   "offset": [
+    -14.78,
+    -14.78
+   ],
+   "tint": 0.7,
+   "z": 2,
+   "texture": "parts/forearm.png"
+  },
+  {
+   "name": "far_hand",
+   "parent": "far_forearm",
+   "position": [
+    0.0,
+    51.95
+   ],
+   "length": 45.33,
+   "offset": [
+    -12.66,
+    -9.49
+   ],
+   "tint": 0.7,
+   "z": 1,
+   "texture": "parts/hand.png"
+  },
+  {
+   "name": "far_thigh",
+   "parent": "pelvis",
+   "position": [
+    -1.87,
+    33.04
+   ],
+   "length": 108.66,
+   "offset": [
+    -25.69,
+    -45.0
+   ],
+   "tint": 0.7,
+   "z": 6,
+   "texture": "parts/thigh.png"
+  },
+  {
+   "name": "far_shin",
+   "parent": "far_thigh",
+   "position": [
+    0.0,
+    108.66
+   ],
+   "length": 120.32,
+   "offset": [
+    -21.64,
+    -40.41
+   ],
+   "tint": 0.7,
+   "z": 5,
+   "texture": "parts/shin.png"
+  },
+  {
+   "name": "far_foot",
+   "parent": "far_shin",
+   "position": [
+    0.0,
+    120.32
+   ],
+   "length": 45.53,
+   "offset": [
+    -10.95,
+    -11.43
+   ],
+   "tint": 0.7,
+   "z": 4,
+   "texture": "parts/foot.png"
+  },
+  {
+   "name": "jacket_hem",
+   "parent": "pelvis",
+   "position": [
+    0.0,
+    0.0
+   ],
+   "length": 0.0,
+   "offset": [
+    -51.48,
+    -6.02
+   ],
+   "tint": 1.0,
+   "z": 16,
+   "texture": "parts/jacket_hem.png"
+  },
+  {
+   "name": "jacket_hem_back",
+   "parent": "pelvis",
+   "position": [
+    0.0,
+    0.0
+   ],
+   "length": 0.0,
+   "offset": [
+    -43.97,
+    -4.77
+   ],
+   "tint": 1.0,
+   "z": 0,
+   "texture": "parts/jacket_hem_back.png"
+  },
+  {
+   "name": "belt_tail",
+   "parent": "pelvis",
+   "position": [
+    0.0,
+    0.0
+   ],
+   "length": 0.0,
+   "offset": [
+    -33.89,
+    -13.04
+   ],
+   "tint": 1.0,
+   "z": 18,
+   "texture": "parts/belt_tail.png"
+  }
+ ]
+}

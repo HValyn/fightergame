@@ -15,7 +15,11 @@ Enter skips the part. Closing the window stops and keeps what was clicked so far
 Writes
     rigs/<id>/pivots.json           part -> piece number, clicked points (piece-local px), parent   (committed)
                                     optional per part: "scale" (when Flow drew a part too small/big),
-                                    "parent" for cloth/props (edit to re-attach)
+                                    "parent" for cloth/props (edit to re-attach),
+                                    "scale_x" (width, when it differs from the length), "z" (draw order),
+                                    "at" (cloth: the point on the parent's piece it hangs from),
+                                    "trim_end": false (a wide sleeve may hang past the elbow),
+                                    "fixes" (repairs to the drawing, see apply_fixes)
     rigs/<id>/_pivots_preview.png   every part trimmed to its joints, pivots drawn                  (git-ignored)
 
 Limb parts are trimmed to the span between their first and last joint, with a round cap at each joint.
@@ -227,11 +231,30 @@ def trim_limb(rgba: np.ndarray, start, end, cut_end: bool = True) -> np.ndarray:
     return out
 
 
+def apply_fixes(rgba: np.ndarray, fixes: list[dict]) -> np.ndarray:
+    """Small repairs to a drawn piece, in piece-local px: {"erase": polygon} removes an area (a sleeve's dark
+    opening, a doubled scarf), {"fill": polygon, "color": [r, g, b]} paints one over (skin where cloth should be).
+    A fill keeps the ink line along the silhouette."""
+    out = rgba.copy()
+    for fix in fixes:
+        mask_img = Image.new("L", (rgba.shape[1], rgba.shape[0]), 0)
+        ImageDraw.Draw(mask_img).polygon([tuple(p) for p in fix.get("erase", fix.get("fill"))], fill=255)
+        mask = np.asarray(mask_img) > 0
+        if "erase" in fix:
+            soft = 1.0 - ndimage.gaussian_filter(mask.astype(np.float32), 1.0)
+            out[..., 3] = np.where(mask, 0, out[..., 3] * np.where(soft > 0.97, 1.0, soft))
+        else:
+            mask &= ndimage.distance_transform_edt(rgba[..., 3] >= 128) > 6
+            out[mask, :3] = fix["color"]
+    return out
+
+
 def part_image(part: str, entry: dict, piece_dir: Path) -> np.ndarray:
     rgba = np.asarray(Image.open(piece_dir / f"{entry['piece']}.png").convert("RGBA")).astype(np.float32)
+    rgba = apply_fixes(rgba, entry.get("fixes", []))
     pts = entry["points"]
     if part in TRIM_BOTH:
-        return trim_limb(rgba, pts[0], pts[-1], cut_end=True)
+        return trim_limb(rgba, pts[0], pts[-1], cut_end=entry.get("trim_end", True))
     if part in TRIM_START:
         return trim_limb(rgba, pts[0], pts[-1], cut_end=False)
     return rgba

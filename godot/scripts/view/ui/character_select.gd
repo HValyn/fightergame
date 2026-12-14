@@ -197,7 +197,7 @@ func _draw_fighter(side: int) -> void:
 		return
 	var c := CharacterDB.get_character(id)
 	var locked := picks.size() > side
-	var rig := FighterRig.for_character(id)
+	var rig := FighterRig.for_character(id, side + 1)
 	draw_set_transform(design_origin + Vector2(cx, feet_y + 4), 0, Vector2(1, 0.22))
 	draw_circle(Vector2.ZERO, 70, Color(0, 0, 0, 0.4))
 	draw_set_transform(design_origin)

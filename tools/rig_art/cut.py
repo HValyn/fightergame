@@ -32,7 +32,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import rig_prompts as R  # noqa: E402
 
-RIGS = HERE / "rigs"
+RIGS = HERE / f"rigs{R.SUFFIX}"
 ALPHA_LO, ALPHA_HI = 40.0, 110.0   # colour distance from the key: < LO background, > HI subject
 MIN_PIECE_FRAC = 0.002             # pieces smaller than this share of the sheet are noise
 PAD = 8
@@ -155,7 +155,10 @@ HIDEABLE = ("pelvis",)   # may be "none": the bone exists but has no art (covere
 
 
 def _may_share(a: str, b: str) -> bool:
-    """Fused limbs: parts of one limb may use the same piece; step 2 trims each to its own joints."""
+    """Fused limbs: parts of one limb may use the same piece; step 2 trims each to its own joints.
+    A waist sash drawn on the pelvis piece may be used twice: as the pelvis, and over the hem."""
+    if "pelvis" in (a, b) and any("sash" in x for x in (a, b)):
+        return True
     return any(a in chain and b in chain for chain in LIMB_CHAINS)
 
 
