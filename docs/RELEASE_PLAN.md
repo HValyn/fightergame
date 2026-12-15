@@ -313,6 +313,8 @@ toon-rendered sprites) was piloted and rejected on 2026-12-10; the cutout rig st
       ending images. Uses the 3 stages (made wider), existing rigs and poses; no multi-enemy brawling, no platforms.
       Opponents: the other five plus some of the 10 non-release roster fighters (already rigged) as one-off
       rivals with a shared generic moveset. Claude drafts the scripts; the user and family review them.
+      **Draft 2026-12-15: `docs/STORY.md`** (not rivals, six heroes; three friendships; one villain per story;
+      user's decision that heroes are not rivals).
 - [ ] Practice: free play vs a dummy, plus a 1-minute first-launch tutorial (move, attack, special, super, block).
 - [ ] Options: volume, controls remapping, touch layout size, language placeholder.
 - [ ] Pause menu with move list (generated from the character JSON).
