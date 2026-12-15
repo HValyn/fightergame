@@ -1,5 +1,8 @@
 # Notes for Claude sessions
 
+**Paused 2026-12-15** after the itch.io demo (0.1.0). Start with the newest entry of the progress log in
+`docs/RELEASE_PLAN.md`: it says what's live and where to pick up.
+
 **The goal and the order of work are in `docs/RELEASE_PLAN.md`** (free 1.0, 6 fighters, Google Play + itch.io). Work on
 the first unchecked item of the current phase and tick boxes when done. Read `README.md` for layout, commands and controls. The user knows Python well but is new to Godot: explain Godot-specific steps, and keep `docs/GODOT_FOR_PYTHON_DEVS.md` current when workflows change. This file holds the things that aren't obvious from the code. Read `docs/REVIEW.md` for the state of the game and
 what it's missing.
@@ -112,6 +115,9 @@ Don't trust their claims about the code without checking (Gemini's frame-data in
   `build_rig.py <id>` (it re-encodes every PNG: restore the untouched ones with git checkout to keep the diff small).
   `props.strike` in `data/poses/<rig>.json` makes `hitbox_check` measure along the prop (per button or
   `attack:<move id>`). Check poses by eye with `godot/tools/pose_gallery.gd` (`--poses=a,b --zoom=4`).
+- Store media: `scripts/store_shots.sh` (screenshots), `scripts/make_trailer.sh` (1080p trailer + the itch GIF under
+  3 MB; records with the movie writer on xvfb at 1920x1080 via a temporary `godot/override.cfg`;
+  `tools/trailer_finder.gd` finds seeds where supers land), `tools/ui/import_icon.py` (icons + cover).
 - Sending builds to testers: `docs/TESTERS.md`. Back up the debug keystore (updates need the same key).
 - Package id `com.abubakar.nokjhok` (permanent from the first Play upload). Release key: the user runs
   `scripts/make_release_keystore.sh` (types the password; key in `~/keys/`, never in the repo); `build_all.sh --release`

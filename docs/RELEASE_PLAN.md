@@ -269,18 +269,19 @@ Session D4: first-time player and fairness
       a masher vs HARD 73 % → 53 % (MEDIUM and below still 90–100 %). Soak, audit (no infinites), 142 tests pass.
 
 Session D5: out the door
-- [ ] Release keystore (backed up in two places), signed APK, Windows + Linux builds from `scripts/build_all.sh`.
+- [x] Release keystore (backed up in two places), signed APK, Windows + Linux builds from `scripts/build_all.sh`.
       Done 2026-12-11: package id `com.abubakar.nokjhok`, builds named `nokjhok*`, `scripts/make_release_keystore.sh`
       (user runs it: types the password; key in `~/keys/`, outside the repo), `build_all.sh --release` signs with it
       (tested with a throwaway key: apksigner OK, not debuggable). Key made 2026-12-15 (certificate name Khelo Kudo,
-      backed up on the user's Drive). **Left:** a second backup, and the user runs `scripts/build_all.sh --release`.
-- [ ] itch.io page (user makes the account): screenshots, a GIF, "early demo, free, no ads", AI-content disclosure,
+      backed up on the user's Drive). Release builds made by the user the same day.
+- [x] itch.io page (user makes the account): screenshots, a GIF, "early demo, free, no ads", AI-content disclosure,
       credits (Gemini art/audio). Upload with `butler`.
       Drafted 2026-12-15: `docs/ITCH_PAGE.md` (form fields, page text, controls, AI disclosure, checklist), 8 shots,
       a GIF and a stand-in cover in `store/itch/` (`scripts/store_shots.sh` remakes them). Account made by the user.
       Icon (Hamza's face) and cover (the six on a rooftop) in 2026-12-15 via `tools/ui/import_icon.py`; page text cut
       short (one-line AI note). Trailer `store/trailer.mp4` and a GIF under 3 MB by
-      `scripts/make_trailer.sh`; YouTube text in ITCH_PAGE.md. **Left:** developer name on the profile (open), release builds, then publish.
+      `scripts/make_trailer.sh`; YouTube text in ITCH_PAGE.md. **Up 2026-12-15** at https://2010ee146.itch.io/nok-jhok, password-protected
+      until the user has tested the release APK on the phone; the YouTube trailer is private until then too.
 - [ ] 5 playtesters (`docs/TESTERS.md`); fix the top three complaints.
 
 Asset spec for Gemini/ChatGPT requests: portraits 1024x1024, fighter centred, colours from the rig; stage art 16:9,
@@ -393,6 +394,14 @@ Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 
 simple tournament/lobby features · golden replay tests and visual baselines.
 
 ## Progress log
+- 2026-12-15, **project paused** (user's decision; back in a few months). Version 0.1.0 is on itch.io
+  (https://2010ee146.itch.io/nok-jhok, password for now; the user makes it and the YouTube trailer public after a
+  phone test). Release key: CN Khelo Kudo, in ~/keys and on the user's Drive. Everything (builds, store images,
+  trailer, game assets, source pictures) is packed in `build/nokjhok_complete_2026-12-15.zip`. GitHub repo going
+  private (watch Actions minutes: the nightly soak). **When we come back:** read the itch.io comments and the
+  testers' notes, fix the top three complaints, then Phase 6 (Google Play: .aab, listing, closed test with 12
+  testers for 14 days). Still open from before: portraits/endings for the new art, the camera cutting feet on wide
+  phones, hems in kicks, Hamza's spool, the Windows .exe icon (needs rcedit), a credits screen.
 - 2026-12-14. Release paused; new Phase V2 (the six redrawn with flair, weapons separate). Prompts written, engine and
   pipeline ready and tried with stand-in pictures. 145 Godot tests, 33 Python tests, soak and audit pass.
   **Next session starts here:** prompts rewritten the same day (new covered designs, no old picture attached);

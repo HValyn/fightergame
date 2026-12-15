@@ -1,4 +1,7 @@
-# itch.io page draft (2026-12-15)
+# itch.io page (2026-12-15)
+
+**Live:** https://2010ee146.itch.io/nok-jhok (password-protected until the user's phone test; then Public).
+The YouTube trailer is uploaded as private; make it public at the same time.
 
 Everything to paste into the itch.io project form. Screenshots and the GIF are in `store/itch/`
 (made with `scripts/store_shots.sh`). Cover: `store/itch/cover.png` (630x500; `cover_2x.png` if itch.io asks for a larger one),
