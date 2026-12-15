@@ -44,12 +44,13 @@ func test_announcer_lines() -> void:
 func test_cpu_match_makes_combat_sounds() -> void:
 	var d := SoundDirector.new()
 	d.record = true
-	var m := MatchSim.new(ch("ryokan"), ch("shadow"))
-	m.ai1 = AIController.new(m.f1.character, "hard", 11)
-	m.ai2 = AIController.new(m.f2.character, "hard", 12)
-	for i in 6000:
-		m.step(null, null)
-		d.observe(m)
+	for s: int in [11, 21, 31]:     # a few matches: one pair of CPUs may not jump or dash before the match ends
+		var m := MatchSim.new(ch("ryokan"), ch("shadow"))
+		m.ai1 = AIController.new(m.f1.character, "hard", s)
+		m.ai2 = AIController.new(m.f2.character, "hard", s + 1)
+		for i in 6000:
+			m.step(null, null)
+			d.observe(m)
 	var hits := d.played.count("hit_light") + d.played.count("hit_medium") + d.played.count("hit_heavy")
 	check(hits > 0, "hits heard: %s" % str(d.played.slice(0, 40)))
 	check(d.played.count("whoosh_light") + d.played.count("whoosh_heavy") > 0, "attacks whoosh")

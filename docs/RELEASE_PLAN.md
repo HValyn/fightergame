@@ -165,8 +165,12 @@ art has beaten it side by side. How-to: `docs/REDO_PLAN.md`, "Version 2".
 - [ ] User: round 3, the five weapon pictures (not needed for the old/new test: the old pole and racquet are used).
 - [ ] Test old against new on the phone. **The user picks; if the old art wins, it ships.**
 - [ ] Then: moves for the new weapons (mugdar, bat, oar), portraits, endings to match.
-- Open idea, measured 2026-12-14: basic attacks never step forward, so a casual bot missed 62 % of them; a small
-  step-in cut that to 19 % (50 % more reach only to 54 %). Not built; ask the user after the art test.
+- [x] Step-in (user said yes 2026-12-15): a basic attack that falls up to 30 px short steps in during its startup
+      (`FighterSim.STEP_IN_MAX`). Only in matches with a player (CPU vs CPU and the balance table are unchanged), the
+      CPU gets it too against a player and spaces for it, never against a reeling opponent (that made jab infinites),
+      and only when the step reaches (holding ATTACK from afar walked the masher in: it beat HARD 92 %). Masher vs
+      HARD 50 % → 54 %.
+- Waiting (2026-12-15): the user leans to the new art; friends' feedback in about a week decides.
 
 ### Phase D: Basant demo on itch.io (added 2026-12-10; **paused 2026-12-14 at D5 until Phase V2 is done**; Claude drives)
 **Why:** five weeks of building, 17 of 47 boxes ticked, nothing in a player's hands. Three art directions in three

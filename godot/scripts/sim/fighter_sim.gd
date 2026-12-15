@@ -7,6 +7,16 @@ extends RefCounted
 
 ## Speed (px/frame) of a move with the `lunge` property (Bashir's Kushti Charge) during startup and active.
 const LUNGE_SPEED := 8.0
+## Step-in (players only, `simple_controls`): a basic attack (a normal started from neutral, on the ground) that would
+## fall short by at most STEP_IN_MAX px slides forward during its startup to close the gap, unless the opponent is reeling
+## (stepping after the knockback made jab infinites). Casual players attack from too far: a masher missed 96 % of its
+## basic attacks before this, 34 % after. Combos (cancels) never step: they connect already. The CPU spaces its attacks
+## itself; giving it step-in too reshuffled the whole balance table (it helps short-range fighters most).
+const STEP_IN_MAX := 30.0
+## Tools only (casual_check --step-in=N measures other values; 0 turns it off). Never changed by the game.
+static var step_in_max := STEP_IN_MAX
+static var step_in_only_reaching := true
+const STEP_IN_MARGIN := 6.0           # aim this far inside the opponent's body, not at its edge
 const COYOTE_TIME_FRAMES := 3
 ## Parry (Mahnaz): a stance move with the "parry" property. A melee or projectile hit that lands while the stance is
 ## active does nothing; a melee attacker is left reeling for PARRIED_STUN frames and the stance's `counter` move
@@ -53,6 +63,8 @@ var projectile_spawned := false
 var projectile_active := false        # set by MatchSim: do I own a live projectile?
 var pending_projectile: AttackData = null   # MatchSim collects this after update()
 var chain_used: Array[String] = []    # moves used in the current chain: a chain can't reuse one
+var step_in_left := 0.0               # px of step-in still to travel (see STEP_IN_MAX)
+var step_in_speed := 0.0
 
 # stun
 var hitstop_frames := 0
@@ -358,6 +370,8 @@ func start_attack(a: AttackData, from_cancel := false) -> void:
 	can_cancel_attack = false
 	projectile_spawned = false
 	armor_hits_remaining = character.armor_hits if a.has("armor") else 0
+	step_in_left = 0.0
+	step_in_speed = 0.0
 	attack_started_airborne = not is_grounded
 	if is_grounded:
 		vel_x = 0.0          # keep air momentum for jump-ins
@@ -390,6 +404,8 @@ func _update_attack(opponent: FighterSim, _frame: int) -> void:
 	var startup_end := a.startup
 	var active_end := startup_end + a.active
 	var recovery_end := active_end + a.recovery
+	if attack_frame == 1 and chain_used.size() == 1:
+		_plan_step_in(opponent)
 
 	if attack_frame < startup_end:
 		state = FT.State.ATTACK_STARTUP
@@ -411,6 +427,15 @@ func _update_attack(opponent: FighterSim, _frame: int) -> void:
 		# a charging move travels through startup and active, and stops once it connects (or is blocked)
 		var moving := state != FT.State.ATTACK_RECOVERY and not has_hit_opponent and not attack_was_blocked
 		vel_x = LUNGE_SPEED * facing if moving else 0.0
+	elif step_in_speed > 0.0:
+		if step_in_left <= 0.0 or state == FT.State.ATTACK_RECOVERY or has_hit_opponent or attack_was_blocked:
+			step_in_left = 0.0
+			step_in_speed = 0.0
+			vel_x = 0.0
+		else:
+			var d := minf(step_in_speed, step_in_left)
+			step_in_left -= d
+			vel_x = d * facing
 
 	can_cancel_attack = (has_hit_opponent and a.cancel_window > 0
 		and attack_frame >= active_end and attack_frame < recovery_end
@@ -434,8 +459,31 @@ func _update_attack(opponent: FighterSim, _frame: int) -> void:
 		_end_attack()
 
 
+## Step-in (see STEP_IN_MAX): how far short of the opponent's body my hitbox falls, travelled during startup.
+func _plan_step_in(opponent: FighterSim) -> void:
+	var a := current_attack
+	if not simple_controls and not opponent.simple_controls:
+		return
+	if a.move_type != FT.MoveType.NORMAL or attack_started_airborne or a.is_throw() or a.is_projectile() \
+			or a.has("lunge") or a.has("airborne") or a.teleport_behind:
+		return
+	# Never chase a reeling opponent: stepping after the knockback would turn a plus-on-hit jab into an infinite.
+	if FT.stunned(opponent.state) or opponent.state == FT.State.BLOCKSTUN:
+		return
+	var reach := character.width / 2.0 - 5.0 + a.hitbox_x + a.hitbox_w
+	var body := opponent.character.width / 2.0 - 5.0
+	var gap := absf(opponent.pos_x - pos_x) - reach - body
+	# Only a step that reaches: out of range, the attack stays put (mashing from afar must not walk you in).
+	if gap <= -STEP_IN_MARGIN or step_in_max <= 0.0 or (step_in_only_reaching and gap + STEP_IN_MARGIN > step_in_max):
+		return
+	step_in_left = minf(gap + STEP_IN_MARGIN, step_in_max)
+	step_in_speed = step_in_left / maxf(1.0, a.startup - 1)
+
+
 func _end_attack() -> void:
 	_set_state(FT.State.IDLE)
+	step_in_left = 0.0
+	step_in_speed = 0.0
 	current_attack = null
 	attack_frame = 0
 	active_hitbox = null
@@ -791,6 +839,8 @@ func reset(px: float, keep_meter := false) -> void:
 	last_hit_frame = -999
 	dash_timer = 0
 	pushback_vel = 0.0
+	step_in_left = 0.0
+	step_in_speed = 0.0
 	chain_used.clear()
 	tap_dir = 0
 	tap_timer = 0

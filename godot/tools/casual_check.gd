@@ -1,7 +1,9 @@
 ## How often does a casual player beat the CPU? A "casual bot" with the simple controls walks in, mashes ATTACK,
 ## throws a special now and then, presses SUPER when the button glows and blocks only sometimes. It plays whole
 ## matches against the CPU at each skill (adaptive CPU off, then on) and prints the human win rate.
-##   godot --headless --path godot -s res://tools/casual_check.gd [-- --matches=30]
+## It also prints how many of the bot's basic attacks (normals started from neutral) touched the opponent at all.
+##   godot --headless --path godot -s res://tools/casual_check.gd [-- --matches=30 --step-in=30]
+## --step-in=N tries another step-in distance (FighterSim.STEP_IN_MAX); 0 = no step-in.
 extends SceneTree
 
 
@@ -57,8 +59,15 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--matches="):
 			matches = int(a.get_slice("=", 1))
+		elif a == "--step-always":
+			FighterSim.step_in_only_reaching = false
+		elif a.begins_with("--step-in="):
+			FighterSim.step_in_max = float(a.get_slice("=", 1))
 	var ids := CharacterDB.selectable_ids(false)
-	print("casual bot (simple controls) vs CPU, %d matches per row, human win %%:" % matches)
+	print("casual bot (simple controls) vs CPU, %d matches per row, step-in %d px, human win %%:" % [matches,
+		int(FighterSim.step_in_max)])
+	var basics := 0
+	var missed := 0
 	for adaptive in [false, true]:
 		for skill: float in [-1.0, 0.0, 1.0, 2.0]:
 			var wins := 0
@@ -72,8 +81,21 @@ func _init() -> void:
 				m.adaptive_cpu = adaptive
 				var bot := CasualBot.new(m.f1, m.f2, 50 + n)
 				var guard := 0
+				var tracked: AttackData = null
+				var touched := false
 				while not m.match_over or m.phase != MatchSim.Phase.MATCH_OVER:
 					m.step(bot.next())
+					# basic-attack bookkeeping: a normal started from neutral, did it touch (hit/block/armor)?
+					if tracked != null and m.f1.current_attack != tracked:
+						basics += 1
+						if not touched: missed += 1
+						tracked = null
+					if tracked == null and m.f1.current_attack != null and m.f1.chain_used.size() == 1 \
+							and m.f1.current_attack.move_type == FT.MoveType.NORMAL and m.f1.is_grounded:
+						tracked = m.f1.current_attack
+						touched = false
+					if tracked != null and m.f1.has_hit_opponent:
+						touched = true
 					guard += 1
 					if guard > 60 * 60 * 6:
 						break
@@ -82,4 +104,5 @@ func _init() -> void:
 			print("  skill %5.1f (%s)  adaptive %-5s  human wins %3d %%  draws %d" % [skill,
 				AIController.new(CharacterDB.get_character(ids[0]), skill, 1).difficulty_name, str(adaptive),
 				roundi(100.0 * wins / matches), draws])
+	print("basic attacks that missed: %d of %d (%d %%)" % [missed, basics, roundi(100.0 * missed / maxi(1, basics))])
 	quit()

@@ -109,3 +109,7 @@ skill, with the adaptive CPU off and on, and prints the human win rate. Target: 
 beat it. D4 target: a masher must not beat HARD (skill 2). Before D4 it won 73 %, because the CPU never
 turned its own hits into combos; now 53 % (coin flip; 83 % with the adaptive CPU, which eases off once it wins
 rounds). MEDIUM and below: the masher wins 90–100 %.
+It also prints how many of the bot's basic attacks missed. `--step-in=N` tries another step-in distance (0 = off),
+`--step-always` steps even when the step can't reach (2026-12-15, 24 matches: off 96 % missed and HARD 50 %;
+always-step 34 % missed but HARD 63 %; the shipped "only if it reaches" 79 % missed, since the bot mashes from up to
+130 px, and HARD 54 %).

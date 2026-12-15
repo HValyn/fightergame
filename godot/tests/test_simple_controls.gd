@@ -151,3 +151,32 @@ func test_hamza_air_dash_by_double_tap() -> void:
 	for inp: String in ["right", "", "right"]:
 		m.step(I(inp))
 	check(m.f1.air_dash_used, "no air dash")
+
+## Step-in (FighterSim.STEP_IN_MAX): a basic attack that falls just short steps in and connects.
+func _tap_attack_at(id: String, extra_gap: float, p1_simple := true) -> MatchSim:
+	var a := ch(id).find_attack(ch(id).auto_combo[0])
+	var reach := ch(id).width / 2.0 - 5.0 + a.hitbox_x + a.hitbox_w
+	var body := ch("ryokan").width / 2.0 - 5.0
+	var m := _fight(id, "ryokan", 400.0, 400.0 + reach + body + extra_gap)
+	m.f1.simple_controls = p1_simple
+	m.step(I("punch"))
+	for k in 40:
+		m.step()
+	return m
+
+func test_short_basic_attack_steps_in_and_hits() -> void:
+	for id: String in SIX:
+		var m := _tap_attack_at(id, 15.0)
+		check(m.f2.health < m.f2.max_health, "%s: a jab 15 px short should step in and hit" % id)
+
+func test_step_in_only_when_it_reaches() -> void:
+	for id: String in SIX:
+		var m := _tap_attack_at(id, FighterSim.STEP_IN_MAX + 20.0)
+		eq(m.f1.pos_x, 400.0, "%s: out of step-in range the attack stays put" % id)
+		eq(m.f2.health, m.f2.max_health)
+
+func test_no_step_in_between_cpus() -> void:
+	# classic controls on both sides (CPU vs CPU, the balance table): no step-in
+	var m := _tap_attack_at("hamza", 15.0, false)
+	eq(m.f1.pos_x, 400.0)
+	eq(m.f2.health, m.f2.max_health)

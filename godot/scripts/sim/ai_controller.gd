@@ -65,6 +65,7 @@ var _facing_right := true
 var _resolver: MoveResolver = null
 var _no_motion := MotionDetector.new()
 var meter := 0                        # my super meter, refreshed every think()
+var _step_in := 0                     # px my basic attacks step in (FighterSim step-in: on against a player)
 ## The enemy projectile being dealt with, identified by the frame it was spawned (-1 = none), and what was decided
 ## for it (decided once per projectile, like block_decision): 0 = let it hit, 1 = block, 2 = jump over.
 var _threat_spawn := -1
@@ -126,6 +127,7 @@ static func _repeat(item: Array, n: int) -> Array:
 func think(me: FighterSim, opp: FighterSim, frame: int, projectiles: Array[ProjectileSim] = []) -> InputFrame:
 	meter = me.super_meter
 	_facing_right = me.facing_right
+	_step_in = int(FighterSim.step_in_max) if (me.simple_controls or opp.simple_controls) else 0
 	var dodge := _handle_projectile(me, frame, projectiles)
 	if dodge:
 		think_timer -= 1
@@ -358,11 +360,11 @@ func _attack_input(distance: int) -> InputFrame:
 	return InputFrame.parse("kick")
 
 
-## How far (centre to centre, px) my plain punch reaches: a weapon fighter pokes from mid range.
+## How far (centre to centre, px) my plain punch reaches, step-in included: a weapon fighter pokes from mid range.
 func _punch_reach() -> int:
 	for a: AttackData in character.normals:
 		if a.button == "punch" and a.height == FT.Height.MID and not a.heavy:
-			return character.width / 2 - 5 + a.hitbox_w + a.hitbox_x
+			return character.width / 2 - 5 + a.hitbox_w + a.hitbox_x + _step_in
 	return 0
 
 

@@ -75,6 +75,9 @@ Don't trust their claims about the code without checking (Gemini's frame-data in
   SPECIAL + direction picks a special by its `"simple"` key, SUPER (`super_btn`), double-tap = dash. The CPU, tests
   and tools keep the classic inputs (motions); both reach the same moves. Auto combos must be *measured* to connect
   (`tests/test_simple_controls.gd`). Tools that script a human side must set `simple_controls = false`.
+- Step-in (2026-12-15): a basic attack from neutral that falls short by ≤ `STEP_IN_MAX` steps in during startup.
+  Only when a `simple_controls` fighter is in the match (both sides get it, so CPU vs CPU/balance are untouched),
+  not vs a reeling opponent (jab infinites), not when the step can't reach. `casual_check --step-in=N` measures.
 - Parry (Mahnaz): a stance move with the `parry` property; a melee/projectile hit during its active frames does
   nothing, and melee starts its `counter` move (in the character's `extras` list). Throws beat it.
 - Adaptive CPU: `AIController.skill` is a float (-1 BEGINNER .. 3 BRUTAL); `MatchSim.adaptive_cpu` moves it
