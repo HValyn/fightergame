@@ -1,174 +1,244 @@
-# Story mode: six heroes, six journeys (draft 2026-12-15, for the user and family to review)
+# Story mode: "The Grand Mela" (draft 2, 2026-12-15, for the user and family to review)
 
-The user's direction: **they are not rivals; each is the hero of their own story.** Nothing here is built yet. Story
-mode is the "journey" in `docs/RELEASE_PLAN.md` Phase 3: the fighter walks right through screens, text boxes pop up,
-someone steps in, a normal 1v1 fight, then walk on.
+**User's decisions (2026-12-15):** story mode **replaces the arcade ladder**. The six are not rivals, each is the
+hero of their own story, but they fight each other **because of one villain**. Every story: fights 1–5 against the
+other five heroes, then **the Champion** (a bonus fight framed as saving a friend), then **the Boss**. Story dialogue
+before each fight. The stories are **interwoven**: the same events, seen from each hero's side.
 
-## The idea in one line
-Six ordinary people each fight for something small and real in their own town, and the game's name says how the
-heroes meet: **nok jhok**, the playful squabble between people who end up friends.
+Nothing is built yet. Draft 1 (six separate villains, side-scrolling walks) is in git history.
 
-## Rules for every story
-1. **Heroes never hate each other.** When two heroes fight, it is nok jhok: a mix-up, a test of nerve or a friendly
-   challenge. It ends with a laugh and a handshake, and the guest then helps.
-2. **The villains are greedy or careless people, never a group.** No villain stands for an ethnicity, sect, province,
-   religion, party, army or police. No real people, no real companies, no terrorism, no politics.
-3. **Nobody dies, nobody is hurt badly.** A beaten villain gives up and gets handed over, or changes their ways.
-4. **The cause is something worth protecting:** a sky, a pit of clay, a dojo, a bike, a squash court, a beach.
-   Each story ends in that fighter's ending (`godot/data/endings/`); those already end on exactly these things.
-5. Family-friendly, modest, warm, a little funny. Families back their daughters; the women need no permission
-   scene.
+## The villain and his champion
+**Seth Jalal** ("Jalal Sahib" on his own TV channel). A smiling tycoon who owns a little of everything: a string
+factory, a builder, a finance company, a fight show, a seafood company, and the country's biggest TV channel. He
+has organised **the Grand Mela**, a televised fighting tournament that tours the country, and he needs six famous,
+honest local heroes in it because honest heroes are good for ratings. He gets them the way he gets everything: he
+finds what each one loves and holds it hostage.
+- Fights with: a gold-topped cane, a camera drone that blinds with a flash, and a lot of talking. Faster than he looks.
+- Design: neat, expensive and covered (waistcoat over kameez, shawl, sunglasses), silver hair, never sweats.
 
-## Three friendships
-Each hero is the guest in exactly one other story, so the six make three pairs of friends. The pairs share a
-region and something in common:
+**Pahar, "the Mountain"** (his champion). A huge, quiet hired fighter, bigger than Bashir, who has never lost
+and has never been asked why he fights. He carries a **gurz** (a champion's mace) and the mela's champion sash.
+In every story he is the bonus fight: he has the hero's friend down, and the hero steps in. Beaten, he lays the
+gurz down and walks away from Jalal for good (in the epilogue he is training at Bashir's akhara).
+- Fights with: the gurz, armour on everything, a ground-shaking slam. Slow.
 
-| Pair | Why they click | Hero's story | Guest |
-|---|---|---|---|
-| **Hamza & Bashir** (Punjab) | the city kid and the village giant; both keep an old Punjabi tradition alive | Hamza's | Bashir |
-| | | Bashir's | Hamza |
-| **Sana & Mahnaz** (the coast) | both live by the sea road; one is all speed, the other all calm | Sana's | Mahnaz |
-| | | Mahnaz's | Sana |
-| **Ali & Palwasha** (the mountains) | two teachers at heart; the discipline of the dojo and of the court | Ali's | Palwasha |
-| | | Palwasha's | Ali |
+**Rule kept from draft 1:** Jalal is one greedy man, not a group: no province, sect, party, army or police is the
+villain, and none of his businesses is a real company.
 
-**Epilogue (after all six are finished):** spring, Basant on a Lahore rooftop. All six together, no fight: kites,
-food, the three friendships meeting each other. One still picture and a few lines. That is the "everyone is a hero"
-moment, and a reason to finish all six.
-
-## How each story plays (about 10–15 minutes)
-Five stops, the same shape for everyone so it's easy to build and to learn:
-
-| Stop | What happens | Fight |
+## What Jalal holds over each hero (why they enter)
+| Hero | What Jalal has | His promise |
 |---|---|---|
-| 1. Home | who they are and what goes wrong | a gauntlet of 2 weak goons (warm-up) |
-| 2. On the trail | following the trouble across town | a local tough (1 fight) |
-| 3. Nok jhok | the guest hero, a mix-up | the guest hero (a real fight, the guest gives up laughing) |
-| 4. The hideout | the guest helps them get in | a gauntlet of 3 goons |
-| 5. The boss | the person behind it | the boss |
+| **Hamza** (Lahore) | His factory makes the glass-coated kite string that keeps Basant banned | "Win, and I'll shut the factory. Basant comes back." |
+| **Bashir** (Gujranwala) | Jalal Builders hold the akhara's land papers; a marriage hall is planned | "Win, and the papers are yours." |
+| **Ali** (Quetta) | His best student Zara signed a contract with Jalal's fight show | "Win, and her contract is torn up." |
+| **Sana** (Karachi) | Jalal Finance repossessed her bike, and a hundred other riders', on a technicality | "Win, and every bike goes back." |
+| **Palwasha** (Peshawar) | Her old club's stolen trophies are in his private collection; one of them **is** the mela trophy | "Win, and you can carry it home." |
+| **Mahnaz** (Gwadar) | His trawler fishes the bay at night and dumps nets on the turtle beach | "Win, and the trawler leaves." |
 
-Then the ending panels. Losing a fight = retry that fight (no game over: casual audience).
+Each hero thinks they are the only one with a reason. Finding out that **everyone** has one is the story.
 
----
+## The tournament: one schedule for all six stories
+The mela is a round-robin: 5 rounds of 3 fights, everyone fights everyone once, touring the six heroes' cities.
+Because the schedule is shared, a fight in Hamza's story is the same fight in Bashir's, with the same words. Each
+of the 15 meetings is written **once** and shown in both stories.
 
-## Hamza: "The Clean Sky" (Lahore, the Walled City)
-**Hamza wants** Basant to come back safely. The kite festival was stopped years ago because of deadly string:
-dor coated with glass or metal that cuts riders' necks in the streets below.
-**What goes wrong:** the city is about to allow Basant again, and someone is secretly selling the deadly string
-again. One more accident and the sky closes for good.
-1. **Home (Lahore rooftop):** Hamza catches a kite with his pole and finds the string glittering with glass. Two
-   rooftop sellers run; he catches them. *"Who makes this?"*
-2. **On the trail (the old city's lanes):** a spool delivery leads to a sweet shop's back room. The heavy who
-   guards it fights him.
-3. **Nok jhok, Bashir:** Bashir is in Lahore to buy his akhara's turmeric and oil. He sees a skinny kid chasing a
-   man across rooftops and decides the kid is the thief. A fight on a roof; Bashir lifts Hamza off the ground,
-   Hamza tells him the truth upside down. Bashir laughs: *"Then why are we fighting? Show me the door."*
-4. **The hideout (a warehouse by the old walls):** Bashir lifts the shutter; Hamza fights through the workers
-   coating string in a vat of glass powder.
-5. **The boss: Seth Jalal, "Dor Wala":** a smooth businessman who made his money from deadly string and can't
-   stand losing it. He fights with a spool of his own glass string. Beaten, he's handed over with his stock.
-**Ending:** the existing one: plain cotton dor, the old kite-makers open their shops again, the yellow sky.
+| Round | Fights (stage) |
+|---|---|
+| 1 | **Hamza–Bashir** (Lahore rooftop), **Sana–Mahnaz** (Karachi street), **Ali–Palwasha** (Hanna Lake) |
+| 2 | Hamza–Ali (Karachi street), Bashir–Sana (Karachi street), Palwasha–Mahnaz (Gwadar coast) |
+| 3 | Hamza–Sana (Gwadar coast), Bashir–Palwasha (Gujranwala akhara), Ali–Mahnaz (Gwadar coast) |
+| 4 | Hamza–Palwasha (Peshawar bazaar), Bashir–Mahnaz (Gujranwala akhara), Ali–Sana (Peshawar bazaar) |
+| 5 | Hamza–Mahnaz (Hanna Lake), Bashir–Ali (Lahore rooftop), Palwasha–Sana (Karachi street) |
+| Finale | the Champion, then the Boss (Jalal's TV studio, a new stage) |
 
-## Bashir Pehlwan: "The Akhara's Clay" (a village near Gujranwala)
-**Bashir wants** his late ustad's akhara to live: the clay pit, the peepal tree, the boys who train at dawn.
-**What goes wrong:** a property developer has the land's papers and wants a marriage hall. The panchayat gives
-Bashir one chance: if the akhara can still put up a champion at the district dangal, the lease is renewed.
-His wrestlers have been scared off.
-1. **Home (Gujranwala akhara):** the developer's men arrive with measuring tape. Two of them try to push Bashir off
-   his own clay. They learn.
-2. **On the trail (mustard fields, the brick kiln):** his best young wrestler has stopped coming. Bashir finds him
-   working at the kiln to pay a debt to the developer's foreman, who doesn't want to let him go.
-3. **Nok jhok, Hamza:** Hamza turns up at the akhara wanting to learn kushti (Bashir told him to come, on that
-   rooftop). Bashir tests him in the clay; Hamza can't be caught and makes everyone laugh. He stays and helps
-   win the boys back.
-4. **The hideout (the developer's site office):** the boys come back with Hamza; Bashir walks through the hired
-   pehlwans the developer brought for the dangal.
-5. **The boss: Sher Afgan, the hired champion:** a huge, proud wrestler the developer paid to beat Bashir's akhara
-   at the dangal. A clean fight in the clay. When Sher Afgan loses, he bows to the akhara, and he trains there the
-   next year.
-**Ending:** the existing one: new bricks and roof, the boys and girls at dawn, Bashir under the peepal tree.
+Each fight is on one of the six home stages: the tour goes where the heroes live. Only the finale needs a new
+painting: Jalal's TV studio arena.
 
-## Ali Changezi: "The Thousand Lessons" (Quetta)
-**Ali wants** his students to be strong *and* good. His dojo teaches respect before kicks.
-**What goes wrong:** his best student, Zara, has quit to fight in a flashy underground fight club where the owner
-films kids getting hurt for views and pays them almost nothing. She won't listen to her parents.
-1. **Home (the dojo, Quetta):** two of the club's recruiters come to the dojo to poach more students. Ali shows
-   them the door, politely and then less politely.
-2. **On the trail (Hanna Lake):** a recruiter's van leads to the lake; the club's "coach" is training kids there
-   by shouting at them. Ali steps in.
-3. **Nok jhok, Palwasha:** Palwasha is in Quetta for a squash tournament and is out for a run at dawn by the lake.
-   She sees a grown man chasing a van and thinks he's the problem. A fight on the terrace; she's faster than he
-   expected; they both stop when they hear the same thing: the van's driver laughing at them. She knows where
-   the club is: her hotel is next to it.
-4. **The hideout (the club's warehouse):** the club's fighters, the fight in the ring with cameras on.
-5. **The boss: "Tiger" Durrani, the club owner,** a showman who fights dirty. After him, a sixth fight: **Zara
-   herself**, who doesn't want to go home. Ali beats her without hurting her, then bows to her. She bows back.
-**Ending:** the existing one: the dojo full, the waiting list, students bowing to him at the nationals.
+**How the story moves across the rounds** (every story passes through the same beats):
+- **Round 1, friends.** The three friend pairs meet first, by a mix-up, and become friends (Hamza & Bashir, Sana &
+  Mahnaz, Ali & Palwasha).
+- **Rounds 2–3, suspicion.** Honest fights between people who respect each other. Each finds out the other also
+  "has a deal" with Jalal, but nobody says what.
+- **Round 4, proof.** Palwasha recognises the mela trophy as her club's. Mahnaz sees the trawler's name on Jalal's
+  boat. Sana finds every bike's finance papers say Jalal. They pass it on.
+- **Round 5, decision.** They still fight (the rules are the rules, and they want to know who's best), but they
+  agree: whoever wins, nobody takes Jalal's deal alone.
+- **Finale.** Jalal says the winner gets **one** wish, not six. The six refuse. Pahar is sent in; the hero steps in
+  to save their friend. Then Jalal himself.
+- **Endings:** each hero's own ending (`godot/data/endings/`). Panel 1 changes from "lifts the mela trophy" to the
+  finale's last moment; panels 2–4 stay.
+- **Epilogue** (after all six stories): Basant on a Lahore rooftop, all six and Pahar. Each of them is sure they
+  were the one who saved their friend from Pahar. Nok jhok to the end.
 
-## Sana: "Full Throttle" (Karachi)
-**Sana wants** to keep her bike. She rides deliveries to pay it off and teaches kicks on Sundays.
-**What goes wrong:** a gang snatches delivery riders' bikes all over the city, hers included, the day before her
-last instalment. No bike, no work; for the riders who lost theirs, no rent.
-1. **Home (Karachi street):** the snatch, in front of her. She chases on foot and catches two of the gang's
-   spotters.
-2. **On the trail (Saddar, Empress Market):** the spotters' phone leads to a man who repaints stolen bikes in a
-   market lane. He's quicker than he looks.
-3. **Nok jhok, Mahnaz:** Mahnaz is in Karachi for a university exam and has just bought a second-hand bike,
-   which is Sana's, repainted. Sana says "that's my bike", Mahnaz says "I have a receipt". They fight on the sea
-   road, then compare the receipt with Sana's papers and find the seller's address.
-4. **The hideout (a chop-shop by the harbour):** Mahnaz on the back of the bike; the gang taking bikes apart.
-5. **The boss: Spanner,** who runs the gang from a garage full of bikes, fights with a tyre iron and a lot of
-   noise. Beaten, every bike goes back to its rider, Mahnaz's money too.
-**Ending:** the existing one: the bike paid off, her mother on the back, twenty women riding Sea View at sunset.
+## The dialogue
 
-## Palwasha: "Back Wall" (Peshawar)
-**Palwasha wants** the old club where she learned the game to stay open for the girls who train there now.
-**What goes wrong:** the club's trophy cabinet, the history of Peshawar squash, is stolen the week before the girls'
-first tournament. Without the trophies the club's patrons want to sell the building.
-1. **Home (the old club, then Qissa Khwani):** the window is broken at dawn. Two thieves with a sack still in the
-   bazaar; she catches them and finds only a few trophies.
-2. **On the trail (Qissa Khwani at night, Namak Mandi):** the rest went to a fence who melts metal behind a
-   copper shop. He fights her with a ladle.
-3. **Nok jhok, Ali:** Ali is in Peshawar to referee a karate championship and has bought an old trophy in a shop
-   as a gift for his dojo. It's from her club. She says "that's ours", he says "I paid for it". They fight in the
-   street until the crowd starts cheering; then he gives it back and comes along.
-4. **The hideout (an antiques warehouse):** Ali keeps the door; she fights through the dealer's men.
-5. **The boss: Mr. Rashid of Rashid Antiques,** a polite collector who steals history to sell abroad. He fights
-   with a walking stick and old fencing. Every trophy goes home.
-**Ending:** the existing one: the club replastered, thirty girls at dawn, match point off the back wall.
+Format: who speaks, then the line. Before each fight; one line after it from the loser (the story shows the
+loser's line for whichever side lost, so both are written). Kept short: 2–4 lines before, 1 after.
 
-## Mahnaz: "Turn the Tide" (Gwadar)
-**Mahnaz wants** the bay to stay alive: the fish for the fishermen, the turtles on the nesting beach.
-**What goes wrong:** a trawler crew is fishing illegally close to shore at night and dumping its torn nets, which
-trap turtles and wreck the small boats' catch.
-1. **Home (Gwadar coast):** a turtle tangled in a ghost net. Two of the crew come to take the net back to hide it;
-   she won't let them.
-2. **On the trail (the fish harbour):** the crew's catch is being sold quietly at dawn; the buyer's muscle doesn't
-   want her asking questions.
-3. **Nok jhok, Sana:** Sana has ridden down the coast road to visit Mahnaz (they met in Karachi). It's night,
-   Mahnaz is waiting on the turtle beach for the trawler's boat, a rider comes roaring onto the sand with the
-   lights off, and Mahnaz takes her for one of the crew. A short fight, then they both duck as the real boat comes in.
-4. **The hideout (on the trawler's deck):** they get on board from a fishing boat; Mahnaz fights the crew.
-5. **The boss: Captain Dawood,** the trawler's captain, who knows the sea as well as she does and fights with a
-   boat hook. Beaten, he steers the trawler back to port himself, and the fishermen are waiting.
-**Ending:** the existing one: nets hauled out, children guarding the nests, a dive beside a green turtle.
+### Intros (one per story, before fight 1)
+- **Hamza:** *(a rooftop, a kite falls with glittering string)* HAMZA: "Glass again. Somebody's still making it."
+  / TV: "Jalal Sahib's Grand Mela! Six heroes, one prize!" / JALAL *(on the phone)*: "Win my mela, Hamza, and I'll
+  close the factory myself. Lose, and the sky stays shut."
+- **Bashir:** *(the akhara, men with measuring tape)* BASHIR: "This clay was my ustad's." / JALAL: "And the papers
+  are mine. Win the mela, Pehlwan, and I'll give them to you. A gift."
+- **Ali:** *(the dojo, an empty mat)* ALI: "Zara hasn't come for three weeks." / JALAL *(on TV, Zara in the ring
+  behind him)*: "She's a star now, Ustad. Win my mela and you can have her contract. Tear it up yourself."
+- **Sana:** *(a tow truck takes her bike)* SANA: "One payment left! ONE!" / JALAL *(a voice message)*: "Fine
+  print, beti. Win my mela and every rider in Karachi gets their bike back."
+- **Palwasha:** *(the club, an empty trophy cabinet)* PALWASHA: "Forty years of trophies. Gone in a night." / *(on
+  TV, Jalal lifts the mela trophy)* PALWASHA: "...That's ours." / JALAL: "Win it, then."
+- **Mahnaz:** *(the turtle beach at dawn, a turtle in a net)* MAHNAZ: "Easy. Easy, little one." *(a trawler on the
+  horizon, JALAL SEAFOODS on its side)* / JALAL: "Win my mela and the boat goes elsewhere. Your turtles' choice."
 
----
+### Round 1: the friend pairs (a mix-up each)
+**Hamza – Bashir** (Lahore rooftop)
+- BASHIR: "You! The skinny one with the stick. They said a thief runs on these roofs."
+- HAMZA: "Chacha, I'm in the mela. Same as you."
+- BASHIR: "Then show me what Lahore feeds its boys."
+- *After.* Bashir lost: "Ha! You don't stand still long enough to be caught. Come to my akhara. I'll fix that." /
+  Hamza lost: "Okay, okay! Put me down! ...Teach me that lift?"
+
+**Sana – Mahnaz** (Karachi street)
+- SANA: "Nice bike. Funny thing, it looks like mine. Repainted."
+- MAHNAZ: "I bought it yesterday. I have a receipt."
+- SANA: "And I have the dent from the day I hit a goat. Left side. Look."
+- *After.* Mahnaz lost: "...There's a dent. Keep it, and give me a lift to the exam hall?" / Sana lost: "Fine, ride
+  it. But we're finding who sold it to you. Together."
+
+**Ali – Palwasha** (Hanna Lake)
+- PALWASHA: "You were following a van at dawn. Kids inside. Explain."
+- ALI: "That van belongs to the fight show that took my student. I was following it."
+- PALWASHA: "Everyone says that. Show me."
+- *After.* Palwasha lost: "You fight like a teacher. Fine. My hotel is next to their gym; I'll watch the van." /
+  Ali lost: "You fight like a teacher too. Watch the van with me?"
+
+### Round 2
+**Hamza – Ali** (Karachi street)
+- HAMZA: "Sensei! Big fan. Can I win anyway?"
+- ALI: "Bow first. Then you may try."
+- *After.* Hamza lost: "You're so calm it's annoying." / Ali lost: "Too fast. Who taught you?" HAMZA: "Rooftops."
+
+**Bashir – Sana** (Karachi street)
+- SANA: "Pehlwan-ji, you're on my delivery route."
+- BASHIR: "Then deliver yourself to the clay, beti."
+- *After.* Bashir lost: "Like fighting a mosquito with a motorbike." / Sana lost: "Okay, you're a wall. A nice wall."
+
+**Palwasha – Mahnaz** (Gwadar coast)
+- MAHNAZ: "You keep looking at the trophy on the TV."
+- PALWASHA: "It looks like one I used to polish. You keep looking at the sea."
+- MAHNAZ: "There's a boat out there I don't like."
+- *After.* Either: "After the mela, we talk. Properly."
+
+### Round 3
+**Hamza – Sana** (Gwadar coast)
+- SANA: "Lahori. My rider friend got cut by kite string once. Glass string."
+- HAMZA: "That's why I'm here. The factory that makes it, the man who owns it is..."
+- SANA: "...Don't tell me. Fight first."
+- *After.* Either: "Jalal. It's Jalal, isn't it." / "Everything is Jalal."
+
+**Bashir – Palwasha** (Gujranwala akhara)
+- PALWASHA: "Your akhara is beautiful. Why is there a builder's sign on it?"
+- BASHIR: "Why is your face sad when the trophy is on TV?"
+- PALWASHA: "...Fight."
+- *After.* Bashir lost: "Strong arms. Strong heart. Your trophy, it's yours, isn't it?" / Palwasha lost: "You never
+  flinch. I need some of that."
+
+**Ali – Mahnaz** (Gwadar coast)
+- MAHNAZ: "You don't attack until I move."
+- ALI: "Neither do you."
+- MAHNAZ: "Then this will be a long fight."
+- *After.* Either: "Your student. Zara. She's on Jalal's show." / "And your turtles are on Jalal's nets."
+
+### Round 4
+**Hamza – Palwasha** (Peshawar bazaar)
+- PALWASHA: "Hamza. I need you to see something. That trophy has our club's crest under the gold paint."
+- HAMZA: "Then he's buying us with our own things."
+- PALWASHA: "Fight me first. I need to hit something."
+- *After.* Either: "Tell the others. All of them."
+
+**Bashir – Mahnaz** (Gujranwala akhara)
+- MAHNAZ: "The trawler has a name painted over. Under it: Jalal Seafoods."
+- BASHIR: "And my land papers say Jalal Builders. Hm."
+- BASHIR: "We'll fight. Then we'll talk to the others."
+- *After.* Either: "Six of us. One Jalal."
+
+**Ali – Sana** (Peshawar bazaar)
+- SANA: "Every repossessed bike in Karachi. The finance company is Jalal Finance."
+- ALI: "Zara's contract is Jalal Sports."
+- SANA: "So we're all fighting for the same man."
+- ALI: "No. We're fighting each other. For our own people. Let's do it properly."
+- *After.* Either: "After the final, nobody takes his deal alone."
+
+### Round 5
+**Hamza – Mahnaz** (Hanna Lake)
+- HAMZA: "Last round. Whoever wins the mela..."
+- MAHNAZ: "...asks for all six. Not one."
+- *After.* Either: "Deal."
+
+**Bashir – Ali** (Lahore rooftop)
+- ALI: "Pehlwan-ji. The calm before."
+- BASHIR: "Ustad-ji. Let's give them a good last show."
+- *After.* Either: (they bow to each other; no words)
+
+**Palwasha – Sana** (Karachi street)
+- SANA: "If you win, you ask for my bikes too?"
+- PALWASHA: "Every bike. Every trophy. Every turtle."
+- *After.* Either: "Good game."
+
+### Finale: the Champion (fight 6, different for each hero: saving the friend)
+Jalal, on stage: "Congratulations! The winner gets... one wish. One. Choose carefully." The six say no.
+"Pahar."
+- **Hamza** saves **Bashir:** Pahar has Bashir on his knees. HAMZA: "Oi, Mountain! Over here! ...Bigger up close."
+- **Bashir** saves **Hamza:** Pahar has Hamza by the collar. BASHIR: "Put the boy down. Fight a pehlwan."
+- **Sana** saves **Mahnaz:** Pahar brings the gurz down at Mahnaz. SANA *(sliding in)*: "Excuse me. Delivery."
+- **Mahnaz** saves **Sana:** Sana is down. MAHNAZ: "Breathe, Sana. My turn."
+- **Ali** saves **Palwasha:** ALI: "Palwasha, step back. He's slow. I'm not in a hurry."
+- **Palwasha** saves **Ali:** PALWASHA: "Sensei, rest. I'll keep him running."
+- *After* (all stories): PAHAR *(lays the gurz down)*: "...Nobody ever stood up for me like that." He walks off
+  the stage.
+
+### Finale: the Boss (fight 7)
+JALAL: "Fine. I'll do it myself. I always do." *(he takes off his shawl)* Then one line for the hero:
+- HAMZA: "This is for every rider your string ever cut."
+- BASHIR: "My ustad said: never fight angry. Today, I'm not angry. I'm sure."
+- ALI: "I'll teach you one lesson. Free."
+- SANA: "You repossessed the wrong girl's bike."
+- PALWASHA: "Patience, then all at once. Like a rally."
+- MAHNAZ: "The tide always turns, Jalal Sahib."
+- *After.* JALAL *(on his knees, the cameras still live)*: "...Turn them off. TURN THEM OFF!" The whole country has
+  seen it. Then the hero's ending.
+
+### Endings: new first panel (panels 2–4 unchanged)
+- Hamza: the factory doors chained shut, the glass string burning in a barrel, Hamza on the roof as the city
+  announces Basant is back.
+- Bashir: Bashir tears the land papers in half in the clay, the boys cheering on the akhara wall.
+- Ali: Zara rips up her contract herself, then bows to Ali.
+- Sana: a hundred riders roll out of Jalal's lot, horns going, Sana in front.
+- Palwasha: Palwasha scrapes the gold paint off the trophy and her club's crest shines through.
+- Mahnaz: the trawler sails out of the bay at dawn, the fishermen's boats watching.
+
+### Epilogue (after all six)
+Spring, a Lahore rooftop, a sky full of yellow kites on cotton string. All six, and Pahar learning to fly a kite.
+- BASHIR: "Of course, it was me who saved the boy from the Mountain."
+- HAMZA: "You were on your knees, chacha!"
+- SANA & MAHNAZ: "We saved each other." / "No, I saved you."
+- ALI & PALWASHA *(at the same time)*: "I did."
+- PAHAR: "...You all hit very hard."
 
 ## What this needs (production list)
-- **New fighters for the villains:** six bosses (Seth Jalal, Sher Afgan, Tiger Durrani + Zara, Spanner,
-  Mr. Rashid, Captain Dawood) and about **three shared goon types** (street goon, worker/heavy, guard) that each
-  story dresses up with its own name. Made with the same pipeline as the six (reference, parts sheet, cut, rig).
-  Goons get a simple shared moveset; bosses get a small own one.
-- **Screens:** each story walks through two or three places. The six home stages exist; the rest are new
-  paintings (about two per story, twelve in all), same prompt rules as the stage prompts.
-- **Writing:** the text boxes for each stop (about 10–15 lines per story), in English first; Urdu later.
-- **The endings:** keep the four panels, but the first panel's "mela trophy and prize" becomes the story's last
-  moment (the sky is clean, the lease renewed, Zara bows...). That means new pictures for panel 1 only.
-- **The epilogue picture:** all six on a Lahore rooftop at Basant.
+- **Two new fighters:** Jalal and Pahar (reference, parts sheet, cut, rig; Pahar holds the gurz as a weapon). Small
+  movesets of their own. Not playable (maybe Pahar unlocks after the epilogue).
+- **One new stage:** Jalal's TV studio arena (lights, cameras, a crowd in the dark, his name in lights without
+  readable words).
+- **Story player** (replaces the arcade ladder in `scripts/view/arcade_run.gd`): the 7 fights of a story with the
+  dialogue on the VS screen, the stage from the schedule, retry on a loss (no game over), the ending, and the
+  epilogue once all six are done (saved in the save file).
+- **Data:** `godot/data/story/` (the schedule, the 15 meetings, 6 intros, 6 champion and 6 boss lines, the epilogue).
+- **Pictures:** 6 new first ending panels, 1 epilogue picture, 6 intro pictures (optional; a portrait and the
+  stage can stand in).
+- English first; Urdu later.
 
 ## Open questions for the user
-1. Do the six stories and the three friendships feel right? Anything that a Pakistani family would find off?
-2. Bosses: six new villains (more art) or fewer (e.g., three bosses, each used in two stories)?
-3. Should story mode replace the arcade ladder, or sit beside it (arcade stays for quick play)?
-4. Is the epilogue (all six at Basant) the right finale?
+1. Names: Seth Jalal and Pahar, are they right? (Any real person with those names who'd be a problem?)
+2. Does anything in the dialogue read wrong for a Pakistani family?
+3. Pahar unlockable as a seventh playable fighter after the epilogue, yes or no?
