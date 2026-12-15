@@ -1,0 +1,14 @@
+{
+ "id": "squash_racquet",
+ "name": "Squash racquet",
+ "px": 4.0,
+ "front": 36.0,
+ "back": 6.5,
+ "grip": [
+  25.5,
+  26.0
+ ],
+ "along_hand": 0.45,
+ "rest_angle": 0,
+ "hold": {}
+}

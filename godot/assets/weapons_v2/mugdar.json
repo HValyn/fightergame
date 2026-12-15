@@ -1,0 +1,14 @@
+{
+ "id": "mugdar",
+ "name": "Mugdar",
+ "px": 4.0,
+ "front": 52.0,
+ "back": 10.0,
+ "grip": [
+  36.0,
+  40.0
+ ],
+ "along_hand": 0.5,
+ "rest_angle": -90,
+ "hold": {}
+}

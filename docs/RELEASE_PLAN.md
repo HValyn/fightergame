@@ -162,9 +162,10 @@ art has beaten it side by side. How-to: `docs/REDO_PLAN.md`, "Version 2".
       (`rig_raw/v2/<id>/reference.png`).
 - [x] User: round 2, the parts sheets.
 - [x] Claude: cut, label, pivot, build (14 key poses per fighter checked by eye).
-- [ ] User: round 3, the five weapon pictures (not needed for the old/new test: the old pole and racquet are used).
+- [x] User: round 3, the five weapon pictures (2026-12-15).
 - [ ] Test old against new on the phone. **The user picks; if the old art wins, it ships.**
-- [ ] Then: moves for the new weapons (mugdar, bat, oar), portraits, endings to match.
+- [x] Moves for the new weapons (mugdar, bat, oar): 2026-12-15, `docs/WEAPONS.md`.
+- [ ] Portraits and endings to match the new art (after the friends' verdict).
 - [x] Step-in (user said yes 2026-12-15): a basic attack that falls up to 30 px short steps in during its startup
       (`FighterSim.STEP_IN_MAX`). Only in matches with a player (CPU vs CPU and the balance table are unchanged), the
       CPU gets it too against a player and spaces for it, never against a reeling opponent (that made jab infinites),

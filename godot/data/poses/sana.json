@@ -1,5 +1,5 @@
 {
- "_doc": "Sana's overrides of the shared poses.json. Taekwondo: chambered knee before every kick, high roundhouse leaning back, axe kick (leg straight up, then chopped down), Throttle Slide on her back under highs, Kick Start = vertical rising kick, Sky Axe = the axe kick in the air, Full Throttle = flying side kick. Intro: leg stretch; victory: fist up, helmet on the hip.",
+ "_doc": "Sana's overrides of the shared poses.json. Taekwondo: chambered knee before every kick, high roundhouse leaning back, axe kick (leg straight up, then chopped down), Throttle Slide on her back under highs, Kick Start = vertical rising kick, Sky Axe = the axe kick in the air, Full Throttle = flying side kick. Intro: leg stretch; victory: fist up, helmet on the hip. Bat (tape-ball cricket bat, assets/weapons[_v2]/bat.json): it rests on her shoulder (no pole_aim: it follows the near hand); her punches are bat strikes, two-handed (far_grip) like a batter: a short jab with the blade, a low sweep and a full cover drive.",
  "poses": {
   "chamber": {
    "chest": -6,
@@ -255,6 +255,83 @@
    "near_shin": -10,
    "far_thigh": -12,
    "far_shin": -6
+  },
+  "bat_jab_startup": {
+   "chest": -6,
+   "near_upper_arm": 30,
+   "near_forearm": 70,
+   "pole_aim": 40,
+   "far_grip": 10,
+   "near_thigh": 12,
+   "near_shin": -16,
+   "far_thigh": -10,
+   "far_shin": -12
+  },
+  "bat_jab_active": {
+   "chest": 16,
+   "head": -8,
+   "near_upper_arm": 84,
+   "near_forearm": 6,
+   "pole_aim": 6,
+   "far_grip": 10,
+   "near_thigh": 30,
+   "near_shin": -24,
+   "far_thigh": -22,
+   "far_shin": -10
+  },
+  "bat_low_startup": {
+   "chest": 8,
+   "near_upper_arm": 40,
+   "near_forearm": 60,
+   "pole_aim": 50,
+   "far_grip": 10
+  },
+  "bat_low_active": {
+   "chest": 36,
+   "head": -10,
+   "near_upper_arm": 58,
+   "near_forearm": 0,
+   "pole_aim": -38,
+   "far_grip": 10
+  },
+  "drive_startup": {
+   "root_angle": -6,
+   "chest": -22,
+   "head": 2,
+   "near_upper_arm": 140,
+   "near_forearm": 40,
+   "pole_aim": 150,
+   "far_grip": 10,
+   "near_thigh": 16,
+   "near_shin": -24,
+   "far_thigh": -12,
+   "far_shin": -18
+  },
+  "drive_active": {
+   "root_angle": 8,
+   "chest": 30,
+   "head": -14,
+   "near_upper_arm": 90,
+   "near_forearm": 2,
+   "pole_aim": 2,
+   "far_grip": 10,
+   "near_thigh": 44,
+   "near_shin": -38,
+   "far_thigh": -32,
+   "far_shin": -8
+  },
+  "drive_follow": {
+   "root_angle": 6,
+   "chest": 24,
+   "head": -10,
+   "near_upper_arm": 120,
+   "near_forearm": 20,
+   "pole_aim": 70,
+   "far_grip": 10,
+   "near_thigh": 40,
+   "near_shin": -34,
+   "far_thigh": -28,
+   "far_shin": -10
   }
  },
  "loops": {
@@ -309,6 +386,25 @@
   "attack:sana_super": {
    "startup": "flying_side_kick_startup",
    "active": "flying_side_kick"
+  },
+  "attack:sana_lp_high": {
+   "startup": "bat_jab_startup",
+   "active": "bat_jab_active"
+  },
+  "attack:sana_lp_low": {
+   "startup": "bat_low_startup",
+   "active": "bat_low_active",
+   "base": "crouch"
+  },
+  "attack:sana_hp_straight": {
+   "startup": "drive_startup",
+   "active": "drive_active",
+   "follow": "drive_follow"
+  }
+ },
+ "props": {
+  "strike": {
+   "punch": "bat"
   }
  }
 }

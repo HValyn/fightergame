@@ -34,8 +34,8 @@ look = "a Lahori kite-catcher's bamboo pole: long slim pale-brown bamboo with da
 [mugdar]
 name = "Mugdar"
 fighter = "bashir"
-front = 40
-back = 8
+front = 52
+back = 10
 along_hand = 0.5
 rest_angle = -90
 look = "a Punjabi wrestler's mugdar training club: one heavy solid wooden club, a short slim handle with a round knob at the bottom, swelling to a thick rounded barrel at the top, dark oiled wood, painted bands of truck-art flowers and peacock feathers around the barrel, dents and dried red clay, brass rings at the neck"

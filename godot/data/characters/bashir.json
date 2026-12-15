@@ -47,7 +47,7 @@
    "knockback_x": 2.5,
    "knockback_y": 0.0,
    "hitbox": {
-    "w": 50,
+    "w": 56,
     "h": 28,
     "x": 0,
     "y": 0
@@ -56,7 +56,8 @@
    "cancel_window": 6,
    "properties": [
     "chain_cancel",
-    "special_cancel"
+    "special_cancel",
+    "weapon"
    ],
    "heavy": false
   },
@@ -85,7 +86,8 @@
    "cancel_window": 6,
    "properties": [
     "chain_cancel",
-    "special_cancel"
+    "special_cancel",
+    "weapon"
    ],
    "heavy": false
   },
@@ -105,7 +107,7 @@
    "knockback_x": 5.0,
    "knockback_y": 0.0,
    "hitbox": {
-    "w": 60,
+    "w": 66,
     "h": 35,
     "x": 0,
     "y": 0
@@ -115,7 +117,8 @@
    "properties": [
     "armor",
     "special_cancel",
-    "super_cancel"
+    "super_cancel",
+    "weapon"
    ],
    "heavy": true
   },
@@ -144,7 +147,8 @@
    "cancel_window": 0,
    "properties": [
     "armor",
-    "launcher"
+    "launcher",
+    "weapon"
    ],
    "heavy": true
   },
@@ -421,5 +425,6 @@
     ]
    }
   }
- ]
+ ],
+ "weapon": "mugdar"
 }

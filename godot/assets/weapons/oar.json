@@ -1,0 +1,17 @@
+{
+ "id": "oar",
+ "name": "Gwadar oar",
+ "px": 4.0,
+ "front": 58.0,
+ "back": 24.0,
+ "grip": [
+  21.0,
+  96.0
+ ],
+ "along_hand": 0.5,
+ "rest_angle": -90,
+ "hold": {
+  "pole_aim": 28,
+  "far_grip": 48
+ }
+}

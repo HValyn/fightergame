@@ -1,0 +1,14 @@
+{
+ "id": "bat",
+ "name": "Tape-ball bat",
+ "px": 4.0,
+ "front": 44.0,
+ "back": 9.0,
+ "grip": [
+  18.5,
+  36.0
+ ],
+ "along_hand": 0.5,
+ "rest_angle": -90,
+ "hold": {}
+}

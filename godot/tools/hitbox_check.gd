@@ -1,6 +1,6 @@
 ## How well the rig's active attack poses line up with the sim's hitboxes (docs/RIG_PLAN.md step 5: "the active
 ## pose's limb should sit inside the hitbox").
-##   godot --headless --path godot -s res://tools/hitbox_check.gd
+##   godot --headless --path godot -s res://tools/hitbox_check.gd [-- --art=new] [--chars=bashir,sana]
 ## Prints, per rigged character and move, the striking limb's tip and its distance (world px) from the hitbox.
 extends SceneTree
 
@@ -12,7 +12,7 @@ static func limb_tip(rig: FighterRig, pose: Dictionary, button: String, at: Vect
 	# hand: its bone points down the fingers; foot: use the far edge of the foot texture (toes face +x)
 	var local := Vector2(0, rig.length[i])
 	if button == "kick" and rig.tex[i]:
-		var s := rig.tex[i].get_size()
+		var s := rig.tex_size[i]       # drawn size (a weapon texture is scaled to the rig)
 		local = rig.offset[i] + Vector2(s.x, s.y * 0.6)
 	var p := xf[i] * local
 	return at + Vector2(p.x * rig.scale * facing, p.y * rig.scale)
@@ -24,10 +24,16 @@ static func prop_points(rig: FighterRig, pose: Dictionary, part: String, at: Vec
 	if not rig.index.has(part):
 		return out
 	var i: int = rig.index[part]
+	if i == rig.weapon:
+		# a held weapon: grip to tip, exactly as the view places it (the swing smear uses the same ends)
+		var ends := rig.weapon_ends(pose, at, facing)
+		for k in 9:
+			out.append(ends[0].lerp(ends[1], k / 8.0))
+		return out
 	if rig.tex[i] == null:
 		return out
 	var xf := rig.pose_transforms(pose)
-	var s := rig.tex[i].get_size()
+	var s := rig.tex_size[i]       # drawn size (a weapon texture is scaled to the rig)
 	for k in 9:
 		var local := rig.offset[i] + Vector2(s.x * 0.5, s.y * k / 8.0)
 		var p := xf[i] * local
@@ -61,7 +67,7 @@ static func measure(char_id: String) -> Array:
 		# a held prop that does the hitting (data/poses/<rig>.json "props": {"strike": {"punch": "<part>"}}):
 		# the nearest point along the prop's length counts
 		var strike: Dictionary = RigPoses.library(rig.id)["props"].get("strike", {})
-		var past := 0.0       # how far the prop reaches beyond the hitbox's front edge (a weapon longer than its box)
+		var past := -INF      # how far the prop reaches beyond the hitbox's front edge (< 0: it stops short of it)
 		var prop := str(strike.get("attack:" + a.id, strike.get(a.button, "")))
 		if prop != "":
 			for q in prop_points(rig, pose, prop, at, 1):
@@ -71,14 +77,22 @@ static func measure(char_id: String) -> Array:
 					dist = d
 					tip = q
 		rows.append({"char": char_id, "rig": rig.id, "move": a.id, "rect": hb.to_rect(), "tip": tip, "dist": dist,
-			"past": past})
+			"past": past if prop != "" else 0.0, "prop": prop != ""})
 	return rows
 
 
 func _init() -> void:
+	var only: PackedStringArray = []
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--art="):
+			FighterRig.art = a.get_slice("=", 1)
+		elif a.begins_with("--chars="):
+			only = a.get_slice("=", 1).split(",")
 	for cid in CharacterDB.ids():
+		if not only.is_empty() and not only.has(cid):
+			continue
 		for r: Dictionary in measure(cid):
 			print("%-7s %-8s %-20s tip %-14s box %-30s off by %5.1f%s" % [r["char"], r["rig"], r["move"],
 				str(r["tip"].round()), str(r["rect"]), r["dist"],
-				("   prop reaches %.0f past the box" % r["past"]) if r["past"] > 0.5 else ""])
+				("   prop's far end %+.0f from the box's front" % r["past"]) if r["prop"] else ""])
 	quit()
