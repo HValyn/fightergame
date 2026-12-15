@@ -1,5 +1,7 @@
-## One arcade run: the player's fighter against FIGHTS CPU opponents in a row, each a little tougher, with free
-## continues, then the fighter's ending. Plain state, no nodes: main.gd asks it what the next match is.
+## One run: the player's fighter against CPU opponents in a row, each a little tougher, with free continues, then
+## the fighter's ending. Plain state, no nodes: main.gd asks it what the next match is.
+## Story mode (the main menu's STORY, 2026-12-15) = for_story(): the hero's seven story fights (Story). The plain
+## arcade ladder (FIGHTS shuffled opponents) is kept for heroes without a story and the tests.
 ##
 ## Difficulty: fight i starts the CPU at base + i * STEP (base = the CPU LEVEL option), capped one level above it.
 ## The adaptive CPU still moves it round by round inside a match. A continue retries the same fight, a bit easier
@@ -18,6 +20,7 @@ var base_skill := 1.0
 var fight := 0                       # index of the current fight
 var continues := 0                   # used on the current fight
 var total_continues := 0
+var story := false                   # a story run: Story has the lines around each fight
 
 
 ## `roster` = the selectable fighter ids; `stage_ids` = painted stage ids to rotate through.
@@ -48,6 +51,22 @@ func _init(player: String, roster: Array, stage_ids: Array, cpu_level: int, seed
 		stages.append(st[(first + i) % st.size()])
 
 
+## The hero's story: the five other heroes in round-robin order, then the champion and the boss.
+static func for_story(player: String, cpu_level: int) -> ArcadeRun:
+	var run := ArcadeRun.new(player, [], [], cpu_level, 0)
+	run.story = true
+	run.opponents.clear()
+	run.stages.clear()
+	for f: Dictionary in Story.fights(player):
+		run.opponents.append(str(f["opponent"]))
+		run.stages.append(str(f["stage"]))
+	return run
+
+
+func fights() -> int:
+	return opponents.size()
+
+
 static func _shuffle(a: Array[String], rng: RandomNumberGenerator) -> void:
 	for i in range(a.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
@@ -71,7 +90,7 @@ func skill() -> float:
 
 
 func is_last() -> bool:
-	return fight == FIGHTS - 1
+	return fight == fights() - 1
 
 
 ## After a won fight. Returns true when that was the last one (show the ending).

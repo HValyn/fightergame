@@ -294,6 +294,11 @@ def load_story_cast(path: Path = STORY_CAST) -> tuple[list[Fighter], dict[str, s
     return cast, bgs
 
 
+def rig_fighters(roster: dict) -> list[Fighter]:
+    """Every fighter the rig tools can work on: the roster, plus story mode's villains in version 2."""
+    return roster["fighters"] + (load_story_cast()[0] if ART == "v2" else [])
+
+
 def portrait_prompt(st: dict, f: Fighter, weapon: dict | None, bg: str) -> str:
     held = (f"holding the {weapon['name'].lower()} from the second attached picture (the same object, same colours) "
             "in a natural, confident grip" if weapon else "hands in a ready fighting guard")

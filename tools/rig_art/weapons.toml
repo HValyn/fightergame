@@ -72,8 +72,8 @@ look = "a wooden fishing-boat oar from Gwadar: long round sea-worn shaft, a long
 [gurz]
 name = "Champion's gurz"
 fighter = "pahar"
-front = 60
-back = 16
+front = 58
+back = 10
 along_hand = 0.5
 rest_angle = -90
 hold = { pole_aim = 40, far_grip = 18 }
@@ -82,8 +82,8 @@ look = "a heavy ceremonial champion's mace (gurz): a thick dark iron shaft with 
 [cane]
 name = "Jalal's cane"
 fighter = "jalal"
-front = 42
-back = 6
+front = 58
+back = 3
 along_hand = 0.5
 rest_angle = -90
 look = "a rich man's walking cane: a slim straight shaft of polished black wood, a heavy solid gold handle at the bottom shaped like a lion's head, a thin gold band at the neck and a small gold tip at the top"

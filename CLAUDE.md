@@ -119,6 +119,18 @@ Don't trust their claims about the code without checking (Gemini's frame-data in
 - Phone install: `~/Android/Sdk/platform-tools/adb install -r build/android/nokjhok-*.apk`. If the phone stays
   "unauthorized" after the user taps Allow, `adb kill-server; adb start-server` so it prompts afresh.
 
+## Story mode (2026-12-15, `docs/STORY.md`)
+- STORY replaced the arcade ladder in the menu (user's decision). `scripts/view/story.gd` reads
+  `data/story/story.json` (the game's text; STORY.md is the design); `ArcadeRun.for_story()` = the 5 heroes in
+  round-robin order, then Pahar, then Jalal; `DialogueScreen` shows the lines; main.gd wires intro -> ladder ->
+  lines -> VS -> fight -> lines after. A meeting is written once and shown in both heroes' stories.
+- Seth Jalal and Pahar are story-only fighters (not in `data/roster.json`), rigged like the six from
+  `tools/rig_art/story_cast.toml` (`rig_fighters()` lets the rig tools see them). Their frame data started as
+  Hamza's and Bashir's, so the balance table is unaffected; they never appear in versus.
+- `--screen=story --p1=ID --fight=N` (0 = intro) and `--screen=epilogue` for screenshots.
+- Exported builds leave out the old art (`assets/rigs/`, `assets/weapons/`, export_presets.cfg); it stays in the
+  repo, and the OPTIONS art row only shows where both exist.
+
 ## Weapons (2026-12-10, `docs/WEAPONS.md`)
 - Fighters fight mostly with a held weapon (user's decision). Hamza: bamboo kite-catcher's pole. Recipe per fighter
   in WEAPONS.md. Weapons are separate from the rigs (2026-12-14): `tools/rig_art/weapons.toml` → `weapon.py` →

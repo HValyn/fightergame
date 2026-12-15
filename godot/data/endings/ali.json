@@ -1,9 +1,9 @@
 {
- "_doc": "Arcade ending (format in hamza.json). Images from tools/rig_art/ENDING_PROMPTS.md.",
+ "_doc": "Story ending (panel 1 follows docs/STORY.md) (format in hamza.json). Images from tools/rig_art/ENDING_PROMPTS.md.",
  "fighter": "ali",
  "panels": [
   {"image": "res://assets/endings/ali_1.png",
-   "text": "The mela's champion bows to his opponent before he lifts the trophy. Old habit. In Quetta, every lesson starts and ends with respect."},
+   "text": "Zara tears up her contract herself, live on TV. Then she turns and bows to her teacher. Old habit. In Quetta, every lesson starts and ends with respect."},
   {"image": "res://assets/endings/ali_2.png",
    "text": "The prize pays the dojo's rent for ten years. By the end of the month, the waiting list is longer than the street."},
   {"image": "res://assets/endings/ali_3.png",

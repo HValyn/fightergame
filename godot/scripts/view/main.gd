@@ -1,6 +1,7 @@
 ## Game shell: which screen is up, and the flow between them.
 ##   TITLE -> MENU -> SELECT -> VS -> FIGHT (-> PAUSED -> MOVES / options) -> RESULTS -> rematch / SELECT / MENU
-##   ARCADE:  SELECT -> LADDER -> VS -> FIGHT -> win: LADDER (next) ... -> ENDING -> MENU; loss: CONTINUE (free)
+##   STORY:   SELECT -> intro DIALOGUE -> LADDER -> DIALOGUE -> VS -> FIGHT -> win: after DIALOGUE, LADDER (next) ...
+##            -> ENDING (-> epilogue DIALOGUE once all six are done) -> MENU; loss: CONTINUE (free, no dialogue)
 ##                 -> OPTIONS
 ## Settings and seen endings persist in SaveData (user://save.json).
 ## The fight itself is FightView (scripts/view/fight/); the menus are Control screens (scripts/view/ui/).
@@ -15,7 +16,8 @@
 ##   --stage=ID            stage (default lahore_rooftop, or the one saved in the options)
 ##   --art=old|new|both    fighter art version (both = player 1 new, player 2 old)
 ##   --save=PATH           save file to use instead of user://save.json
-##   --screen=ladder|ending|moves  also: the arcade ladder, --p1's ending, the pause move list (versus)
+##   --screen=ladder|ending|moves  also: --p1's story ladder, --p1's ending, the pause move list (versus)
+##   --screen=story|epilogue  --p1's story scene before --fight=N (0 = the intro), or the epilogue
 ##   --screenshot=PATH     save a PNG at frame --shot-frame=N (default 240) and quit
 ##   --quit-after=N        quit after N physics frames
 ##   --hitboxes            start with the F1 hitbox overlay on
@@ -25,10 +27,10 @@
 ##   --fps                 show the fps meter (always on in mobile debug builds; it also prints to the log)
 extends Node2D
 
-enum Screen { TITLE, MENU, OPTIONS, SELECT, LADDER, VS, FIGHT, PAUSED, MOVES, PAUSE_OPTIONS, RESULTS, ENDING }
-## sel["mode"] values. ARCADE = VS CPU with an ArcadeRun (5 fights, then the ending).
+enum Screen { TITLE, MENU, OPTIONS, SELECT, LADDER, VS, FIGHT, PAUSED, MOVES, PAUSE_OPTIONS, RESULTS, ENDING, DIALOGUE }
+## sel["mode"] values. STORY = VS CPU with an ArcadeRun (the hero's story: 7 fights with dialogue, then the ending).
 const MODES := ["VS CPU", "2 PLAYERS", "CPU VS CPU", "PRACTICE"]
-const MENU_MODES := {"ARCADE": 0, "VERSUS": 1, "PRACTICE": 3}
+const MENU_MODES := {"STORY": 0, "VERSUS": 1, "PRACTICE": 3}
 const DEFAULT_STAGE := "lahore_rooftop"
 const MENU_OPTIONS: Array[String] = ["cpu", "stage", "music", "effects", "announcer", "touch"]
 const PAUSE_OPTIONS: Array[String] = ["music", "effects", "announcer", "touch"]
@@ -124,8 +126,15 @@ func _ready() -> void:
 		"options": _show_options()
 		"vs": _show_vs(_p1_id(), _p2_id())
 		"ladder":
-			arcade = ArcadeRun.new(_p1_id(), char_ids, _stage_ids(), sel["cpu"], int(args.get("seed", "-1")))
+			arcade = ArcadeRun.for_story(_p1_id(), sel["cpu"])
+			arcade.fight = clampi(int(args.get("fight", "1")) - 1, 0, arcade.fights() - 1)
 			_show_ladder()
+		"story":                                       # --fight=N (1-based, 0 = the intro) for screenshots
+			arcade = ArcadeRun.for_story(_p1_id(), sel["cpu"])
+			var n := int(args.get("fight", "0"))
+			arcade.fight = clampi(n - 1, 0, arcade.fights() - 1)
+			_show_dialogue(Story.intro(_p1_id()) if n <= 0 else Story.before(_p1_id(), arcade.fight), _after_ladder)
+		"epilogue": _show_dialogue(Story.epilogue(), to_menu, "lahore_rooftop")
 		"ending":
 			_show_ending(_p1_id())
 			var es := current as EndingScreen
@@ -170,7 +179,7 @@ func _on_title_start() -> void:
 		start_tutorial()
 
 
-func to_menu(focus := "ARCADE") -> void:
+func to_menu(focus := "STORY") -> void:
 	_leave_fight()
 	var mm := MainMenu.new(sound)
 	mm.focus_item = focus
@@ -203,9 +212,13 @@ func to_select() -> void:
 
 func _on_picked(p1: String, p2: String) -> void:
 	sel["fighter"] = char_ids.find(p1)
-	if _menu_mode() == "ARCADE":
-		arcade = ArcadeRun.new(p1, char_ids, _stage_ids(), sel["cpu"], int(args.get("seed", "-1")))
-		_show_ladder()
+	if _menu_mode() == "STORY":
+		if Story.has_story(p1):
+			arcade = ArcadeRun.for_story(p1, sel["cpu"])
+			_show_dialogue(Story.intro(p1), _show_ladder)
+		else:                                 # a fighter without a story (--all-fighters): the plain ladder
+			arcade = ArcadeRun.new(p1, char_ids, _stage_ids(), sel["cpu"], int(args.get("seed", "-1")))
+			_show_ladder()
 		return
 	sel["opponent"] = char_ids.find(p2)
 	_show_vs(p1, p2)
@@ -214,7 +227,28 @@ func _on_picked(p1: String, p2: String) -> void:
 func _show_ladder() -> void:
 	var ls := LadderScreen.new(sound, arcade)
 	_set_screen(Screen.LADDER, ls)
-	ls.finished.connect(func(): _show_vs(arcade.fighter, arcade.opponent()))
+	ls.finished.connect(_after_ladder)
+
+
+## Story: the lines before the fight (not again on a retry), then the VS screen.
+func _after_ladder() -> void:
+	if arcade.story and arcade.continues == 0:
+		_show_dialogue(Story.before(arcade.fighter, arcade.fight), func(): _show_vs(arcade.fighter, arcade.opponent()))
+	else:
+		_show_vs(arcade.fighter, arcade.opponent())
+
+
+## A story scene over the next fight's stage; `then` runs when it's over (or skipped).
+func _show_dialogue(lines: Array, then: Callable, stage_id := "") -> void:
+	_leave_fight()
+	var st := _stage()
+	for s: StageArt in stages:
+		if s.id == stage_id:
+			st = s
+	var bg: Texture2D = st.layers[0] if st and not st.layers.is_empty() else null
+	var ds := DialogueScreen.new(sound, arcade.fighter if arcade else _p1_id(), lines, bg)
+	_set_screen(Screen.DIALOGUE, ds)
+	ds.finished.connect(then, CONNECT_ONE_SHOT)
 
 
 func _show_vs(p1: String, p2: String) -> void:
@@ -232,9 +266,16 @@ func _show_ending(fighter: String) -> void:
 
 
 func _on_ending_done(fighter: String) -> void:
+	var story := arcade != null and arcade.story
 	save.see_ending(fighter)
-	save.save()
 	arcade = null
+	# every hero's story done: the epilogue, once
+	if story and not save.epilogue_seen and Story.heroes().all(func(h): return save.endings_seen.has(h)):
+		save.epilogue_seen = true
+		save.save()
+		_show_dialogue(Story.epilogue(), to_menu, "lahore_rooftop")
+		return
+	save.save()
 	to_menu()
 
 
@@ -243,19 +284,19 @@ func _on_back() -> void:
 		Screen.TITLE: get_tree().quit()
 		Screen.MENU: to_title()
 		Screen.OPTIONS: to_menu("OPTIONS")
-		Screen.SELECT, Screen.VS, Screen.LADDER: to_menu(_menu_mode())
+		Screen.SELECT, Screen.VS, Screen.LADDER, Screen.DIALOGUE: to_menu(_menu_mode())
 		Screen.PAUSED: _resume()
 		Screen.MOVES, Screen.PAUSE_OPTIONS: _show_pause_menu()
 		Screen.RESULTS: to_menu(_menu_mode()) if arcade or fight.tutorial else to_select()
 		Screen.ENDING: to_menu()
 
 
-## The main-menu item for the current mode (ARCADE for CPU VS CPU, which the menu doesn't offer).
+## The main-menu item for the current mode (STORY for CPU VS CPU, which the menu doesn't offer).
 func _menu_mode() -> String:
 	for k: String in MENU_MODES:
 		if MENU_MODES[k] == sel["mode"]:
 			return k
-	return "ARCADE"
+	return "STORY"
 
 
 func _p1_id() -> String:
@@ -347,7 +388,7 @@ func _on_tutorial_done() -> void:
 	_finish_tutorial()
 	touch.visible = false
 	touch.release_all()
-	var om := OverlayMenu.new(sound, "YOU'RE READY!", ["PLAY ARCADE", "MAIN MENU"],
+	var om := OverlayMenu.new(sound, "YOU'RE READY!", ["PLAY STORY", "MAIN MENU"],
 		"Play the tutorial again any time from the main menu.")
 	_set_screen(Screen.RESULTS, om)
 	om.chosen.connect(_on_overlay_item)
@@ -447,17 +488,25 @@ func _on_overlay_item(item: String) -> void:
 			_set_screen(Screen.PAUSE_OPTIONS, OptionsScreen.new(sound, PAUSE_OPTIONS, option_text, change_option, true))
 		"REMATCH": start_match()
 		"NEXT FIGHT":
-			arcade.win()
-			_show_ladder()
+			if arcade.story:
+				_show_dialogue(Story.after(arcade.fighter, arcade.fight), func():
+					arcade.win()
+					_show_ladder())
+			else:
+				arcade.win()
+				_show_ladder()
 		"SEE YOUR ENDING":
-			_show_ending(arcade.fighter)
+			if arcade.story:
+				_show_dialogue(Story.after(arcade.fighter, arcade.fight), func(): _show_ending(arcade.fighter))
+			else:
+				_show_ending(arcade.fighter)
 		"CONTINUE":
 			arcade.continue_run()
 			_show_ladder()
 		"CHARACTER SELECT": to_select()
 		"MAIN MENU", "SKIP TUTORIAL": to_menu()
-		"PLAY ARCADE":
-			sel["mode"] = MENU_MODES["ARCADE"]
+		"PLAY STORY":
+			sel["mode"] = MENU_MODES["STORY"]
 			to_select()
 
 
@@ -477,10 +526,11 @@ func _adapt_session() -> void:
 # ---------------------------------------------------------------------------
 # options (shown by OptionsScreen)
 # ---------------------------------------------------------------------------
-## The art row is for comparing the redrawn fighters with the old ones: only there while new art exists.
+## The art row is for comparing the redrawn fighters with the old ones: only where both exist (not in the
+## exported builds, which leave the old art out).
 func _menu_options() -> Array[String]:
 	var keys := MENU_OPTIONS.duplicate()
-	if FighterRig.has_new_art():
+	if FighterRig.has_new_art() and FighterRig.has_old_art():
 		keys.append("art")
 	return keys
 

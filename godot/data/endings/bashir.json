@@ -1,9 +1,9 @@
 {
- "_doc": "Arcade ending (format in hamza.json). Images from tools/rig_art/ENDING_PROMPTS.md.",
+ "_doc": "Story ending (panel 1 follows docs/STORY.md) (format in hamza.json). Images from tools/rig_art/ENDING_PROMPTS.md.",
  "fighter": "bashir",
  "panels": [
   {"image": "res://assets/endings/bashir_1.png",
-   "text": "They hand him the gurz, the champion's mace. Bashir Pehlwan lifts it once for the crowd, then once for his ustad, who never lived to see this."},
+   "text": "Bashir tears the land papers in half and lets them fall on the clay. On the akhara wall, the boys cheer. Somewhere, his ustad is smiling."},
   {"image": "res://assets/endings/bashir_2.png",
    "text": "Back home, the akhara's walls were falling down. The prize buys bricks, a roof, and fresh clay, turned with mustard oil and turmeric the old way."},
   {"image": "res://assets/endings/bashir_3.png",

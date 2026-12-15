@@ -1,0 +1,809 @@
+{
+ "_doc": "Story mode (docs/STORY.md; this file is what the game shows). Every hero's story: their intro, then the five meetings of the round-robin in round order, then the champion and the boss, then their ending. A meeting is written once and shown in both heroes' stories. 'who' = a fighter id (portrait and name), 'scene' (a stage direction, in italics), 'tv', or ids joined by '+' (both speak). 'after' = lines after the fight, by the loser's id, or 'any'. Read by scripts/view/story.gd.",
+ "champion": "pahar",
+ "boss": "jalal",
+ "finale_stage": "jalal_studio",
+ "rounds": [
+  [
+   {
+    "pair": [
+     "hamza",
+     "bashir"
+    ],
+    "stage": "lahore_rooftop"
+   },
+   {
+    "pair": [
+     "sana",
+     "mahnaz"
+    ],
+    "stage": "karachi_street"
+   },
+   {
+    "pair": [
+     "ali",
+     "palwasha"
+    ],
+    "stage": "quetta_hanna_lake"
+   }
+  ],
+  [
+   {
+    "pair": [
+     "hamza",
+     "ali"
+    ],
+    "stage": "karachi_street"
+   },
+   {
+    "pair": [
+     "bashir",
+     "sana"
+    ],
+    "stage": "karachi_street"
+   },
+   {
+    "pair": [
+     "palwasha",
+     "mahnaz"
+    ],
+    "stage": "gwadar_coast"
+   }
+  ],
+  [
+   {
+    "pair": [
+     "hamza",
+     "sana"
+    ],
+    "stage": "gwadar_coast"
+   },
+   {
+    "pair": [
+     "bashir",
+     "palwasha"
+    ],
+    "stage": "gujranwala_akhara"
+   },
+   {
+    "pair": [
+     "ali",
+     "mahnaz"
+    ],
+    "stage": "gwadar_coast"
+   }
+  ],
+  [
+   {
+    "pair": [
+     "hamza",
+     "palwasha"
+    ],
+    "stage": "peshawar_bazaar"
+   },
+   {
+    "pair": [
+     "bashir",
+     "mahnaz"
+    ],
+    "stage": "gujranwala_akhara"
+   },
+   {
+    "pair": [
+     "ali",
+     "sana"
+    ],
+    "stage": "peshawar_bazaar"
+   }
+  ],
+  [
+   {
+    "pair": [
+     "hamza",
+     "mahnaz"
+    ],
+    "stage": "quetta_hanna_lake"
+   },
+   {
+    "pair": [
+     "bashir",
+     "ali"
+    ],
+    "stage": "lahore_rooftop"
+   },
+   {
+    "pair": [
+     "palwasha",
+     "sana"
+    ],
+    "stage": "karachi_street"
+   }
+  ]
+ ],
+ "intros": {
+  "hamza": [
+   {
+    "who": "scene",
+    "text": "A Lahore rooftop. A kite falls, its string glittering with glass."
+   },
+   {
+    "who": "hamza",
+    "text": "Glass again. Somebody's still making it."
+   },
+   {
+    "who": "tv",
+    "text": "Jalal Sahib's Grand Mela! Six heroes, one prize!"
+   },
+   {
+    "who": "jalal",
+    "text": "Win my mela, Hamza, and I'll close the factory myself. Lose, and the sky stays shut."
+   }
+  ],
+  "bashir": [
+   {
+    "who": "scene",
+    "text": "The akhara. Men with measuring tape walk over the clay."
+   },
+   {
+    "who": "bashir",
+    "text": "This clay was my ustad's."
+   },
+   {
+    "who": "jalal",
+    "text": "And the papers are mine. Win the mela, Pehlwan, and I'll give them to you. A gift."
+   }
+  ],
+  "ali": [
+   {
+    "who": "scene",
+    "text": "The dojo in Quetta. One mat stays empty."
+   },
+   {
+    "who": "ali",
+    "text": "Zara hasn't come for three weeks."
+   },
+   {
+    "who": "jalal",
+    "text": "She's a star now, Ustad. Win my mela and you can have her contract. Tear it up yourself."
+   }
+  ],
+  "sana": [
+   {
+    "who": "scene",
+    "text": "Karachi. A tow truck drags Sana's bike away."
+   },
+   {
+    "who": "sana",
+    "text": "One payment left! ONE!"
+   },
+   {
+    "who": "jalal",
+    "text": "Fine print, beti. Win my mela and every rider in Karachi gets their bike back."
+   }
+  ],
+  "palwasha": [
+   {
+    "who": "scene",
+    "text": "The squash club in Peshawar. The trophy cabinet is empty."
+   },
+   {
+    "who": "palwasha",
+    "text": "Forty years of trophies. Gone in a night."
+   },
+   {
+    "who": "scene",
+    "text": "On TV, Jalal lifts the mela trophy."
+   },
+   {
+    "who": "palwasha",
+    "text": "...That's ours."
+   },
+   {
+    "who": "jalal",
+    "text": "Win it, then."
+   }
+  ],
+  "mahnaz": [
+   {
+    "who": "scene",
+    "text": "The turtle beach at dawn. A turtle is caught in a net."
+   },
+   {
+    "who": "mahnaz",
+    "text": "Easy. Easy, little one."
+   },
+   {
+    "who": "scene",
+    "text": "A trawler on the horizon. On its side: JALAL SEAFOODS."
+   },
+   {
+    "who": "jalal",
+    "text": "Win my mela and the boat goes elsewhere. Your turtles' choice."
+   }
+  ]
+ },
+ "meetings": {
+  "hamza+bashir": {
+   "before": [
+    {
+     "who": "bashir",
+     "text": "You! The skinny one with the stick. They said a thief runs on these roofs."
+    },
+    {
+     "who": "hamza",
+     "text": "Chacha, I'm in the mela. Same as you."
+    },
+    {
+     "who": "bashir",
+     "text": "Then show me what Lahore feeds its boys."
+    }
+   ],
+   "after": {
+    "bashir": [
+     {
+      "who": "bashir",
+      "text": "Ha! You don't stand still long enough to be caught. Come to my akhara. I'll fix that."
+     }
+    ],
+    "hamza": [
+     {
+      "who": "hamza",
+      "text": "Okay, okay! Put me down! ...Teach me that lift?"
+     }
+    ]
+   }
+  },
+  "sana+mahnaz": {
+   "before": [
+    {
+     "who": "sana",
+     "text": "Nice bike. Funny thing, it looks like mine. Repainted."
+    },
+    {
+     "who": "mahnaz",
+     "text": "I bought it yesterday. I have a receipt."
+    },
+    {
+     "who": "sana",
+     "text": "And I have the dent from the day I hit a goat. Left side. Look."
+    }
+   ],
+   "after": {
+    "mahnaz": [
+     {
+      "who": "mahnaz",
+      "text": "...There's a dent. Keep it, and give me a lift to the exam hall?"
+     }
+    ],
+    "sana": [
+     {
+      "who": "sana",
+      "text": "Fine, ride it. But we're finding who sold it to you. Together."
+     }
+    ]
+   }
+  },
+  "ali+palwasha": {
+   "before": [
+    {
+     "who": "palwasha",
+     "text": "You were following a van at dawn. Kids inside. Explain."
+    },
+    {
+     "who": "ali",
+     "text": "That van belongs to the fight show that took my student. I was following it."
+    },
+    {
+     "who": "palwasha",
+     "text": "Everyone says that. Show me."
+    }
+   ],
+   "after": {
+    "palwasha": [
+     {
+      "who": "palwasha",
+      "text": "You fight like a teacher. Fine. My hotel is next to their gym; I'll watch the van."
+     }
+    ],
+    "ali": [
+     {
+      "who": "ali",
+      "text": "You fight like a teacher too. Watch the van with me?"
+     }
+    ]
+   }
+  },
+  "hamza+ali": {
+   "before": [
+    {
+     "who": "hamza",
+     "text": "Sensei! Big fan. Can I win anyway?"
+    },
+    {
+     "who": "ali",
+     "text": "Bow first. Then you may try."
+    }
+   ],
+   "after": {
+    "hamza": [
+     {
+      "who": "hamza",
+      "text": "You're so calm it's annoying."
+     }
+    ],
+    "ali": [
+     {
+      "who": "ali",
+      "text": "Too fast. Who taught you?"
+     },
+     {
+      "who": "hamza",
+      "text": "Rooftops."
+     }
+    ]
+   }
+  },
+  "bashir+sana": {
+   "before": [
+    {
+     "who": "sana",
+     "text": "Pehlwan-ji, you're on my delivery route."
+    },
+    {
+     "who": "bashir",
+     "text": "Then deliver yourself to the clay, beti."
+    }
+   ],
+   "after": {
+    "bashir": [
+     {
+      "who": "bashir",
+      "text": "Like fighting a mosquito with a motorbike."
+     }
+    ],
+    "sana": [
+     {
+      "who": "sana",
+      "text": "Okay, you're a wall. A nice wall."
+     }
+    ]
+   }
+  },
+  "palwasha+mahnaz": {
+   "before": [
+    {
+     "who": "mahnaz",
+     "text": "You keep looking at the trophy on the TV."
+    },
+    {
+     "who": "palwasha",
+     "text": "It looks like one I used to polish. You keep looking at the sea."
+    },
+    {
+     "who": "mahnaz",
+     "text": "There's a boat out there I don't like."
+    }
+   ],
+   "after": {
+    "any": [
+     {
+      "who": "palwasha",
+      "text": "After the mela, we talk. Properly."
+     },
+     {
+      "who": "mahnaz",
+      "text": "Properly."
+     }
+    ]
+   }
+  },
+  "hamza+sana": {
+   "before": [
+    {
+     "who": "sana",
+     "text": "Lahori. My rider friend got cut by kite string once. Glass string."
+    },
+    {
+     "who": "hamza",
+     "text": "That's why I'm here. The factory that makes it, the man who owns it is..."
+    },
+    {
+     "who": "sana",
+     "text": "...Don't tell me. Fight first."
+    }
+   ],
+   "after": {
+    "any": [
+     {
+      "who": "sana",
+      "text": "Jalal. It's Jalal, isn't it."
+     },
+     {
+      "who": "hamza",
+      "text": "Everything is Jalal."
+     }
+    ]
+   }
+  },
+  "bashir+palwasha": {
+   "before": [
+    {
+     "who": "palwasha",
+     "text": "Your akhara is beautiful. Why is there a builder's sign on it?"
+    },
+    {
+     "who": "bashir",
+     "text": "Why is your face sad when the trophy is on TV?"
+    },
+    {
+     "who": "palwasha",
+     "text": "...Fight."
+    }
+   ],
+   "after": {
+    "bashir": [
+     {
+      "who": "bashir",
+      "text": "Strong arms. Strong heart. Your trophy, it's yours, isn't it?"
+     }
+    ],
+    "palwasha": [
+     {
+      "who": "palwasha",
+      "text": "You never flinch. I need some of that."
+     }
+    ]
+   }
+  },
+  "ali+mahnaz": {
+   "before": [
+    {
+     "who": "mahnaz",
+     "text": "You don't attack until I move."
+    },
+    {
+     "who": "ali",
+     "text": "Neither do you."
+    },
+    {
+     "who": "mahnaz",
+     "text": "Then this will be a long fight."
+    }
+   ],
+   "after": {
+    "any": [
+     {
+      "who": "ali",
+      "text": "Your turtles. They're on Jalal's nets, aren't they?"
+     },
+     {
+      "who": "mahnaz",
+      "text": "And your student is on Jalal's show."
+     }
+    ]
+   }
+  },
+  "hamza+palwasha": {
+   "before": [
+    {
+     "who": "palwasha",
+     "text": "Hamza. I need you to see something. That trophy has our club's crest under the gold paint."
+    },
+    {
+     "who": "hamza",
+     "text": "Then he's buying us with our own things."
+    },
+    {
+     "who": "palwasha",
+     "text": "Fight me first. I need to hit something."
+    }
+   ],
+   "after": {
+    "any": [
+     {
+      "who": "hamza",
+      "text": "Tell the others."
+     },
+     {
+      "who": "palwasha",
+      "text": "All of them."
+     }
+    ]
+   }
+  },
+  "bashir+mahnaz": {
+   "before": [
+    {
+     "who": "mahnaz",
+     "text": "The trawler has a name painted over. Under it: Jalal Seafoods."
+    },
+    {
+     "who": "bashir",
+     "text": "And my land papers say Jalal Builders. Hm."
+    },
+    {
+     "who": "bashir",
+     "text": "We'll fight. Then we'll talk to the others."
+    }
+   ],
+   "after": {
+    "any": [
+     {
+      "who": "mahnaz",
+      "text": "Six of us."
+     },
+     {
+      "who": "bashir",
+      "text": "One Jalal."
+     }
+    ]
+   }
+  },
+  "ali+sana": {
+   "before": [
+    {
+     "who": "sana",
+     "text": "Every repossessed bike in Karachi. The finance company is Jalal Finance."
+    },
+    {
+     "who": "ali",
+     "text": "Zara's contract is Jalal Sports."
+    },
+    {
+     "who": "sana",
+     "text": "So we're all fighting for the same man."
+    },
+    {
+     "who": "ali",
+     "text": "No. We're fighting each other. For our own people. Let's do it properly."
+    }
+   ],
+   "after": {
+    "any": [
+     {
+      "who": "sana",
+      "text": "After the final, nobody takes his deal alone."
+     },
+     {
+      "who": "ali",
+      "text": "Nobody."
+     }
+    ]
+   }
+  },
+  "hamza+mahnaz": {
+   "before": [
+    {
+     "who": "hamza",
+     "text": "Last round. Whoever wins the mela..."
+    },
+    {
+     "who": "mahnaz",
+     "text": "...asks for all six. Not one."
+    }
+   ],
+   "after": {
+    "any": [
+     {
+      "who": "hamza+mahnaz",
+      "text": "Deal."
+     }
+    ]
+   }
+  },
+  "bashir+ali": {
+   "before": [
+    {
+     "who": "ali",
+     "text": "Pehlwan-ji. The calm before."
+    },
+    {
+     "who": "bashir",
+     "text": "Ustad-ji. Let's give them a good last show."
+    }
+   ],
+   "after": {
+    "any": [
+     {
+      "who": "scene",
+      "text": "They bow to each other."
+     }
+    ]
+   }
+  },
+  "palwasha+sana": {
+   "before": [
+    {
+     "who": "sana",
+     "text": "If you win, you ask for my bikes too?"
+    },
+    {
+     "who": "palwasha",
+     "text": "Every bike. Every trophy. Every turtle."
+    }
+   ],
+   "after": {
+    "any": [
+     {
+      "who": "sana+palwasha",
+      "text": "Good game."
+     }
+    ]
+   }
+  }
+ },
+ "champion_intro": [
+  {
+   "who": "scene",
+   "text": "The final. Jalal's studio, cameras on, the whole country watching."
+  },
+  {
+   "who": "jalal",
+   "text": "Congratulations! The winner gets... one wish. One. Choose carefully."
+  },
+  {
+   "who": "scene",
+   "text": "Six heroes, one answer: no."
+  },
+  {
+   "who": "jalal",
+   "text": "...Pahar."
+  }
+ ],
+ "champion_rescue": {
+  "hamza": {
+   "friend": "bashir",
+   "lines": [
+    {
+     "who": "scene",
+     "text": "Pahar has Bashir on his knees."
+    },
+    {
+     "who": "hamza",
+     "text": "Oi, Mountain! Over here! ...Bigger up close."
+    }
+   ]
+  },
+  "bashir": {
+   "friend": "hamza",
+   "lines": [
+    {
+     "who": "scene",
+     "text": "Pahar has Hamza by the collar."
+    },
+    {
+     "who": "bashir",
+     "text": "Put the boy down. Fight a pehlwan."
+    }
+   ]
+  },
+  "sana": {
+   "friend": "mahnaz",
+   "lines": [
+    {
+     "who": "scene",
+     "text": "Pahar brings the gurz down at Mahnaz. Sana slides in."
+    },
+    {
+     "who": "sana",
+     "text": "Excuse me. Delivery."
+    }
+   ]
+  },
+  "mahnaz": {
+   "friend": "sana",
+   "lines": [
+    {
+     "who": "scene",
+     "text": "Sana is down."
+    },
+    {
+     "who": "mahnaz",
+     "text": "Breathe, Sana. My turn."
+    }
+   ]
+  },
+  "ali": {
+   "friend": "palwasha",
+   "lines": [
+    {
+     "who": "scene",
+     "text": "Pahar corners Palwasha."
+    },
+    {
+     "who": "ali",
+     "text": "Palwasha, step back. He's slow. I'm not in a hurry."
+    }
+   ]
+  },
+  "palwasha": {
+   "friend": "ali",
+   "lines": [
+    {
+     "who": "scene",
+     "text": "Pahar has Ali against the screens."
+    },
+    {
+     "who": "palwasha",
+     "text": "Sensei, rest. I'll keep him running."
+    }
+   ]
+  }
+ },
+ "champion_after": [
+  {
+   "who": "scene",
+   "text": "Pahar lays the gurz down."
+  },
+  {
+   "who": "pahar",
+   "text": "...Nobody ever stood up for me like that."
+  },
+  {
+   "who": "scene",
+   "text": "He walks off the stage."
+  }
+ ],
+ "boss_intro": [
+  {
+   "who": "jalal",
+   "text": "Fine. I'll do it myself. I always do."
+  },
+  {
+   "who": "scene",
+   "text": "He takes off his shawl."
+  }
+ ],
+ "boss_line": {
+  "hamza": "This is for every rider your string ever cut.",
+  "bashir": "My ustad said: never fight angry. Today, I'm not angry. I'm sure.",
+  "ali": "I'll teach you one lesson. Free.",
+  "sana": "You repossessed the wrong girl's bike.",
+  "palwasha": "Patience, then all at once. Like a rally.",
+  "mahnaz": "The tide always turns, Jalal Sahib."
+ },
+ "boss_after": [
+  {
+   "who": "scene",
+   "text": "Jalal is on his knees. The cameras are still live."
+  },
+  {
+   "who": "jalal",
+   "text": "...Turn them off. TURN THEM OFF!"
+  },
+  {
+   "who": "scene",
+   "text": "The whole country has seen it."
+  }
+ ],
+ "epilogue": [
+  {
+   "who": "scene",
+   "text": "Spring. A Lahore rooftop, the sky full of yellow kites on cotton string. All six are here, and Pahar is learning to fly a kite."
+  },
+  {
+   "who": "bashir",
+   "text": "Of course, it was me who saved the boy from the Mountain."
+  },
+  {
+   "who": "hamza",
+   "text": "You were on your knees, chacha!"
+  },
+  {
+   "who": "sana",
+   "text": "We saved each other."
+  },
+  {
+   "who": "mahnaz",
+   "text": "No, I saved you."
+  },
+  {
+   "who": "ali+palwasha",
+   "text": "I did."
+  },
+  {
+   "who": "pahar",
+   "text": "...You all hit very hard."
+  }
+ ]
+}

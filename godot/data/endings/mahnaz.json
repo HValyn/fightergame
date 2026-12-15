@@ -1,9 +1,9 @@
 {
- "_doc": "Arcade ending (format in hamza.json). Images from tools/rig_art/ENDING_PROMPTS.md.",
+ "_doc": "Story ending (panel 1 follows docs/STORY.md) (format in hamza.json). Images from tools/rig_art/ENDING_PROMPTS.md.",
  "fighter": "mahnaz",
  "panels": [
   {"image": "res://assets/endings/mahnaz_1.png",
-   "text": "Mahnaz lifts the mela trophy, salt still in her hair. She won every fight the same way: she waited, let them come, and turned the tide."},
+   "text": "At dawn the trawler sails out of the bay, and the fishermen's boats watch it go. The tide turned, the way it always does."},
   {"image": "res://assets/endings/mahnaz_2.png",
    "text": "The prize buys a boat and a pile of net-cutters. With the fishermen of Gwadar's old harbour she hauls the abandoned nets out of the bay, one knot at a time."},
   {"image": "res://assets/endings/mahnaz_3.png",

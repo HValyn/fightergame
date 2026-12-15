@@ -306,7 +306,7 @@ toon-rendered sprites) was piloted and rejected on 2026-12-10; the cutout rig st
 
 ### Phase 3: Modes and menus (3–4 sessions)
 - [ ] Title screen, main menu, character select with portraits, stage select, VS splash screen.
-- [ ] Story mode, all six fighters, as a **journey** (user's picture: an old side-scroller, walking screen to screen
+- [x] Story mode, all six fighters, as a **journey** (user's picture: an old side-scroller, walking screen to screen
       with story text boxes): the fighter walks right through a scrolling stage, text boxes pop up, an opponent
       steps in and a normal 1v1 fight starts on the spot; after the KO the fighter walks on to the next screen.
       ~5 encounters per story, some are "gauntlets" (2–3 weak goons in a row, still 1v1 in the sim), then the
@@ -317,6 +317,11 @@ toon-rendered sprites) was piloted and rejected on 2026-12-10; the cutout rig st
       (Seth Jalal) holds each hero's cause hostage and runs a touring tournament; each story = the other five heroes
       (a shared round-robin, so the stories interweave), then his champion Pahar (saving your friend), then Jalal.
       Dialogue before each fight. Supersedes the side-scroller idea above.
+      **Built 2026-12-15:** STORY in the main menu (the arcade ladder is gone from the menu): intro, ladder, dialogue
+      before and after each of 7 fights, the ending (panel 1 rewritten for the story), the epilogue once all six are
+      done. Text in `godot/data/story/story.json`; Jalal and Pahar rigged (`rigs_v2/`, `story_cast.toml`), Hamza's
+      and Bashir's frame data with their own names, weapons (cane, gurz) and a camera-drone projectile; the studio
+      stage and its track. Old art left out of the exported builds (still in the repo).
 - [ ] Practice: free play vs a dummy, plus a 1-minute first-launch tutorial (move, attack, special, super, block).
 - [ ] Options: volume, controls remapping, touch layout size, language placeholder.
 - [ ] Pause menu with move list (generated from the character JSON).
@@ -372,13 +377,13 @@ test, itch.io devlog page) during Phase 4/5 so the waiting overlaps with work.
 Accounts, payments and identity forms are the user's to do; Claude can prepare every text and image for them.
 
 ## Risks to watch
-- **Scope creep**: no 7th fighter, no online, no story mode before 1.0. Ideas go to the "After 1.0" list below.
+- **Scope creep**: no 7th playable fighter, no online. (Story mode was pulled into 1.0 by the user, 2026-12-15.) Ideas go to the "After 1.0" list below.
 - **Phase 2 art quality**: if a fighter's Flow art can't be fixed in the tools after one re-roll, swap the fighter.
 - **Phone performance and touch controls**: tested in Phase 0 and Phase 5, not at the end.
 - **Play's 14-day closed test**: start it as soon as there's a stable build.
 
 ## After 1.0 (not now)
-Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 10 fighters as free updates · Urdu UI · story mode (the mela road trip) ·
+Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 10 fighters as free updates · Urdu UI ·
 simple tournament/lobby features · golden replay tests and visual baselines.
 
 ## Progress log

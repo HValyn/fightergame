@@ -17,6 +17,7 @@ var touch_size := 1                  # index into TOUCH_SIZES
 var cpu := 1                         # AIController.DIFFICULTY_ORDER index for arcade / VS CPU
 var stage := ""                      # stage id for VERSUS / PRACTICE ("" = the default)
 var endings_seen: Array[String] = [] # fighters whose arcade ending has been watched
+var epilogue_seen := false           # story mode's epilogue (after every hero's story) has been shown
 var tutorial_done := false           # the tutorial runs by itself on first launch, until finished or left
 var path := PATH                     # tests point this somewhere else
 
@@ -37,6 +38,7 @@ static func load_from(file := PATH) -> SaveData:
 	s.cpu = clampi(int(d.get("cpu", s.cpu)), 0, AIController.DIFFICULTY_ORDER.size() - 1)
 	s.stage = str(d.get("stage", ""))
 	s.tutorial_done = bool(d.get("tutorial_done", false))
+	s.epilogue_seen = bool(d.get("epilogue_seen", false))
 	for id in d.get("endings_seen", []):
 		if not s.endings_seen.has(str(id)):
 			s.endings_seen.append(str(id))
@@ -46,7 +48,7 @@ static func load_from(file := PATH) -> SaveData:
 func save() -> void:
 	var d := {"version": VERSION, "music": music, "effects": effects, "announcer": announcer,
 		"touch_size": touch_size, "cpu": cpu, "stage": stage, "endings_seen": endings_seen,
-		"tutorial_done": tutorial_done}
+		"tutorial_done": tutorial_done, "epilogue_seen": epilogue_seen}
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		push_warning("SaveData: cannot write %s" % path)

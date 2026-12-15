@@ -64,14 +64,16 @@ func _gui_input(event: InputEvent) -> void:
 func _draw_ladder() -> void:
 	var ci := _canvas
 	ci.draw_set_transform(design_origin)
-	var head := "FINAL FIGHT" if run.is_last() else "FIGHT %d OF %d" % [run.fight + 1, ArcadeRun.FIGHTS]
+	var head := "FINAL FIGHT" if run.is_last() else "FIGHT %d OF %d" % [run.fight + 1, run.fights()]
+	if run.story and run.fight == run.fights() - 2:
+		head = "THE CHAMPION"
 	UiKit.text(ci, head, Vector2(0, 92), 64, UiKit.GOLD, HORIZONTAL_ALIGNMENT_CENTER, -1, 12, UiKit.font("display"))
 	if run.continues > 0:
 		UiKit.text(ci, "TRY AGAIN!  The CPU goes a little easier.", Vector2(0, 132), 22, Color.WHITE,
 			HORIZONTAL_ALIGNMENT_CENTER, -1, 5)
-	var n := ArcadeRun.FIGHTS
-	var card := 170.0
+	var n := run.fights()
 	var gap := 22.0
+	var card := minf(170.0, (FT.SCREEN_W - 80.0 - gap * (n - 1)) / n)
 	var x0 := (FT.SCREEN_W - (n * card + (n - 1) * gap)) / 2.0
 	for i in n:
 		var r := Rect2(x0 + i * (card + gap), 250, card, card)
@@ -88,7 +90,11 @@ func _draw_ladder() -> void:
 			ci.draw_rect(r, c.color("accent", UiKit.GOLD).darkened(0.4))
 		var pulse := 0.6 + 0.4 * absf(sin(t * 4.0))
 		ci.draw_rect(r, Color(UiKit.GOLD, pulse) if current else Color(1, 1, 1, 0.5), false, 6.0 if current else 2.0)
-		if i < run.fight:                       # beaten: a red cross
+		if i < run.fight and run.story:         # story: the heroes are friends, so a gold tick
+			ci.draw_polyline(PackedVector2Array([r.position + Vector2(r.size.x * 0.22, r.size.y * 0.55),
+				r.position + Vector2(r.size.x * 0.42, r.size.y * 0.75), r.position + Vector2(r.size.x * 0.8, r.size.y * 0.25)]),
+				UiKit.GOLD, 12.0)
+		elif i < run.fight:                     # beaten: a red cross
 			ci.draw_line(r.position + Vector2(20, 20), r.end - Vector2(20, 20), Color("#ff4d4d"), 10.0)
 			ci.draw_line(Vector2(r.end.x - 20, r.position.y + 20), Vector2(r.position.x + 20, r.end.y - 20),
 				Color("#ff4d4d"), 10.0)

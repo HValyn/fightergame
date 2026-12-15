@@ -1,0 +1,16 @@
+# jalal, story mode (version 2): piece numbers from _preview.png (format: see cut.py). Joints, scales and repairs: pivots.json.
+
+head = 1
+chest = 3
+pelvis = 2
+upper_arm = 5
+forearm = 6
+hand = 7
+thigh = 10
+shin = 11
+foot = 12
+
+# cloth and props
+kameez_hem = 8
+kameez_hem_back = 9
+shawl_end = 4

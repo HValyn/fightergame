@@ -278,7 +278,7 @@ def main(argv=None) -> int:
     ap.add_argument("--all", action="store_true", help="every fighter in the roster")
     args = ap.parse_args(argv)
     roster = R.load_roster()
-    by_id = {f.id: f for f in roster["fighters"]}
+    by_id = {f.id: f for f in R.rig_fighters(roster)}
     ids = list(by_id) if args.all else args.ids
     if not ids:
         ap.error("give fighter ids or --all")

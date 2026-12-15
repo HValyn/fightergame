@@ -26,6 +26,8 @@ PORTRAITS = {
     "bashir": G15 / "Character_art_for_fighting_game_41092325_2K.jpg",
     "sana": G15 / "Character_portrait_for_fighting_…_cfe28811_2K.jpg",
     "palwasha": G15 / "Character_portrait_holding_squas…_8b6b9737_2K.jpg",
+    "jalal": G15 / "Character_portrait_for_fighting_…_a5eafbe6_2K.jpg",     # story mode boss
+    "pahar": G15 / "Character_holding_gurz_portrait_1607e809_2K.jpg",        # story mode champion
 }
 
 

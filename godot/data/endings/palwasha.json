@@ -1,9 +1,9 @@
 {
- "_doc": "Arcade ending (format in hamza.json). Images from tools/rig_art/ENDING_PROMPTS.md.",
+ "_doc": "Story ending (panel 1 follows docs/STORY.md) (format in hamza.json). Images from tools/rig_art/ENDING_PROMPTS.md.",
  "fighter": "palwasha",
  "panels": [
   {"image": "res://assets/endings/palwasha_1.png",
-   "text": "Palwasha lifts the mela trophy with the racquet still in her other hand. She played the whole tournament like a long rally: patient, then all at once."},
+   "text": "Palwasha scrapes the gold paint off the mela trophy, and her old club's crest shines through. Patient, then all at once. Like a rally."},
   {"image": "res://assets/endings/palwasha_2.png",
    "text": "The prize goes to the old club in Peshawar where she learned the game. The cracked back wall is replastered and the lights are fixed, so the court is open again."},
   {"image": "res://assets/endings/palwasha_3.png",

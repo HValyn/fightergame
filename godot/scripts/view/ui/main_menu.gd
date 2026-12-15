@@ -1,11 +1,11 @@
-## Main menu: Arcade, Versus, Practice, Options (and Quit on desktop), with a line saying what each one is.
+## Main menu: Story, Versus, Practice, Options (and Quit on desktop), with a line saying what each one is.
 class_name MainMenu
 extends UiScreen
 
 signal chosen(item: String)
 
 const ITEMS := {
-	"ARCADE": "Fight the CPU. It gets tougher as you win.",
+	"STORY": "Six heroes, one tournament, one man behind it all.",
 	"VERSUS": "Two players on one keyboard or gamepads.",
 	"PRACTICE": "Try your moves on a partner who doesn't fight back.",
 	"TUTORIAL": "Learn the controls in a minute.",
@@ -14,7 +14,7 @@ const ITEMS := {
 }
 var _hint: Label
 var _box: VBoxContainer
-var focus_item := "ARCADE"           # which button gets focus when the menu opens
+var focus_item := "STORY"           # which button gets focus when the menu opens
 
 
 func _ready() -> void:

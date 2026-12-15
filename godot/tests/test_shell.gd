@@ -21,15 +21,19 @@ func test_title_to_fight() -> void:
 	check(m.current is TitleScreen)
 	(m.current as TitleScreen).start.emit()
 	eq(m.screen, m.Screen.MENU)
-	(m.current as MainMenu).chosen.emit("ARCADE")
+	(m.current as MainMenu).chosen.emit("STORY")
 	eq(m.screen, m.Screen.SELECT)
 	var cs := m.current as CharacterSelect
-	eq(cs.mode, "ARCADE")
+	eq(cs.mode, "STORY")
 	eq(cs.char_ids.size(), 6, "the release six on the cards")
 	cs.confirmed.emit("hamza", "")
-	eq(m.screen, m.Screen.LADDER, "arcade: the ladder comes before the first fight")
-	check(m.arcade != null and m.arcade.fighter == "hamza")
+	eq(m.screen, m.Screen.DIALOGUE, "story: the hero's intro first")
+	check(m.arcade != null and m.arcade.fighter == "hamza" and m.arcade.story)
+	(m.current as DialogueScreen).finished.emit()
+	eq(m.screen, m.Screen.LADDER, "then the ladder")
 	(m.current as LadderScreen).finished.emit()
+	eq(m.screen, m.Screen.DIALOGUE, "then the lines before the fight")
+	(m.current as DialogueScreen).finished.emit()
 	eq(m.screen, m.Screen.VS)
 	(m.current as VsScreen).finished.emit()
 	eq(m.screen, m.Screen.FIGHT)
@@ -38,7 +42,8 @@ func test_title_to_fight() -> void:
 	check(sim != null, "a match is running")
 	eq(sim.f1.character.id, "hamza")
 	eq(sim.f2.character.id, m.arcade.opponents[0], "the ladder's first opponent")
-	check(sim.ai1 == null and sim.ai2 != null, "arcade: human vs CPU")
+	eq(sim.f2.character.id, "bashir", "Hamza's story opens against Bashir")
+	check(sim.ai1 == null and sim.ai2 != null, "story: human vs CPU")
 	check(sim.f1.simple_controls, "the human plays with simple controls")
 	check(sim.adaptive_cpu)
 	check(m.fight.running and m.fight.visible)
@@ -148,27 +153,30 @@ func test_versus_select_takes_two_picks_and_back_undoes() -> void:
 	cs.free()
 
 
-func test_arcade_select_is_one_pick() -> void:
-	var cs := CharacterSelect.new(null, ["hamza", "ali", "bashir"], "ARCADE")
+func test_story_select_is_one_pick() -> void:
+	var cs := CharacterSelect.new(null, ["hamza", "ali", "bashir"], "STORY")
 	tree.root.add_child(cs)
 	var got: Array = []
 	cs.confirmed.connect(func(a: String, b: String): got.append_array([a, b]))
 	cs._confirm(cs._cards[0])
 	cs._process(CharacterSelect.LOCK_PAUSE + 0.1)
-	eq(got, ["hamza", ""], "arcade: only your fighter; the ladder picks the opponents")
+	eq(got, ["hamza", ""], "story: only your hero; the story picks the opponents")
 	cs.free()
 
 
-func test_arcade_run_through_to_the_ending() -> void:
+func test_story_run_through_to_the_ending() -> void:
 	var m := _main()
-	m.sel["mode"] = m.MENU_MODES["ARCADE"]
+	m.sel["mode"] = m.MENU_MODES["STORY"]
 	m.to_select()
 	(m.current as CharacterSelect).confirmed.emit("sana", "")
 	var run: ArcadeRun = m.arcade
-	eq(run.opponents.size(), ArcadeRun.FIGHTS)
-	check(not run.opponents.has("sana"), "never yourself")
-	for i in ArcadeRun.FIGHTS:
+	eq(run.opponents, ["mahnaz", "bashir", "hamza", "ali", "palwasha", "pahar", "jalal"] as Array[String],
+		"the five heroes in round-robin order, then the champion and the boss")
+	(m.current as DialogueScreen).finished.emit()       # the intro
+	for i in run.fights():
 		(m.current as LadderScreen).finished.emit()
+		eq(m.screen, m.Screen.DIALOGUE, "lines before fight %d" % (i + 1))
+		(m.current as DialogueScreen).finished.emit()
 		(m.current as VsScreen).finished.emit()
 		eq(m.sim.f2.character.id, run.opponents[i])
 		if i == 1:                                   # lose once: continue retries the same fight
@@ -178,17 +186,21 @@ func test_arcade_run_through_to_the_ending() -> void:
 			(m.current as OverlayMenu).chosen.emit("CONTINUE")
 			eq(run.fight, 1, "a continue stays on the same fight")
 			(m.current as LadderScreen).finished.emit()
+			eq(m.screen, m.Screen.VS, "a retry skips the dialogue")
 			(m.current as VsScreen).finished.emit()
 		m.sim.match_winner = 1
 		m._on_match_over()
 		var om := m.current as OverlayMenu
-		if i < ArcadeRun.FIGHTS - 1:
+		if i < run.fights() - 1:
 			check(om.items.has("NEXT FIGHT"))
 			om.chosen.emit("NEXT FIGHT")
+			eq(m.screen, m.Screen.DIALOGUE, "lines after the fight")
+			(m.current as DialogueScreen).finished.emit()
 			eq(m.screen, m.Screen.LADDER)
 		else:
 			eq(om.items, ["SEE YOUR ENDING"] as Array[String])
 			om.chosen.emit("SEE YOUR ENDING")
+			(m.current as DialogueScreen).finished.emit()
 	eq(m.screen, m.Screen.ENDING)
 	eq(run.total_continues, 1)
 	var es := m.current as EndingScreen
@@ -198,6 +210,46 @@ func test_arcade_run_through_to_the_ending() -> void:
 	check(m.arcade == null)
 	m.free()
 	DirAccess.remove_absolute(TEST_SAVE)
+
+
+func test_epilogue_after_the_last_story() -> void:
+	var m := _main()
+	m.save.endings_seen.assign(["hamza", "ali", "bashir", "palwasha", "mahnaz"])
+	m.save.epilogue_seen = false
+	m.arcade = ArcadeRun.for_story("sana", 1)
+	m._on_ending_done("sana")
+	eq(m.screen, m.Screen.DIALOGUE, "all six done: the epilogue")
+	check(m.save.epilogue_seen)
+	(m.current as DialogueScreen).finished.emit()
+	eq(m.screen, m.Screen.MENU)
+	m.arcade = ArcadeRun.for_story("hamza", 1)
+	m._on_ending_done("hamza")
+	eq(m.screen, m.Screen.MENU, "only once")
+	m.free()
+	DirAccess.remove_absolute(TEST_SAVE)
+
+
+func test_story_data_is_complete() -> void:
+	var heroes := Story.heroes()
+	eq(heroes.size(), 6)
+	for h in heroes:
+		var fights := Story.fights(h)
+		eq(fights.size(), 7, "%s: five heroes, the champion, the boss" % h)
+		check(not Story.intro(h).is_empty(), "%s has an intro" % h)
+		for i in fights.size():
+			var o: String = fights[i]["opponent"]
+			check(o != h, "%s never fights themself" % h)
+			check(CharacterDB.get_character(o) != null, "%s exists" % o)
+			check(not Story.before(h, i).is_empty() and not Story.after(h, i).is_empty(),
+				"%s fight %d has lines before and after" % [h, i + 1])
+			check(ResourceLoader.exists("res://assets/stages/%s/manifest.json" % fights[i]["stage"]),
+				"stage %s exists" % fights[i]["stage"])
+			for l: Dictionary in Story.before(h, i) + Story.after(h, i):
+				for who in str(l["who"]).split("+"):
+					check(who in ["scene", "tv"] or CharacterDB.get_character(who) != null, "speaker %s" % who)
+		eq(fights.slice(0, 5).map(func(f): return f["opponent"]).filter(func(x): return x in heroes).size(), 5,
+			"%s meets all five other heroes" % h)
+	eq(Story.data()["meetings"].size(), 15, "15 meetings, each in two stories")
 
 
 func test_arcade_run_gets_harder_and_continues_easier() -> void:
@@ -302,9 +354,9 @@ func test_first_launch_runs_the_tutorial() -> void:
 	eq(m.screen, m.Screen.FIGHT, "the menu replays it")
 	m.fight.tutorial_done.emit()
 	eq(m.screen, m.Screen.RESULTS)
-	(m.current as OverlayMenu).chosen.emit("PLAY ARCADE")
+	(m.current as OverlayMenu).chosen.emit("PLAY STORY")
 	eq(m.screen, m.Screen.SELECT)
-	eq((m.current as CharacterSelect).mode, "ARCADE")
+	eq((m.current as CharacterSelect).mode, "STORY")
 	m.queue_free()
 
 

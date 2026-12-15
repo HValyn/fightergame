@@ -322,7 +322,7 @@ def click_group(g: dict, piece_dir: Path, reference: Path | None):
 
 def run(fid: str, parts: list[str] | None, redo: bool, preview_only: bool) -> int:
     roster = R.load_roster()
-    f = next((x for x in roster["fighters"] if x.id == fid), None)
+    f = next((x for x in R.rig_fighters(roster) if x.id == fid), None)
     if f is None:
         print(f"unknown fighter {fid}")
         return 1

@@ -1,9 +1,9 @@
 {
- "_doc": "Arcade ending: panels shown in order after the last arcade fight (phase 3 builds the player). image = res:// path (16:9, generated from tools/rig_art/ENDING_PROMPTS.md); a missing image shows the text on a plain card.",
+ "_doc": "Story ending (panel 1 follows docs/STORY.md): panels shown in order after the last arcade fight (phase 3 builds the player). image = res:// path (16:9, generated from tools/rig_art/ENDING_PROMPTS.md); a missing image shows the text on a plain card.",
  "fighter": "hamza",
  "panels": [
   {"image": "res://assets/endings/hamza_1.png",
-   "text": "The mela's last night. Dust in his hair, a cut over one eye, and the whole Walled City shouting his name."},
+   "text": "The cameras are still rolling when the factory's doors are chained shut. The glass string burns in a barrel, and the whole city hears it on the news: Basant is back."},
   {"image": "res://assets/endings/hamza_2.png",
    "text": "He doesn't buy a bike. He spends the prize on a thousand spools of plain cotton dor. No glass, no metal: string that can't hurt anyone."},
   {"image": "res://assets/endings/hamza_3.png",

@@ -1,4 +1,8 @@
-# Story mode: "The Grand Mela" (draft 2, 2026-12-15, for the user and family to review)
+# Story mode: "The Grand Mela" (draft 2, 2026-12-15; built the same day)
+
+**In the game (2026-12-15).** The text the game shows is `godot/data/story/story.json` (a few "after" lines were
+given a speaker there); this file is the design. Ending texts: only panel 1 changed, and needs no new picture
+(each ending shows one painting, on its last panel).
 
 **User's decisions (2026-12-15):** story mode **replaces the arcade ladder**. The six are not rivals, each is the
 hero of their own story, but they fight each other **because of one villain**. Every story: fights 1–5 against the
@@ -229,8 +233,8 @@ Spring, a Lahore rooftop, a sky full of yellow kites on cotton string. All six, 
 Prompts (2026-12-15): Jalal, Pahar, the gurz and cane, and new portraits of all eight in
 `tools/rig_art/prompts/STORY_PROMPTS.md` (from `story_cast.toml`, `rig_prompts.py story`); the studio stage and a
 finale track in `docs/PROMPTS_STAGES_MUSIC.md`.
-Delivered 2026-12-15: the six new portraits (in the game), the studio stage (`jalal_studio`) and its track
-(`stage_studio`, "Arena Showdown"). Still to come: Jalal, Pahar, the gurz and cane, and their portraits.
+Delivered and in the game 2026-12-15: the six new portraits, the studio stage (`jalal_studio`) and its track
+(`stage_studio`, "Arena Showdown"), Jalal and Pahar (rigs, portraits, the cane and gurz).
 - **Two new fighters:** Jalal and Pahar (reference, parts sheet, cut, rig; Pahar holds the gurz as a weapon). Small
   movesets of their own. Not playable (maybe Pahar unlocks after the epilogue).
 - **One new stage:** Jalal's TV studio arena (lights, cameras, a crowd in the dark, his name in lights without

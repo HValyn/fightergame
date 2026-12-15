@@ -92,6 +92,11 @@ static func has_new_art() -> bool:
 	return DirAccess.dir_exists_absolute(root_new) and not DirAccess.get_directories_at(root_new).is_empty()
 
 
+## The old (version 1) rigs are in the repo but not in exported builds (export_presets.cfg, 2026-12-15).
+static func has_old_art() -> bool:
+	return DirAccess.dir_exists_absolute(ROOT) and not DirAccess.get_directories_at(ROOT).is_empty()
+
+
 static func weapon_of(char_id: String) -> String:
 	return CharacterDB.get_character(char_id).weapon if char_id in CharacterDB.ids() else ""
 

@@ -112,4 +112,5 @@ rounds). MEDIUM and below: the masher wins 90–100 %.
 It also prints how many of the bot's basic attacks missed. `--step-in=N` tries another step-in distance (0 = off),
 `--step-always` steps even when the step can't reach (2026-12-15, 24 matches: off 96 % missed and HARD 50 %;
 always-step 34 % missed but HARD 63 %; the shipped "only if it reaches" 79 % missed, since the bot mashes from up to
-130 px, and HARD 54 %).
+130 px, and HARD 54 %). `--vs=jalal,pahar` plays only against those CPU fighters (2026-12-15, 24 matches: the
+same as vs Hamza and Bashir, whose frame data they use: HARD 38 %, 29 % adaptive; story mode's continues ease it).

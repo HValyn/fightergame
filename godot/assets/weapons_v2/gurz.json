@@ -1,0 +1,17 @@
+{
+ "id": "gurz",
+ "name": "Champion's gurz",
+ "px": 4.0,
+ "front": 58.0,
+ "back": 10.0,
+ "grip": [
+  41.0,
+  40.0
+ ],
+ "along_hand": 0.5,
+ "rest_angle": -90,
+ "hold": {
+  "pole_aim": 40,
+  "far_grip": 18
+ }
+}

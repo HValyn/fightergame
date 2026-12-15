@@ -1,0 +1,14 @@
+{
+ "id": "cane",
+ "name": "Jalal's cane",
+ "px": 4.0,
+ "front": 58.0,
+ "back": 3.0,
+ "grip": [
+  17.0,
+  12.0
+ ],
+ "along_hand": 0.5,
+ "rest_angle": -90,
+ "hold": {}
+}

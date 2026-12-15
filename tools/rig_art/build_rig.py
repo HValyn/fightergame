@@ -358,7 +358,7 @@ def main(argv=None) -> int:
     ap.add_argument("--no-import", action="store_true", help="skip the Godot re-import")
     a = ap.parse_args(argv)
     roster = R.load_roster()
-    by_id = {f.id: f for f in roster["fighters"]}
+    by_id = {f.id: f for f in R.rig_fighters(roster)}
     ids = list(by_id) if a.all else a.ids
     if not ids:
         ap.error("give fighter ids or --all")

@@ -1,5 +1,5 @@
 ## Character select. Cards along the bottom, the two fighters large above them (P1 left, P2 right).
-##   ARCADE: you pick; the ladder (ArcadeRun) chooses the five CPU opponents, so p2_id is "".
+##   STORY: you pick your hero; the story (ArcadeRun.for_story) chooses the CPU opponents, so p2_id is "".
 ##   VERSUS: P1 picks, then P2 picks with the same cards. PRACTICE: you pick, then pick your partner.
 ## Keyboard/gamepad: left/right moves, accept picks, back undoes. Touch/mouse: tap a card to see it, tap again
 ## (or PICK) to choose it.
@@ -11,7 +11,7 @@ signal confirmed(p1_id: String, p2_id: String)
 const P2_COLOR := Color("#5ab8ff")
 const LOCK_PAUSE := 0.7              # seconds both picks stay on screen before moving on
 
-var mode := "ARCADE"                 # ARCADE / VERSUS / PRACTICE
+var mode := "STORY"                  # STORY / VERSUS / PRACTICE
 var char_ids: Array = []
 var picks: Array[String] = []        # confirmed picks so far: [] -> [p1] -> [p1, p2]
 var start_index := 0                 # card focused when the screen opens (the last fighter played)
@@ -96,7 +96,7 @@ func _confirm(card: FighterCard) -> void:
 	if sound:
 		sound.say_name(card.char_id)
 	if picks.size() == 1:
-		if mode == "ARCADE":
+		if mode == "STORY":
 			picks.append("")                            # the ladder picks the opponents
 			_finish()
 		else:
@@ -192,7 +192,7 @@ func _draw_fighter(side: int) -> void:
 		var waiting := "?" if side == 1 else ""
 		UiKit.text(self, waiting, Vector2(cx - 150, feet_y - 80), 160, Color(1, 1, 1, 0.25),
 			HORIZONTAL_ALIGNMENT_CENTER, 300, 0, UiKit.font("display"))
-		var who := "5 CPU FIGHTERS" if mode == "ARCADE" else ("PLAYER 2" if mode == "VERSUS" else "PARTNER")
+		var who := "YOUR STORY" if mode == "STORY" else ("PLAYER 2" if mode == "VERSUS" else "PARTNER")
 		UiKit.text(self, who, Vector2(cx - 150, feet_y + 40), 26, Color(1, 1, 1, 0.4), HORIZONTAL_ALIGNMENT_CENTER, 300)
 		return
 	var c := CharacterDB.get_character(id)
@@ -213,6 +213,6 @@ func _draw_fighter(side: int) -> void:
 		accent.lightened(0.3) if locked else Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 520, 10, UiKit.font("display"))
 	UiKit.text(self, c.subtitle, Vector2(cx - 260, feet_y + 82), 20, Color(1, 1, 1, 0.8),
 		HORIZONTAL_ALIGNMENT_CENTER, 520, 4)
-	var tag := ("CPU" if mode == "ARCADE" else ("P2" if mode == "VERSUS" else "PARTNER")) if side == 1 else "P1"
+	var tag := ("CPU" if mode == "STORY" else ("P2" if mode == "VERSUS" else "PARTNER")) if side == 1 else "P1"
 	UiKit.text(self, tag, Vector2(cx - 260, 110), 24, P2_COLOR if side == 1 else UiKit.GOLD,
 		HORIZONTAL_ALIGNMENT_CENTER, 520, 5)

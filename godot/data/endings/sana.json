@@ -1,9 +1,9 @@
 {
- "_doc": "Arcade ending (format in hamza.json). Images from tools/rig_art/ENDING_PROMPTS.md.",
+ "_doc": "Story ending (panel 1 follows docs/STORY.md) (format in hamza.json). Images from tools/rig_art/ENDING_PROMPTS.md.",
  "fighter": "sana",
  "panels": [
   {"image": "res://assets/endings/sana_1.png",
-   "text": "Sana takes the trophy with her helmet still under one arm. She has two more deliveries tonight, and the customers are already calling."},
+   "text": "A hundred riders roll out of Jalal's lot with their horns going, Sana in front. She has two more deliveries tonight, and the customers are already calling."},
   {"image": "res://assets/endings/sana_2.png",
    "text": "The prize pays off the bike. Her first ride on a bike that's really hers goes straight down the coast road, with her mother on the back, laughing and holding on."},
   {"image": "res://assets/endings/sana_3.png",

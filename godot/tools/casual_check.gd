@@ -4,6 +4,7 @@
 ## It also prints how many of the bot's basic attacks (normals started from neutral) touched the opponent at all.
 ##   godot --headless --path godot -s res://tools/casual_check.gd [-- --matches=30 --step-in=30]
 ## --step-in=N tries another step-in distance (FighterSim.STEP_IN_MAX); 0 = no step-in.
+## --vs=jalal,pahar plays only against these CPU fighters (story mode's champion and boss).
 extends SceneTree
 
 
@@ -56,14 +57,18 @@ class CasualBot:
 
 func _init() -> void:
 	var matches := 30
+	var vs: PackedStringArray = []
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--matches="):
 			matches = int(a.get_slice("=", 1))
 		elif a == "--step-always":
 			FighterSim.step_in_only_reaching = false
+		elif a.begins_with("--vs="):
+			vs = a.get_slice("=", 1).split(",")
 		elif a.begins_with("--step-in="):
 			FighterSim.step_in_max = float(a.get_slice("=", 1))
 	var ids := CharacterDB.selectable_ids(false)
+	var opps: Array = ids if vs.is_empty() else Array(vs)
 	print("casual bot (simple controls) vs CPU, %d matches per row, step-in %d px, human win %%:" % [matches,
 		int(FighterSim.step_in_max)])
 	var basics := 0
@@ -74,7 +79,7 @@ func _init() -> void:
 			var draws := 0
 			for n in matches:
 				var p1: String = ids[n % ids.size()]
-				var p2: String = ids[(n * 7 + 3) % ids.size()]
+				var p2: String = opps[(n * 7 + 3) % opps.size()]
 				var m := MatchSim.new(CharacterDB.get_character(p1), CharacterDB.get_character(p2))
 				m.f1.simple_controls = true
 				m.ai2 = AIController.new(m.f2.character, skill, 1000 + n)

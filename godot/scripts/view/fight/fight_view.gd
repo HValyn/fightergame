@@ -442,9 +442,41 @@ func _draw_swing(f: FighterSim) -> void:
 		# from 40 % along the weapon to its tip: the fast part of the swing
 		var a0: Vector2 = a[0].lerp(a[1], 0.4)
 		var b0: Vector2 = b[0].lerp(b[1], 0.4)
-		var pts := PackedVector2Array([a0, a[1], b[1], b0])
-		var cols := PackedColorArray([Color(col, 0.0), Color(col, alpha), Color(Color.WHITE, alpha), Color(col, 0.0)])
-		cv.draw_polygon(pts, cols)
+		# two triangles, not one quad: a weapon pivoting inside the band makes the quad cross itself, which
+		# draw_polygon can't fill (Jalal's short cane did); a triangle with no area is skipped
+		var c0 := Color(col, 0.0)
+		var c1 := Color(col, alpha)
+		var c2 := Color(Color.WHITE, alpha)
+		for tri: Array in [[a0, a[1], b[1], c0, c1, c2], [a0, b[1], b0, c0, c2, c0]]:
+			var p0: Vector2 = tri[0]
+			var p1: Vector2 = tri[1]
+			var p2: Vector2 = tri[2]
+			if absf((p1 - p0).cross(p2 - p0)) > 1.0:
+				cv.draw_polygon(PackedVector2Array([p0, p1, p2]), PackedColorArray([tri[3], tri[4], tri[5]]))
+
+
+func _draw_drone(p: ProjectileSim, spec: Dictionary) -> void:
+	var at := Vector2(p.pos_x, p.pos_y)
+	var dir := signf(p.vel_x) if p.vel_x != 0.0 else 1.0
+	var col := Color(str(spec.get("color", "#1c1f2a")))
+	var gold := Color("#d9a93a")
+	var bob := sin(p.age * 0.35) * 2.0
+	at.y += bob
+	# arms and rotors (a rotor is a flat ellipse whose width flickers as it spins)
+	for side: float in [-1.0, 1.0]:
+		var hub := at + Vector2(side * 16.0, -8.0)
+		cv.draw_line(at + Vector2(side * 5.0, -2.0), hub, col, 3.0)
+		var w := 11.0 * absf(sin(p.age * 1.7 + side))
+		cv.draw_line(hub + Vector2(-w - 2.0, -2.0), hub + Vector2(w + 2.0, -2.0), Color(0.85, 0.85, 0.9, 0.6), 2.0)
+	# body, gold trim, camera with a lens facing where it flies
+	cv.draw_rect(Rect2(at + Vector2(-10, -6), Vector2(20, 11)), col)
+	cv.draw_rect(Rect2(at + Vector2(-10, -6), Vector2(20, 11)), gold, false, 1.5)
+	var lens := at + Vector2(dir * 7.0, 7.0)
+	cv.draw_circle(lens, 4.5, Color("#0c0c10"))
+	cv.draw_circle(lens, 2.2, Color("#5fb4ff"))
+	if p.age % 24 < 4:    # the flash
+		cv.draw_circle(lens, 18.0, Color(1, 1, 1, 0.35))
+		cv.draw_circle(lens, 8.0, Color(1, 1, 0.9, 0.85))
 
 
 func _draw_projectiles() -> void:
@@ -455,6 +487,9 @@ func _draw_projectiles() -> void:
 			var props: Dictionary = RigPoses.library(rig.id)["props"]
 			if props.has("wave"):    # a breaking wave rolling along the ground ("wave": {"color", "height"})
 				_draw_wave(p, props["wave"])
+				continue
+			if props.has("drone"):   # Jalal's camera drone: body, spinning rotors, a lens that flashes ("drone": {"color"})
+				_draw_drone(p, props["drone"])
 				continue
 			if props.has("ball"):    # a small ball with a motion trail ("ball": {"radius", "color"})
 				var spec: Dictionary = props["ball"]
