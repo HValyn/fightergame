@@ -32,14 +32,4 @@ ffmpeg -v error -y -ss 8 -t 5 -i "$TMP/fight.avi" \
   "$OUT/fight.gif"
 rm -rf "$TMP"
 ls -la "$OUT"
-# a stand-in cover (630x500, itch.io's grid size) cut from the VS screen until the painted cover arrives
-python3 - "$OUT" <<'PY' || echo "  (cover stand-in needs Pillow)"
-import sys
-from PIL import Image
-out = sys.argv[1]
-im = Image.open(f"{out}/6_vs.png").convert("RGB")
-w, h = im.size
-cw = int(h * 630 / 500)
-im.crop(((w - cw) // 2, 0, (w - cw) // 2 + cw, h)).resize((630, 500), Image.LANCZOS).save(f"{out}/cover_stand_in.png")
-print("  cover_stand_in.png")
-PY
+# the cover (store/itch/cover.png) comes from tools/ui/import_icon.py

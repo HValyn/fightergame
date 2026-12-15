@@ -272,13 +272,14 @@ Session D5: out the door
 - [ ] Release keystore (backed up in two places), signed APK, Windows + Linux builds from `scripts/build_all.sh`.
       Done 2026-12-11: package id `com.abubakar.nokjhok`, builds named `nokjhok*`, `scripts/make_release_keystore.sh`
       (user runs it: types the password; key in `~/keys/`, outside the repo), `build_all.sh --release` signs with it
-      (tested with a throwaway key: apksigner OK, not debuggable). **Left:** the user makes the key, backs it up
-      twice, and runs `scripts/build_all.sh --release`.
+      (tested with a throwaway key: apksigner OK, not debuggable). Key made 2026-12-15 (certificate name Khelo Kudo,
+      backed up on the user's Drive). **Left:** a second backup, and the user runs `scripts/build_all.sh --release`.
 - [ ] itch.io page (user makes the account): screenshots, a GIF, "early demo, free, no ads", AI-content disclosure,
       credits (Gemini art/audio). Upload with `butler`.
       Drafted 2026-12-15: `docs/ITCH_PAGE.md` (form fields, page text, controls, AI disclosure, checklist), 8 shots,
       a GIF and a stand-in cover in `store/itch/` (`scripts/store_shots.sh` remakes them). Account made by the user.
-      **Left:** studio name (also the certificate name), release key, icon and cover pictures, then publish.
+      Icon (Hamza's face) and cover (the six on a rooftop) in 2026-12-15 via `tools/ui/import_icon.py`; page text cut
+      short (one-line AI note). **Left:** developer name on the profile (open), release builds, then publish.
 - [ ] 5 playtesters (`docs/TESTERS.md`); fix the top three complaints.
 
 Asset spec for Gemini/ChatGPT requests: portraits 1024x1024, fighter centred, colours from the rig; stage art 16:9,
@@ -335,7 +336,8 @@ toon-rendered sprites) was piloted and rejected on 2026-12-10; the cutout rig st
 - [ ] 3 stages with parallax layers and light animation (kites, crowd, waves); cosmetic only. (2026-12-10: the 3
       paintings are in as flat stages; layers and animation still to do.)
 - [ ] HUD final art (health, meter, timer, round markers, names), fonts, game logo.
-- [ ] App icon, splash screen.
+- [ ] App icon, splash screen. (Icon done 2026-12-15: Android adaptive + legacy, Play 512, window icon; the
+      Windows .exe keeps Godot's icon until rcedit is set up.)
 - **Exit:** screenshots good enough to put on a store page.
 
 ### Phase 5: Playtest and balance (2–3 sessions + waiting time)
