@@ -279,7 +279,8 @@ Session D5: out the door
       Drafted 2026-12-15: `docs/ITCH_PAGE.md` (form fields, page text, controls, AI disclosure, checklist), 8 shots,
       a GIF and a stand-in cover in `store/itch/` (`scripts/store_shots.sh` remakes them). Account made by the user.
       Icon (Hamza's face) and cover (the six on a rooftop) in 2026-12-15 via `tools/ui/import_icon.py`; page text cut
-      short (one-line AI note). **Left:** developer name on the profile (open), release builds, then publish.
+      short (one-line AI note). Trailer `store/trailer.mp4` and a GIF under 3 MB by
+      `scripts/make_trailer.sh`; YouTube text in ITCH_PAGE.md. **Left:** developer name on the profile (open), release builds, then publish.
 - [ ] 5 playtesters (`docs/TESTERS.md`); fix the top three complaints.
 
 Asset spec for Gemini/ChatGPT requests: portraits 1024x1024, fighter centred, colours from the rig; stage art 16:9,

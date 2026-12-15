@@ -60,3 +60,20 @@ Made in Godot. The art and music were made with the help of generative AI.
 - [ ] Screenshots from `store/itch/` uploaded in this order: story dialogue, a fight, character select, VS, ladder
 - [ ] The GIF as the first media item (itch.io plays GIFs on the page)
 - [ ] Visibility: "Restricted" (only people with the link) for the testers first, then "Public"
+
+## Trailer (YouTube, then linked on the itch.io page)
+`store/trailer.mp4` (49 s, 1080p), made by `scripts/make_trailer.sh` (records real fights, ~2 min; not in git).
+The same script remakes `store/itch/fight.gif` under 3 MB. On itch.io: Edit game -> "Gameplay video or trailer" ->
+paste the YouTube link.
+
+- **Title:** Nok Jhok: Rooftop Fighters | Free 2D fighting game from Pakistan (Trailer)
+- **Description:**
+
+  Six fighters from six cities of Pakistan, a story for each, and one crooked TV tournament.
+  Easy one-button combos on phone or PC. Free, no ads.
+
+  Play it free on itch.io: <itch.io link>
+  Android and PC (Windows, Linux). Made in Godot; art and music made with the help of generative AI.
+
+- **Tags:** fighting game, indie game, Pakistan, 2D fighter, Godot, free game, Android game
+- **Category:** Gaming · **Made for kids:** No · **Altered or synthetic content:** No (it's game footage)
