@@ -1,0 +1,9 @@
+{
+  "name": "Hanna Lake, Quetta",
+  "layers": [
+    {
+      "image": "background.png",
+      "parallax": 0.0
+    }
+  ]
+}

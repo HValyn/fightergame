@@ -1,0 +1,9 @@
+{
+  "name": "Gujranwala Akhara",
+  "layers": [
+    {
+      "image": "background.png",
+      "parallax": 0.0
+    }
+  ]
+}

@@ -127,7 +127,7 @@ func test_new_art_falls_back_to_old_until_it_exists() -> void:
 	_reload_rigs()
 	check(FighterRig.for_character("ali", 1) != FighterRig.for_character("ali", 2), "two versions at once")
 	FighterRig.root_new = was
-	FighterRig.art = "old"
+	FighterRig.art = "new"
 	_reload_rigs()
 
 

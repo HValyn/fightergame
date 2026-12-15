@@ -34,7 +34,7 @@
    "near_forearm": 95,
    "far_upper_arm": 70,
    "far_forearm": 85,
-   "near_thigh": 100,
+   "near_thigh": 90,
    "near_shin": 0,
    "near_foot": 5,
    "far_thigh": -14,
@@ -288,10 +288,10 @@
   },
   "bat_low_active": {
    "chest": 36,
-   "head": -10,
-   "near_upper_arm": 58,
+   "head": -12,
+   "near_upper_arm": 50,
    "near_forearm": 0,
-   "pole_aim": -38,
+   "pole_aim": -52,
    "far_grip": 10
   },
   "drive_startup": {

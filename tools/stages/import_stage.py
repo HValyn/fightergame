@@ -40,6 +40,25 @@ STAGES = {
         "feet_y": 772,          # the flat wet sand, near its back edge
         "anchor": "center",
     },
+    # 2026-12-15, Gemini, from docs/PROMPTS_STAGES_MUSIC.md: a home stage for Bashir, Ali and Palwasha
+    "gujranwala_akhara": {
+        "name": "Gujranwala Akhara",
+        "source": ROOT / "inbox/gemini/2026-12-15/Wrestling_arena_at_sunrise_af371cae_2K.jpg",
+        "feet_y": 1240,         # the raked clay, in front of the wall (higher = more tree and sky in view)
+        "anchor": "center",
+    },
+    "quetta_hanna_lake": {
+        "name": "Hanna Lake, Quetta",
+        "source": ROOT / "inbox/gemini/2026-12-15/Hanna_Lake_stone_terrace_landscape_a45e240d_2K.jpg",
+        "feet_y": 1240,         # the stone terrace, in front of the railing
+        "anchor": "center",
+    },
+    "peshawar_bazaar": {
+        "name": "Qissa Khwani, Peshawar",
+        "source": ROOT / "inbox/gemini/2026-12-15/Bazaar_street_painting_for_game_dd6d614b_2K.jpg",
+        "feet_y": 1310,         # the brick street, in front of the kerb
+        "anchor": "center",
+    },
 }
 
 

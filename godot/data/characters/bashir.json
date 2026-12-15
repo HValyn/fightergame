@@ -7,7 +7,7 @@
  "stats": {
   "max_health": 125,
   "walk_speed": 3.9,
-  "jump_force": -15.0,
+  "jump_force": -16.5,
   "gravity": 0.8,
   "forward_dash_speed": 9.0,
   "back_dash_speed": 8.0,

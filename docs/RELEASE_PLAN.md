@@ -163,7 +163,8 @@ art has beaten it side by side. How-to: `docs/REDO_PLAN.md`, "Version 2".
 - [x] User: round 2, the parts sheets.
 - [x] Claude: cut, label, pivot, build (14 key poses per fighter checked by eye).
 - [x] User: round 3, the five weapon pictures (2026-12-15).
-- [ ] Test old against new on the phone. **The user picks; if the old art wins, it ships.**
+- [x] Test old against new. **2026-12-15: the user picked the new art.** It is the default now (`FighterRig.art`);
+      `--art=old` and the options row still show the old rigs.
 - [x] Moves for the new weapons (mugdar, bat, oar): 2026-12-15, `docs/WEAPONS.md`.
 - [ ] Portraits and endings to match the new art (after the friends' verdict).
 - [x] Step-in (user said yes 2026-12-15): a basic attack that falls up to 30 px short steps in during its startup
@@ -171,7 +172,12 @@ art has beaten it side by side. How-to: `docs/REDO_PLAN.md`, "Version 2".
       CPU gets it too against a player and spaces for it, never against a reeling opponent (that made jab infinites),
       and only when the step reaches (holding ATTACK from afar walked the masher in: it beat HARD 92 %). Masher vs
       HARD 50 % → 54 %.
-- Waiting (2026-12-15): the user leans to the new art; friends' feedback in about a week decides.
+- [x] Jumping over the opponent (2026-12-15): holding forward in the air slowed the jump (only Hamza always cleared);
+      Bashir couldn't clear anyone. Now holding the jump's direction keeps its speed, jumps go at least
+      `MIN_JUMP_SPEED`, Bashir jumps a little higher (15 → 16.5). Tested for every pair.
+- [x] Three new stages (Gujranwala akhara, Hanna Lake Quetta, Qissa Khwani Peshawar) and six recorded tracks
+      (menu, Karachi, Gwadar, akhara, Quetta, Peshawar; Gemini, `docs/PROMPTS_STAGES_MUSIC.md`). Loop points from
+      `import_music.py --find`. Spare: `street_brawl` (a second Karachi take, not played).
 
 ### Phase D: Basant demo on itch.io (added 2026-12-10; **paused 2026-12-14 at D5 until Phase V2 is done**; Claude drives)
 **Why:** five weeks of building, 17 of 47 boxes ticked, nothing in a player's hands. Three art directions in three

@@ -509,8 +509,8 @@ def music_gwadar() -> np.ndarray:
     return render_loop(bars, bpb, bpm, fill)
 
 
-# menu and Lahore now use Gemini's recorded "basant" track (tools/audio/import_music.py); music_menu and
-# music_lahore are kept in case a synthesized fallback is wanted again.
+# Every track is recorded now (Gemini, tools/audio/import_music.py; Karachi and Gwadar since 2026-12-15), so nothing
+# is synthesized by default; the music_* functions stay in case a fallback is wanted (`make_audio.py music`).
 MUSIC = {"stage_karachi": music_karachi, "stage_gwadar": music_gwadar}
 
 
@@ -530,7 +530,7 @@ def write_ogg(path: Path, x: np.ndarray) -> None:
 
 
 def main(argv: list[str]) -> None:
-    what = set(argv) or {"sfx", "music"}
+    what = set(argv) or {"sfx"}          # "music" would overwrite the recorded Karachi and Gwadar tracks
     if "sfx" in what:
         for name, x in sfx_all().items():
             write_wav(SFX_DIR / f"{name}.wav", x)

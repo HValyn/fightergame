@@ -187,11 +187,11 @@
    "pole_aim": 110
   },
   "club_low_active": {
-   "chest": 40,
-   "head": -14,
-   "near_upper_arm": 64,
+   "chest": 50,
+   "head": -20,
+   "near_upper_arm": 48,
    "near_forearm": 0,
-   "pole_aim": -30
+   "pole_aim": -34
   }
  },
  "loops": {

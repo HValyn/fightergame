@@ -14,8 +14,9 @@ const ROOT_NEW := "res://assets/rigs_v2"
 const WEAPONS := "res://assets/weapons"
 const WEAPONS_NEW := "res://assets/weapons_v2"
 ## Which art to show: "old", "new", or "both" = player 1 new against player 2 old (--art=, or the options row).
+## New is the default since 2026-12-15 (the user chose it); the old rigs stay as the fallback.
 const ARTS := ["old", "new", "both"]
-static var art := "old"
+static var art := "new"
 static var root_new := ROOT_NEW        # tests point this somewhere else
 const UP_BONES := ["chest", "head"]    # bones pointing up the body: "forward" is the other rotation sense
 ## Bones whose name contains one of these are loose cloth/hair and sway with movement (view only).

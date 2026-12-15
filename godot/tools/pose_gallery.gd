@@ -1,6 +1,6 @@
 ## Render every pose of the shared library for one rig into a PNG, for checking poses by eye.
 ##   godot --path godot -s res://tools/pose_gallery.gd -- --rig=bashir --out=/abs/path.png [--zoom=2]
-##   [--weapon=pole (any fighter can hold any weapon; none = bare hands)] [--art=new]
+##   [--weapon=pole (any fighter can hold any weapon; none = bare hands)] [--art=old] (default: the new art)
 ##   [--poses=guard,jab_active] [--cols=6]   (cells grow with zoom, so --zoom=6 gives close-ups)
 ## Needs a display (not --headless). Poses come from res://data/poses/poses.json.
 extends SceneTree
@@ -20,7 +20,7 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
-	rig = FighterRig.load_id(str(args.get("rig", "bashir")), str(args.get("weapon", "")), args.get("art", "") == "new")
+	rig = FighterRig.load_id(str(args.get("rig", "bashir")), str(args.get("weapon", "")), args.get("art", "new") != "old")
 	out = str(args.get("out", "user://pose_gallery.png"))
 	zoom = float(args.get("zoom", "2"))
 	if rig == null:

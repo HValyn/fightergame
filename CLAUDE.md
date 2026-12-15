@@ -75,6 +75,9 @@ Don't trust their claims about the code without checking (Gemini's frame-data in
   SPECIAL + direction picks a special by its `"simple"` key, SUPER (`super_btn`), double-tap = dash. The CPU, tests
   and tools keep the classic inputs (motions); both reach the same moves. Auto combos must be *measured* to connect
   (`tests/test_simple_controls.gd`). Tools that script a human side must set `simple_controls = false`.
+- Jumps (2026-12-15): in the air, holding the jump's direction keeps its speed (steering is `AIR_CONTROL` x walk);
+  diagonal jumps go at least `MIN_JUMP_SPEED`. Every fighter must be able to jump over every other
+  (`test_forward_jump_crosses_over_every_opponent`).
 - Step-in (2026-12-15): a basic attack from neutral that falls short by ≤ `STEP_IN_MAX` steps in during startup.
   Only when a `simple_controls` fighter is in the match (both sides get it, so CPU vs CPU/balance are untouched),
   not vs a reeling opponent (jab infinites), not when the step can't reach. `casual_check --step-in=N` measures.
@@ -91,8 +94,9 @@ Don't trust their claims about the code without checking (Gemini's frame-data in
 - Not simulated yet: `wall_bounce`, `ground_bounce`; `chip_kills` exists.
 
 ## Audio
-- `tools/audio/make_audio.py` synthesizes every sfx (`godot/assets/audio/sfx/*.wav`) and music loop
-  (`godot/assets/audio/music/*.ogg`); a recorded file with the same name replaces a generated one.
+- `tools/audio/make_audio.py` synthesizes every sfx (`godot/assets/audio/sfx/*.wav`). All music is recorded (Gemini,
+  `tools/audio/import_music.py`, `--find` suggests loop points); `make_audio.py music` would overwrite it with the old
+  synthesized stand-ins, so it isn't run by default. ffmpeg is the system one (/usr/bin).
 - `scripts/view/sound_director.gd` plays them from `FighterSim.events` and frame-to-frame state changes. Sound must
   stay out of `scripts/sim/`. Hit tiers (`SoundDirector.hit_tier`) are shared with the hit sparks in `fight/fight_view.gd`.
 - I can't hear: check generated audio by plotting waveforms/spectrograms, and ask the user to listen.
@@ -132,6 +136,7 @@ Don't trust their claims about the code without checking (Gemini's frame-data in
 - 2026-12-10: a 3D pilot (TRELLIS model → Blender toon render → sprites) was rejected: the cutouts feel more personal.
   The code is in git history (commit 20814a3 and before), removed from the tree.
 
+- 2026-12-15: **the new art won** (user's decision); it is the default (`FighterRig.art = "new"`), old rigs are the fallback.
 - 2026-12-14: the six get new designs (Phase V2, `docs/REDO_PLAN.md` "Version 2"): same people and proportions, made
   without the old pictures. **Covered, modest clothes for a Pakistani audience**, men and women (user's decision). **No longer limbs** (user's decision). Old and new art live side by side (`RIG_ART=v2` for the tools,
   `--art=old|new|both` in the game) until the user has compared them.

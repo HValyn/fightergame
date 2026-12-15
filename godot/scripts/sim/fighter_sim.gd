@@ -18,6 +18,9 @@ static var step_in_max := STEP_IN_MAX
 static var step_in_only_reaching := true
 const STEP_IN_MARGIN := 6.0           # aim this far inside the opponent's body, not at its edge
 const COYOTE_TIME_FRAMES := 3
+const AIR_CONTROL := 0.6              # x walk speed when steering in the air
+## A diagonal jump travels at least this fast (px/frame), so a slow walker (Bashir) can still jump over someone.
+const MIN_JUMP_SPEED := 5.0
 ## Parry (Mahnaz): a stance move with the "parry" property. A melee or projectile hit that lands while the stance is
 ## active does nothing; a melee attacker is left reeling for PARRIED_STUN frames and the stance's `counter` move
 ## starts at once. Throws beat it (they are unblockable).
@@ -222,7 +225,7 @@ func _update_movement(inp: InputFrame) -> void:
 		vel_x = 0.0
 		if inp.up and not inp.down and jumps_remaining > 0:
 			vel_y = character.jump_force
-			vel_x = character.walk_speed * (1 if inp.right else (-1 if inp.left else 0))
+			vel_x = maxf(character.walk_speed, MIN_JUMP_SPEED) * (1 if inp.right else (-1 if inp.left else 0))
 			_set_state(FT.State.JUMP)
 			jumps_remaining -= 1
 			coyote_time_remaining = 0
@@ -261,10 +264,13 @@ func _update_movement(inp: InputFrame) -> void:
 			elif is_back:
 				_start_dash(false)
 	else:
-		if inp.left:
-			vel_x = -character.walk_speed * 0.6
-		elif inp.right:
-			vel_x = character.walk_speed * 0.6
+		# Air control: steer at AIR_CONTROL x walk speed, but holding the way you jumped keeps the jump's speed
+		# (it used to slow a forward jump down, so a jump at the opponent landed on their head instead of over them).
+		var dir := -1 if inp.left else (1 if inp.right else 0)
+		if dir != 0:
+			var steer := dir * character.walk_speed * AIR_CONTROL
+			if not (signf(vel_x) == dir and absf(vel_x) > absf(steer)):
+				vel_x = steer
 		if inp.up and not prev.up and jumps_remaining > 0:
 			vel_y = character.jump_force * 0.85
 			jumps_remaining -= 1
