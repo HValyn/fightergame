@@ -89,3 +89,37 @@ Ask the music model that made `basant`. Paste the **common part** first, then th
 Not needed for poses: they are numbers in `godot/data/poses/<id>.json` that Claude writes and checks by eye with
 `pose_gallery.gd`. The local image models will be useful after the friends' verdict on the new art. The new select
 portraits and the arcade ending paintings must match the new designs, and those need the new reference images.
+
+## App icon and itch.io cover (added 2026-12-15)
+
+The icon today is a placeholder (`godot/icon.svg`). Ask Gemini (same style as the portraits). Claude cuts the
+results into Android's launcher sizes (192 px, and the adaptive icon's 432 px foreground and background), the
+512 px Google Play icon, and the desktop icon.
+
+**Icon (make 3–4 and pick one; it must read at the size of a fingernail):**
+
+> App icon for a 2D fighting game, square 1:1, 1024x1024. Hand-painted cel-shaded illustration with bold clean
+> dark outlines and vivid colours inspired by Pakistani truck art. One big simple shape in the middle: a bright
+> yellow diamond-shaped paper kite (patang) with a short tail, and crossed behind it a bamboo pole and a cricket
+> bat, like a crest. Flat deep indigo background with a thin gold truck-art border of small flowers near the
+> edge. Everything important stays inside the middle two thirds of the image (phones cut the corners round).
+> High contrast, very few details, no text, no letters, no logo, no watermark, no people.
+
+**Icon, variant with a face (if the kite looks too plain):**
+
+> App icon for a 2D fighting game, square 1:1, 1024x1024, same style: the attached Hamza portrait's head and
+> shoulders, big and centred, grinning, with a yellow kite flying behind his shoulder, flat deep indigo background,
+> thin gold truck-art border near the edge. Everything important inside the middle two thirds. No text.
+
+(Attach `godot/assets/portraits/hamza.jpg` for the variant.)
+
+**itch.io cover (630x500, shown on the store grid):**
+
+> Wide key art for a 2D fighting game, 4:3 landscape, at least 1890x1500. Hand-painted cel-shaded illustration,
+> bold outlines, Pakistani truck-art colours. A Lahore rooftop at golden hour, the sky full of kites. Six fighters
+> in a dynamic group pose, matching the attached portraits exactly (faces, clothes, weapons): a wiry young man
+> with a bamboo kite pole, a huge wrestler with a wooden club, a karate teacher in a white gi, a young woman
+> rider in a denim jacket with a cricket bat, a squash player in a black sports hijab with a racquet, and a
+> Baloch woman in a teal dress with an oar. Leave the top quarter calm (the title goes there). No text, no logo.
+
+(Attach the six portraits from `godot/assets/portraits/`.)
