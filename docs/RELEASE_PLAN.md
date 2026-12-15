@@ -402,6 +402,9 @@ simple tournament/lobby features · golden replay tests and visual baselines.
   testers' notes, fix the top three complaints, then Phase 6 (Google Play: .aab, listing, closed test with 12
   testers for 14 days). Still open from before: portraits/endings for the new art, the camera cutting feet on wide
   phones, hems in kicks, Hamza's spool, the Windows .exe icon (needs rcedit), a credits screen.
+  Same day, second machine synced: latest main pulled, `tools/rig_art/rig_raw/` (original pictures) and
+  `store/trailer.mp4` restored from the pack (both git-ignored); the pack and the old Gemini zip (already in
+  `inbox/gemini/2026-12-10/`, minus the rejected fighter_inspector.html) kept in `build/`.
 - 2026-12-14. Release paused; new Phase V2 (the six redrawn with flair, weapons separate). Prompts written, engine and
   pipeline ready and tried with stand-in pictures. 145 Godot tests, 33 Python tests, soak and audit pass.
   **Next session starts here:** prompts rewritten the same day (new covered designs, no old picture attached);
