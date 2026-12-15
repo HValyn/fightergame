@@ -51,6 +51,7 @@ Made in Godot. The art and music were made with the help of generative AI.
 
 ### Install
 - **Android:** download the APK, open it, and allow installs from your browser or Files app when asked.
+  Had an early test version? Uninstall it first, or Android says "App not installed".
   Android 7 or newer. (Google Play version coming later.)
 - **Windows:** download, unzip, run `nokjhok.exe`. Windows may warn about an unknown publisher: "More info", then
   "Run anyway".
