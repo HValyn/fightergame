@@ -59,6 +59,13 @@ STAGES = {
         "feet_y": 1310,         # the brick street, in front of the kerb
         "anchor": "center",
     },
+    # 2026-12-15, story mode finale (docs/STORY.md): Seth Jalal's TV studio
+    "jalal_studio": {
+        "name": "The Grand Mela Studio",
+        "source": ROOT / "inbox/gemini/2026-12-15/Fighting_tournament_stage_in_studio_50f97212_2K.jpg",
+        "feet_y": 1262,         # the black stage floor just in front of the screens (lower = lights cut off)
+        "anchor": "center",
+    },
 }
 
 

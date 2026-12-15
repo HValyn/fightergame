@@ -1,0 +1,9 @@
+{
+  "name": "The Grand Mela Studio",
+  "layers": [
+    {
+      "image": "background.png",
+      "parallax": 0.0
+    }
+  ]
+}

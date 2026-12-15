@@ -19,10 +19,11 @@ const VOICES := 12                       # simultaneous effects
 const MENU_TRACK := "menu"
 ## stage keyword -> track; a stage whose id contains the keyword gets that track.
 const FIGHT_TRACKS := {"lahore": "basant", "karachi": "stage_karachi", "gwadar": "stage_gwadar", "akhara": "stage_akhara",
-	"quetta": "stage_quetta", "peshawar": "stage_peshawar"}
+	"quetta": "stage_quetta", "peshawar": "stage_peshawar", "studio": "stage_studio"}
 ## Where a track loops back to, in seconds (must match tools/audio/import_music.py).
 const LOOP_OFFSETS := {"basant": 23.85, "menu": 28.288, "stage_karachi": 25.24, "stage_gwadar": 55.655,
-	"stage_akhara": 38.417, "stage_quetta": 42.653, "stage_peshawar": 32.531, "street_brawl": 29.897}
+	"stage_akhara": 38.417, "stage_quetta": 42.653, "stage_peshawar": 32.531, "street_brawl": 29.897,
+	"stage_studio": 32.202}
 const ANNOUNCER_DB := 0.0
 ## How long into the round's outro "Perfect!" comes, after "Knockout!".
 const PERFECT_DELAY_FRAMES := 55

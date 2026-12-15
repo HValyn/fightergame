@@ -44,6 +44,7 @@ TRACKS = {
     "stage_quetta": (G15 / "Mountain Duel.wav", 42.653, 101.750),         # 130 BPM
     "stage_peshawar": (G15 / "Fight Ready.wav", 32.531, 89.420),          # 135 BPM
     "street_brawl": (G15 / "Street Brawl.wav", 29.897, 95.039),           # 140 BPM: a second Karachi take, spare
+    "stage_studio": (G15 / "Arena Showdown.wav", 32.202, 80.202),         # 145 BPM, 29 bars: story finale
 }
 OUT = ROOT / "godot/assets/audio/music"
 

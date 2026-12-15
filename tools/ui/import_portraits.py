@@ -16,15 +16,16 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "godot/assets/portraits"
 SIZE = 768
-SRC = ROOT / "inbox/gemini/2026-12-11"
+G15 = ROOT / "inbox/gemini/2026-12-15"
 
+# 2026-12-15: the new art (tools/rig_art/prompts/STORY_PROMPTS.md, part 4); the old ones are in git history
 PORTRAITS = {
-    "hamza": SRC / "Hamza_holding_kite_pole_65b2850f_2K.jpg",
-    "mahnaz": SRC / "Woman_posing_in_fighting_guard_ce8f162e_2K.jpg",
-    "ali": SRC / "Karate_teacher_gathering_energy_987f7c9b_2K.jpg",
-    "bashir": SRC / "Wrestler_holding_club_c9e3adb6_2K.jpg",
-    "sana": SRC / "Woman_posing_for_fighting_game_88b9dc38_2K.jpg",
-    "palwasha": SRC / "Squash_player_holding_racquet_6128a9c9_2K.jpg",
+    "hamza": G15 / "Character_holding_bamboo_pole_po…_1b9b1913_2K.jpg",
+    "mahnaz": G15 / "Character_portrait_for_fighting_…_a8818fc1_2K.jpg",
+    "ali": G15 / "Fighting_game_character_art_port…_3d05599a_2K.jpg",
+    "bashir": G15 / "Character_art_for_fighting_game_41092325_2K.jpg",
+    "sana": G15 / "Character_portrait_for_fighting_…_cfe28811_2K.jpg",
+    "palwasha": G15 / "Character_portrait_holding_squas…_8b6b9737_2K.jpg",
 }
 
 
