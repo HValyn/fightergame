@@ -42,7 +42,20 @@ Ask the same model that made the Lahore rooftop (Gemini), so the paintings match
 > strings of warm yellow bulbs and a few hanging lanterns, a green-and-white squash-club poster shape with no words on
 > one wall, pigeons on the balconies, a minaret far behind, a deep orange and violet evening sky.
 
-## Music (6)
+## Story mode stage: Jalal's TV studio (added 2026-12-15, `docs/STORY.md`)
+
+The finale (Pahar, then Seth Jalal). Paste the **common part** above first, then:
+
+> The final of a glamorous televised fighting tournament, inside a huge dark TV studio at night: the floor is a wide,
+> flat, polished black stage with a thin gold edge along its front. Behind it a giant curved wall of glowing screens
+> showing only abstract gold and deep-blue patterns and a large gold crest of two crossed kite strings (no letters),
+> rows of bright stage lights and spotlights on a metal rig high above, two big studio cameras on cranes far to the
+> left and right, a dark audience in tiered seats in the back, small and lit only by the glow of their phones, haze in
+> the light beams, a few gold paper streamers in the air high up. Rich, a little cold and showy, gold and deep blue.
+
+Save in `inbox/<who>/<date>/`; it becomes `jalal_studio` (`tools/stages/import_stage.py`).
+
+## Music (6 + 1)
 
 Ask the music model that made `basant`. Paste the **common part** first, then the track's own paragraph.
 
@@ -66,6 +79,10 @@ Ask the music model that made `basant`. Paste the **common part** first, then th
    tabla percussion in the fast attan rhythm, a squash-ball "pock" used as a rhythmic hit, bright and confident.
 6. **Character select / menu.** Short loop, 45 to 60 seconds, around 110 BPM: light tabla and dhol groove, harmonium
    and flute melody, a kite-festival feeling, calm enough to sit under menus.
+7. **Story finale: Jalal's studio (added 2026-12-15).** Big, tense and showy, around 145 BPM: a glossy TV-show fanfare
+   played on brass and synth that turns dark, heavy dhol and nagara with a pounding four-on-the-floor kick, a
+   sarangi or shehnai lead that sounds a little menacing, a slow heavy middle section with deep drums (the giant),
+   then the full beat returns faster and brighter as if the heroes are winning, crowd roar under the loudest parts.
 
 ## About poses from image models
 

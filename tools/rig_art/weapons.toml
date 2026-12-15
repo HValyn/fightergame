@@ -67,3 +67,23 @@ along_hand = 0.5
 rest_angle = -90
 hold = { pole_aim = 28, far_grip = 48 }
 look = "a wooden fishing-boat oar from Gwadar: long round sea-worn shaft, a long flat blade at the top painted like a Gwadar fishing boat in blue, white and red bands with a small painted fish, chipped paint, thin rope wound around the shaft as a grip"
+
+# Story mode (docs/STORY.md): the villains' weapons. Sizes are first guesses until their moves exist.
+[gurz]
+name = "Champion's gurz"
+fighter = "pahar"
+front = 60
+back = 16
+along_hand = 0.5
+rest_angle = -90
+hold = { pole_aim = 40, far_grip = 18 }
+look = "a heavy ceremonial champion's mace (gurz): a thick dark iron shaft with three brass rings and a worn brown leather grip at the bottom, a big round head at the top made of iron and brass with blunt raised ridges like a melon, no spikes, old dents and polish, a small red cloth tassel tied under the head"
+
+[cane]
+name = "Jalal's cane"
+fighter = "jalal"
+front = 42
+back = 6
+along_hand = 0.5
+rest_angle = -90
+look = "a rich man's walking cane: a slim straight shaft of polished black wood, a heavy solid gold handle at the bottom shaped like a lion's head, a thin gold band at the neck and a small gold tip at the top"

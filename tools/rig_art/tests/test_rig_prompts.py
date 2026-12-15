@@ -95,7 +95,21 @@ def test_v2_markdown_has_every_picture():
     md = R.render_v2_markdown(R.load_roster(art="v2"))
     for i in SIX:
         assert f"rig_raw/v2/{i}/reference.png" in md and f"rig_raw/v2/{i}/parts.png" in md
-    weapons = R.load_weapons()[1]
+    weapons = {k: w for k, w in R.load_weapons()[1].items() if w["fighter"] in SIX}
     assert {w["fighter"] for w in weapons.values()} == SIX - {"ali"}
     assert all(f"rig_raw/v2/weapons/{w}.png" in md for w in weapons)
     assert md.count("```text") == 17
+
+
+def test_story_markdown_has_villains_weapons_and_eight_portraits():
+    md = R.render_story_markdown(R.load_roster(art="v2"))
+    cast, bgs = R.load_story_cast()
+    assert {f.id for f in cast} == {"jalal", "pahar"}
+    for f in cast:
+        assert f"rig_raw/v2/{f.id}/reference.png" in md and f"rig_raw/v2/{f.id}/parts.png" in md
+    for w in ("gurz", "cane"):
+        assert f"rig_raw/v2/weapons/{w}.png" in md
+    for i in SIX | {"jalal", "pahar"}:
+        assert f"rig_raw/v2/{i}/portrait.png" in md and i in bgs
+    assert md.count("```text") == 2 + 2 + 2 + 8
+    assert "magenta" not in " ".join(bgs.values()).lower()     # portraits sit on their own colour, never the key

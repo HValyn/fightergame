@@ -226,6 +226,9 @@ Spring, a Lahore rooftop, a sky full of yellow kites on cotton string. All six, 
 - PAHAR: "...You all hit very hard."
 
 ## What this needs (production list)
+Prompts (2026-12-15): Jalal, Pahar, the gurz and cane, and new portraits of all eight in
+`tools/rig_art/prompts/STORY_PROMPTS.md` (from `story_cast.toml`, `rig_prompts.py story`); the studio stage and a
+finale track in `docs/PROMPTS_STAGES_MUSIC.md`.
 - **Two new fighters:** Jalal and Pahar (reference, parts sheet, cut, rig; Pahar holds the gurz as a weapon). Small
   movesets of their own. Not playable (maybe Pahar unlocks after the epilogue).
 - **One new stage:** Jalal's TV studio arena (lights, cameras, a crowd in the dark, his name in lights without
