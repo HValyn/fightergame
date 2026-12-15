@@ -276,6 +276,9 @@ Session D5: out the door
       twice, and runs `scripts/build_all.sh --release`.
 - [ ] itch.io page (user makes the account): screenshots, a GIF, "early demo, free, no ads", AI-content disclosure,
       credits (Gemini art/audio). Upload with `butler`.
+      Drafted 2026-12-15: `docs/ITCH_PAGE.md` (form fields, page text, controls, AI disclosure, checklist), 8 shots,
+      a GIF and a stand-in cover in `store/itch/` (`scripts/store_shots.sh` remakes them). Account made by the user.
+      **Left:** studio name (also the certificate name), release key, icon and cover pictures, then publish.
 - [ ] 5 playtesters (`docs/TESTERS.md`); fix the top three complaints.
 
 Asset spec for Gemini/ChatGPT requests: portraits 1024x1024, fighter centred, colours from the rig; stage art 16:9,
