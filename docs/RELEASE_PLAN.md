@@ -351,6 +351,33 @@ toon-rendered sprites) was piloted and rejected on 2026-12-10; the cutout rig st
 - [ ] Performance on the weakest phone we can get.
 - **Exit:** no "unfair" or "confusing" item repeated by more than one tester is left unfixed.
 
+### Phase A: Smoother animation (added 2026-12-16, **before Google Play**; 3–5 sessions)
+Animation is the weakest grade in `docs/REVIEW.md` (D+): fighters stop dead at every key pose, all bones move
+together, parts are rigid. Fix it before the Play listing, because store screenshots, trailer and first reviews
+would show the old motion. The brief is `fightergame-smooth-animation.md` in the HValyn/Ideas repo (2026-12-15),
+checked against the code on 2026-12-16. All of it is view-side: `scripts/sim/` untouched, poses stay a function of
+sim state, frame data keeps the timing. Run the tests, soak and `hitbox_check` after **every** step (the art must not
+drift from the hitboxes). Work on Hamza first, then roll out to the other five.
+- [ ] Motion lab tool next to `tools/pose_gallery.gd`: onion-skinned frame strips of a move, per-bone angular
+      velocity and jerk curves, planted-foot slide in px, pelvis path, before/after for one seed.
+- [ ] Decide with the user how state changes blend (walk → attack, attack → hit): a stateless pose can't continue
+      from the previous state; a view-only memory would need to be rollback-safe. Ask before building.
+- [ ] 1. Spline interpolation (Catmull-Rom/Hermite on bone angles, with angle wrapping) through the key poses
+      instead of the two-pose lerp in `rig_poses.gd`.
+- [ ] 2. Overlap and follow-through: child bones sample the pose curve a little later (forearm → hand → weapon,
+      chest → head).
+- [ ] 3. Per-phase easing: anticipation inside startup (never adds frames), snap into active, overshoot and settle
+      within recovery (closed-form damped curve).
+- [ ] **Checkpoint:** the user watches Hamza on the phone. If steps 1–3 don't visibly help, stop and rethink.
+- [ ] 4. Foot locking with the existing two-bone IK; walk-cycle speed from `vel_x` (no skating).
+- [ ] 5. Weight and lean from sim state: pelvis dip and chest lean into strikes, lean on dash and on hit, walk bob.
+- [ ] 6. Additive hit reactions by height, strength and side, decaying with hitstun (several variants, not one).
+- [ ] Roll out to Bashir, Ali, Sana, Palwasha, Mahnaz (and the story fighters Jalal and Pahar).
+- [ ] Re-shoot store screenshots, the trailer and the itch GIF (`scripts/store_shots.sh`, `scripts/make_trailer.sh`).
+- **Exit:** the user says the motion is clearly smoother on the phone; tests, soak, audit and `hitbox_check` pass.
+- Not in this phase: springy cloth with memory, squash and stretch (brief items 7–8, optional if time allows),
+  bending meshes and mocap-based poses (items 9–10): see "After 1.0".
+
 ### Phase 6: Store release (2 sessions + store waiting times)
 - [x] Change the Android package name: `com.abubakar.nokjhok` (2026-12-11, D5).
 - [ ] Release keystore (backed up in two places), Android App Bundle (`.aab`), target API level Google requires.
@@ -391,9 +418,12 @@ Accounts, payments and identity forms are the user's to do; Claude can prepare e
 
 ## After 1.0 (not now)
 Rollback online play (1.1) · Steam release (if itch/Play go well) · the other 10 fighters as free updates · Urdu UI ·
-simple tournament/lobby features · golden replay tests and visual baselines.
+simple tournament/lobby features · golden replay tests and visual baselines · bending meshes at elbows, knees and
+waist (skinned `draw_polygon`) and more per-move poses from mocap (Ideas repo, `smooth-animation.md`).
 
 ## Progress log
+- 2026-12-16 (still paused): **Phase A (smoother animation) added before Google Play** (user's decision), from the
+  Ideas repo brief. New order when we come back: itch.io feedback and the top three complaints → Phase A → Phase 6.
 - 2026-12-15, **project paused** (user's decision; back in a few months). Version 0.1.0 is on itch.io
   (https://2010ee146.itch.io/nok-jhok, password for now; the user makes it and the YouTube trailer public after a
   phone test). Release key: CN Khelo Kudo, in ~/keys and on the user's Drive. Everything (builds, store images,
