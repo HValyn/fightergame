@@ -378,19 +378,24 @@ drift from the hitboxes). Work on Hamza first, then roll out to the other five.
       few frames, which is accepted. **Built 2026-12-16** (`scripts/view/pose_blender.gd`, used by the fight view
       and the motion lab; tests in `tests/test_pose_blender.gd`): snaps in moves roughly halved, CPU-match snaps
       halved or better, less jerk for every fighter (table in docs/TESTING.md).
-- [ ] **3D-skeleton pilot** (added 2026-12-16, user's request): the same 2D parts driven by a 3D skeleton projected
+- [x] **3D-skeleton pilot** (added 2026-12-16, user's request): the same 2D parts driven by a 3D skeleton projected
       onto the side view. Torso twist moves the shoulders and hips apart, limbs that swing toward the camera get
       shorter, and depth decides what is drawn in front (the far-arm problems solved for all fighters at once).
       Not the rejected 3D pilot of 2026-12-10: the art stays the same pictures. Pilot on Hamza (guard, walk, low
       kick, super), shown to the user next to today's version. If it wins it replaces step 1; if not, step 1 as
-      planned. **Built 2026-12-16, waiting for the user's verdict** (`scripts/view/rig_3d.gd`, off unless `--rig3d`;
+      planned. **Built 2026-12-16; user's verdict: stay 2D** (the pilot stays in the code, off) (`scripts/view/rig_3d.gd`, off unless `--rig3d`;
       Hamza's depth values in `data/poses/depth/hamza.json`). Finding: the parts are side-view pictures, so a chest
       can't turn; twisting about the middle slid the near shoulder off the drawn chest, and turning the arms with
       the chest pulled the hands back (the poses were made for the side view). What works: twist moves only the
       hidden far side, limbs shorten when swung toward the camera, depth decides arm draw order. The visible
       gain is small next to today's rig; a real turn needs parts drawn from more angles or full 3D.
-- [ ] 1. Spline interpolation (Catmull-Rom/Hermite on bone angles, with angle wrapping) through the key poses
-      instead of the two-pose lerp in `rig_poses.gd`.
+- [x] 1. Spline interpolation (Catmull-Rom/Hermite on bone angles, with angle wrapping) through the key poses
+      instead of the two-pose lerp in `rig_poses.gd`. Done 2026-12-16 (`RigPoses.curve`: Hermite, never past an
+      authored pose, rests where a value turns or a key repeats; used by every loop and by follow-throughs).
+      Measured gain is small: walk keys are stride extremes (the legs turn round there anyway), and the
+      blending had already removed the walk's snaps. The big remaining stiffness is the hit frames: a one-frame
+      snap into the hit pose, then a dead hold (29 of Hamza's 61 CPU-match dead stops, 18 of his 20 snaps):
+      that is step 3.
 - [ ] 2. Overlap and follow-through: child bones sample the pose curve a little later (forearm → hand → weapon,
       chest → head).
 - [ ] 3. Per-phase easing: anticipation inside startup (never adds frames), snap into active, overshoot and settle
@@ -459,7 +464,8 @@ waist (skinned `draw_polygon`) and more per-move poses from mocap (Ideas repo, `
   gurz grip). User chose view-side memory for state changes; built the same day (PoseBlender). Two-handed
   far arms: when the weapon swings back over the head the far grip comes within 30-40 px of the shoulder and the
   IK spins the forearm; plan: let the far hand let go smoothly when the arm folds that far (show the user).
-  **Next:** a first review sheet for the user, then step 1 (splines) on Hamza.
+  Later the same day: user chose to stay 2D after the 3D-skeleton pilot; step 1 (curves through keys) done.
+  **Next:** step 3 (wind-up into a fast strike, overshoot and settle in the hit frames), then step 2.
 - 2026-12-16 (still paused): **Phase A (smoother animation) added before Google Play** (user's decision), from the
   Ideas repo brief. New order when we come back: itch.io feedback and the top three complaints → Phase A → Phase 6.
 - 2026-12-15, **project paused** (user's decision; back in a few months). Version 0.1.0 is on itch.io

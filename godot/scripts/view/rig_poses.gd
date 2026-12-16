@@ -100,6 +100,83 @@ static func blend(a: Dictionary, b: Dictionary, t: float) -> Dictionary:
 	return out
 
 
+## A curve through several key poses (Phase A step 1): each value keeps moving through a key instead of
+## stopping there, as the two-pose blend() did (key -> stop -> key read as robotic). Cubic Hermite with
+## tangents from the neighbouring keys, shaped so the curve never swings past an authored pose: where a value
+## turns round at a key (the top of a swing) or a key repeats (a hold), it rests there.
+## `times`: each key's time (ascending); `t`: the time to sample. closed = a loop of length `period`, the last key
+## running back into the first. Open curves start and end at rest. Text values (like "plant") switch halfway.
+static func curve(keys: Array[Dictionary], times: PackedFloat32Array, t: float, closed := false,
+		period := 0.0) -> Dictionary:
+	var n := keys.size()
+	if n == 1:
+		return keys[0].duplicate()
+	if closed:
+		t = fposmod(t - times[0], period) + times[0]
+	var seg := n - 1 if closed else n - 2
+	for i in range(n - 1):
+		if t < times[i + 1]:
+			seg = i
+			break
+	if not closed:
+		t = clampf(t, times[0], times[n - 1])
+	var i1 := (seg + 1) % n
+	var t0 := times[seg]
+	var t1 := times[i1] if i1 > seg else times[i1] + period
+	var h := maxf(0.0001, t1 - t0)
+	var u := clampf((t - t0) / h, 0.0, 1.0)
+	var u2 := u * u
+	var u3 := u2 * u
+	var h00 := 2.0 * u3 - 3.0 * u2 + 1.0
+	var h10 := u3 - 2.0 * u2 + u
+	var h01 := -2.0 * u3 + 3.0 * u2
+	var h11 := u3 - u2
+	var out := {}
+	var names := {}
+	for k: Dictionary in keys:
+		for name in k:
+			names[name] = true
+	for name in names:
+		var a: Variant = keys[seg].get(name)
+		var b: Variant = keys[i1].get(name)
+		if a is String or b is String or name == "plant":
+			var pick: Variant = (b if u >= 0.5 else a)
+			if pick == null:
+				pick = a if b == null else b
+			out[name] = pick
+			continue
+		var pa := float(a) if a != null else 0.0
+		var pb := float(b) if b != null else 0.0
+		var ma := _tangent(keys, times, seg, name, closed, period)
+		var mb := _tangent(keys, times, i1, name, closed, period)
+		out[name] = h00 * pa + h10 * h * ma + h01 * pb + h11 * h * mb
+	if not out.has("plant"):
+		out["plant"] = "feet"
+	return out
+
+
+## Slope of one value at key i (units per time): from the keys either side, 0 at a turn, a hold or an open end.
+static func _tangent(keys: Array[Dictionary], times: PackedFloat32Array, i: int, name: String, closed: bool,
+		period: float) -> float:
+	var n := keys.size()
+	if not closed and (i == 0 or i == n - 1):
+		return 0.0
+	var ip := (i - 1 + n) % n
+	var inx := (i + 1) % n
+	var tp := times[ip] - (period if ip > i else 0.0)
+	var tn := times[inx] + (period if inx < i else 0.0)
+	var p := float(keys[i].get(name, 0.0))
+	var dp := p - float(keys[ip].get(name, 0.0))
+	var dn := float(keys[inx].get(name, 0.0)) - p
+	if dp * dn <= 0.0:
+		return 0.0                                 # turning round here, or holding: rest on the key
+	var m := (dp + dn) / maxf(0.0001, tn - tp)
+	# no swinging past the keys either side (Fritsch-Carlson): limit the slope to 3x each neighbouring chord
+	var sp := dp / maxf(0.0001, times[i] - tp)
+	var sn := dn / maxf(0.0001, tn - times[i])
+	return signf(m) * minf(absf(m), 3.0 * minf(absf(sp), absf(sn)))
+
+
 static func smooth(t: float) -> float:
 	t = clampf(t, 0.0, 1.0)
 	return t * t * (3.0 - 2.0 * t)
@@ -114,11 +191,12 @@ static func loop(name: String, t: int, rig_id := "") -> Dictionary:
 	var keys: Array = spec["keys"]
 	var frames := maxi(1, int(spec.get("frames", 40)))
 	var per := float(frames) / keys.size()
-	var pos := fmod(float(t), float(frames)) / per
-	var i := int(pos)
-	var a := named(str(keys[i % keys.size()]), rig_id)
-	var b := named(str(keys[(i + 1) % keys.size()]), rig_id)
-	return blend(a, b, smooth(pos - i))
+	var poses: Array[Dictionary] = []
+	var times := PackedFloat32Array()
+	for k in keys.size():
+		poses.append(named(str(keys[k]), rig_id))
+		times.append(k * per)
+	return curve(poses, times, float(t), true, float(frames))
 
 
 static func _attack_spec(a: AttackData, rig_id: String) -> Dictionary:
@@ -216,9 +294,8 @@ static func _attack_pose(f: FighterSim, rig_id: String) -> Dictionary:
 			var into := f.attack_frame - a.startup - a.active
 			var t := float(into + 1) / maxi(1, a.recovery)
 			if spec.has("follow"):
-				# follow-through: the first third of recovery carries on past the target, then settles back
+				# follow-through: the first third of recovery carries on past the target, then settles back,
+				# without stopping at the follow pose
 				var follow := named(str(spec["follow"]), rig_id)
-				if t < 0.33:
-					return blend(active, follow, smooth(t / 0.33))
-				return blend(follow, base, smooth((t - 0.33) / 0.67))
+				return curve([active, follow, base] as Array[Dictionary], PackedFloat32Array([0.0, 0.33, 1.0]), t)
 			return blend(active, base, smooth(t))
