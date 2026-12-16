@@ -398,8 +398,13 @@ drift from the hitboxes). Work on Hamza first, then roll out to the other five.
       that is step 3.
 - [ ] 2. Overlap and follow-through: child bones sample the pose curve a little later (forearm → hand → weapon,
       chest → head).
-- [ ] 3. Per-phase easing: anticipation inside startup (never adds frames), snap into active, overshoot and settle
-      within recovery (closed-form damped curve).
+- [x] 3. Per-phase easing: anticipation inside startup (never adds frames), snap into active, overshoot and settle
+      within recovery (closed-form damped curve). Done 2026-12-16 (`RigPoses._attack_pose`): the wind-up uses the
+      first ~70 % of startup, the rest accelerates into the hit (`STRIKE_SHARE`); the hit frames keep moving, 12 %
+      past the hit pose or 35 % toward the follow-through (`OVERSHOOT`, `CARRY`); recovery settles from there. The
+      first hit frame is still exactly the hit pose (hitbox check unchanged). PoseBlender lets the strike frames
+      through (its jump guard had been softening them, so the hit frame still jumped). CPU match, Hamza: snaps
+      20 -> 4, dead stops 61 -> 45, jerk 17.8 -> 9.3; every fighter improved (table in docs/TESTING.md).
 - [ ] **Checkpoint:** the user watches Hamza on the phone. If steps 1–3 don't visibly help, stop and rethink.
 - [ ] 4. Foot locking with the existing two-bone IK; walk-cycle speed from `vel_x` (no skating).
 - [ ] 5. Weight and lean from sim state: pelvis dip and chest lean into strikes, lean on dash and on hit, walk bob.
@@ -464,8 +469,12 @@ waist (skinned `draw_polygon`) and more per-move poses from mocap (Ideas repo, `
   gurz grip). User chose view-side memory for state changes; built the same day (PoseBlender). Two-handed
   far arms: when the weapon swings back over the head the far grip comes within 30-40 px of the shoulder and the
   IK spins the forearm; plan: let the far hand let go smoothly when the arm folds that far (show the user).
-  Later the same day: user chose to stay 2D after the 3D-skeleton pilot; step 1 (curves through keys) done.
-  **Next:** step 3 (wind-up into a fast strike, overshoot and settle in the hit frames), then step 2.
+  Later the same day: user chose to stay 2D after the 3D-skeleton pilot; step 1 (curves through keys) done,
+  then step 3 (strike accelerates into the hit, hit frames keep moving, recovery settles): Hamza's CPU-match
+  snaps 20 -> 4 and jerk halved, every fighter better. Nothing checked on the phone yet.
+  **Next:** step 2 (overlap: hand and weapon trail the arm, head trails the chest), then the checkpoint: the user
+  watches Hamza on the phone (`scripts/build_all.sh`, then adb install). Still open: the far hand in two-handed
+  backswings, the walk's skating feet (step 4), a first review sheet for the user.
 - 2026-12-16 (still paused): **Phase A (smoother animation) added before Google Play** (user's decision), from the
   Ideas repo brief. New order when we come back: itch.io feedback and the top three complaints → Phase A → Phase 6.
 - 2026-12-15, **project paused** (user's decision; back in a few months). Version 0.1.0 is on itch.io

@@ -64,8 +64,10 @@ static func frames_into(f: FighterSim, ctx: Dictionary) -> int:
 			return 0                       # impact frames snap, by design
 		S.ATTACK_STARTUP:
 			var a := f.current_attack
-			# finish one frame before the move goes active (a 1-2 frame startup isn't blended)
-			return clampi((a.startup if a else 1) - 1, 0, 4)
+			# finish before the strike (RigPoses.strike_frames) and one frame before the hit: blending over the
+			# strike damped its acceleration and the hit frame jumped (a 1-2 frame startup isn't blended)
+			var n := a.startup if a else 1
+			return clampi(n - RigPoses.strike_frames(n) - 1, 0, 4)
 		S.ATTACK_RECOVERY:
 			return 0                       # recovery already starts from the active pose
 		S.HITSTUN, S.BLOCKSTUN:
@@ -94,7 +96,7 @@ func step(f: FighterSim, rig: FighterRig, ctx := {}) -> Dictionary:
 	var n := -1                            # -1 = no new blend
 	if key != _key:
 		n = frames_into(f, ctx)
-	elif f.state != FT.State.ATTACK_ACTIVE and max_turn(_target, target) > JUMP_DEG:
+	elif f.state != FT.State.ATTACK_ACTIVE and not striking(f) and max_turn(_target, target) > JUMP_DEG:
 		n = JUMP_FRAMES
 	if n == 0:
 		_left = 0                          # cut any blend still running (impact frames)
@@ -111,6 +113,15 @@ func step(f: FighterSim, rig: FighterRig, ctx := {}) -> Dictionary:
 	else:
 		pose = target
 	return pose
+
+
+## In the fast frames at the end of startup that accelerate into the hit (RigPoses.strike_frames): big turns per
+## frame are meant there, and softening them made the hit frame itself jump.
+static func striking(f: FighterSim) -> bool:
+	if f.state != FT.State.ATTACK_STARTUP or f.current_attack == null:
+		return false
+	var n := f.current_attack.startup
+	return f.attack_frame + 1 > n - RigPoses.strike_frames(n)
 
 
 ## Largest change of any numeric pose key between two poses (degrees for angles).

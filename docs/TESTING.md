@@ -90,16 +90,21 @@ the fight view draws (`PoseBlender`); `--no-blend` records the sim's own pose in
 Numbers on 2026-12-16 (pops counted as spikes; all moves / CPU vs CPU seed 4, 900 frames). "Sim pose" is
 `--no-blend` (what was drawn before PoseBlender), "drawn" is what the fight view draws now:
 
-| fighter | moves, sim pose: pops, stops | moves, drawn | CPU, sim pose: pops, stops, jerk | CPU, drawn |
-|---|---|---|---|---|
-| hamza | 27, 28 | 14, 19 | 46, 64, 20.8 | 20, 61, 17.8 |
-| bashir | 34, 29 | 21, 21 | 50, 70, 24.9 | 23, 65, 21.4 |
-| ali | 27, 24 | 13, 18 | 60, 73, 20.4 | 20, 67, 15.9 |
-| sana | 29, 36 | 21, 27 | 45, 67, 42.0 | 30, 53, 35.1 |
-| palwasha | 27, 22 | 12, 18 | 54, 60, 25.2 | 22, 52, 20.3 |
-| mahnaz | 26, 21 | 19, 15 | 50, 61, 22.0 | 31, 48, 17.3 |
-| pahar | 32, 24 | 18, 18 | 51, 66, 24.2 | 20, 60, 19.9 |
-| jalal | 32, 28 | 21, 20 | 85, 71, 32.0 | 59, 75, 30.7 |
+| fighter | moves, sim pose: pops, stops | moves, drawn | moves, step 3 | CPU, sim pose: pops, stops, jerk | CPU, drawn | CPU, step 3 |
+|---|---|---|---|---|---|---|
+| hamza | 27, 28 | 14, 19 | 9, 15 | 46, 64, 20.8 | 20, 61, 17.8 | 4, 45, 9.3 |
+| bashir | 34, 29 | 21, 21 | 13, 13 | 50, 70, 24.9 | 23, 65, 21.4 | 11, 43, 12.6 |
+| ali | 27, 24 | 13, 18 | 7, 12 | 60, 73, 20.4 | 20, 67, 15.9 | 6, 44, 8.7 |
+| sana | 29, 36 | 21, 27 | 16, 12 | 45, 67, 42.0 | 30, 53, 35.1 | 25, 38, 27.2 |
+| palwasha | 27, 22 | 12, 18 | 5, 12 | 54, 60, 25.2 | 22, 52, 20.3 | 11, 38, 10.7 |
+| mahnaz | 26, 21 | 19, 15 | 16, 10 | 50, 61, 22.0 | 31, 48, 17.3 | 23, 42, 11.8 |
+| pahar | 32, 24 | 18, 18 | 16, 13 | 51, 66, 24.2 | 20, 60, 19.9 | 18, 37, 10.2 |
+| jalal | 32, 28 | 21, 20 | 22, 15 | 85, 71, 32.0 | 59, 75, 30.7 | 62, 56, 25.3 |
+
+"Step 3" = after Phase A step 3 (same day): the last ~30 % of startup accelerates into the hit, the hit frames keep
+moving (a little past the hit pose, or toward the follow-through), recovery starts from there. Hamza's heavy
+straight on its own: pops 1 -> 0, dead stops 1 -> 0, jerk 10.3 -> 3.3. Most remaining dead stops are idle and
+walk-back frames (not attacks); Sana's and Jalal's CPU numbers are their CPUs flipping between walk and block.
 
 Walk foot slide (unchanged by blending): 470-910 px per 160 frames of walking, i.e. the foot skates the whole way.
 A first version counted every frame over 20 deg as a pop; that made a blended move (several fast frames) look
@@ -109,7 +114,8 @@ between walking forward and blocking (his block raises the oar) every few frames
 What the first looks showed: the planted foot skates the whole walk (the walk cycle runs on time, not distance);
 moves whose base is a crouch snap into it in one frame and snap back to standing at the end (no blend between
 states); the far arm of two-handed weapons flips its elbow mid-swing (140-175 deg in a frame); startup -> active is
-a one-frame snap by design (impact frames hold); recovery often barely moves, then snaps.
+a one-frame snap by design (impact frames hold); recovery often barely moves, then snaps. (Step 3 fixed the last
+two: see above.)
 
 ## Known issues (found by these tools, not fixed yet)
 

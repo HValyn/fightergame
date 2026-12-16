@@ -91,3 +91,49 @@ func test_blending_smooths_a_cpu_match() -> void:
 	check(res[1]["jerk"] < res[0]["jerk"], "jerk %.2f -> %.2f" % [res[0]["jerk"], res[1]["jerk"]])
 	check(res[1]["pops"].size() < res[0]["pops"].size(),
 		"pops %d -> %d" % [res[0]["pops"].size(), res[1]["pops"].size()])
+
+
+func test_every_attack_frame_has_a_whole_pose() -> void:
+	# step 3 put a "plant" from blend() into a curve whose other keys had none: the curve wrote null and the rig
+	# stopped drawing for the rest of the recovery. Every frame of every move must give a drawable pose.
+	for id: String in CharacterDB.selectable_ids():
+		var c := CharacterDB.get_character(id)
+		var rig := FighterRig.for_character(id)
+		var f := FighterSim.new(c, 500.0, 1)
+		var moves: Array[AttackData] = []
+		moves.append_array(c.normals)
+		for sp: CharacterData.SpecialMove in c.specials:
+			moves.append(sp.attack)
+		for a: AttackData in moves:
+			f.current_attack = a
+			for af in a.startup + a.active + a.recovery:
+				f.attack_frame = af
+				f.state = FT.State.ATTACK_STARTUP if af < a.startup else (
+					FT.State.ATTACK_ACTIVE if af < a.startup + a.active else FT.State.ATTACK_RECOVERY)
+				var p := RigPoses.pose_for(f, rig.id)
+				var bad := ""
+				for k in p:
+					if p[k] == null:
+						bad = k
+				check(bad == "" and p.get("plant", "feet") is String, "%s %s frame %d: %s is missing" % [id, a.id, af, bad])
+				if bad != "":
+					return
+
+
+func test_the_strike_accelerates_into_the_hit() -> void:
+	# step 3: the last startup frames speed up toward the hit pose, so the hit frame is no longer a lone jump
+	var lab := MotionLab.new(FighterRig.for_character("hamza"))
+	var c := CharacterDB.get_character("hamza")
+	var fl := FrameLab.new(c, c)
+	for mv: Dictionary in fl.moves:
+		if mv["id"] != "hamza_hp_straight":
+			continue
+		var m := fl.new_match()
+		m.f1.simple_controls = false
+		var ins: Array[InputFrame] = mv["inputs"]
+		for t in 50:
+			m.step(ins[t - 8] if t >= 8 and t - 8 < ins.size() else InputFrame.new(), InputFrame.new())
+			lab.record(m.f1, t)
+	var r := lab.analyze()
+	eq(r["pops"].size(), 0, "no snap into or out of the hit")
+	check(float(r["jerk"]) < 6.0, "jerk %.1f (10.3 before step 3)" % float(r["jerk"]))

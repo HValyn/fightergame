@@ -7,6 +7,11 @@ extends RefCounted
 const DIR := "res://data/poses"
 const PATH := DIR + "/poses.json"
 
+## Attack timing shapes (Phase A step 3), all view-side: the sim's frame data stays the timing.
+const STRIKE_SHARE := 0.3      # the last part of startup (startups of 4+ frames) accelerates toward the hit pose
+const CARRY := 0.35            # through the hit frames the pose carries on this far toward a follow-through pose
+const OVERSHOOT := 0.12        # moves without one go this far past the hit pose along the strike
+
 static var _libs: Dictionary = {}    # rig id ("" = shared) -> library
 static var _holds: Dictionary = {}   # rig id -> how its weapon is held: {"pole_aim": .., "far_grip": ..} or {}
 
@@ -143,7 +148,8 @@ static func curve(keys: Array[Dictionary], times: PackedFloat32Array, t: float, 
 			var pick: Variant = (b if u >= 0.5 else a)
 			if pick == null:
 				pick = a if b == null else b
-			out[name] = pick
+			if pick != null:                           # neither key of this stretch has it: leave it out
+				out[name] = pick
 			continue
 		var pa := float(a) if a != null else 0.0
 		var pb := float(b) if b != null else 0.0
@@ -285,11 +291,26 @@ static func _attack_pose(f: FighterSim, rig_id: String) -> Dictionary:
 	var startup := named(str(spec.get("startup", "punch_startup")), rig_id)
 	var active := named(str(spec.get("active", "punch_active")), rig_id)
 	var S := FT.State
+	# Phase A step 3: the wind-up flows into a fast strike, and the body keeps moving through the hit frames
+	# (it used to snap into the hit pose in one frame and freeze there until recovery: most of what the motion
+	# lab measured as snaps and dead stops). The first hit frame is still exactly the hit pose, so it lines up
+	# with the hitbox (tools/hitbox_check.gd measures that frame, test_rig the last one too).
+	var finish := _hit_end(startup, active, spec, rig_id)
 	match f.state:
 		S.ATTACK_STARTUP:
-			return blend(base, startup, smooth(float(f.attack_frame + 1) / maxi(1, a.startup)))
+			var n := a.startup
+			var k := f.attack_frame + 1                                     # 1 .. startup
+			var strike := strike_frames(n)
+			var wind := n - strike
+			if k <= wind:
+				return blend(base, startup, smooth(float(k) / wind))
+			# one steady acceleration that the first hit frame completes: each frame moves further than the last,
+			# so the hit lands fast without a jump
+			var u := float(k - wind) / (strike + 1)
+			return blend(startup, active, u * u)
 		S.ATTACK_ACTIVE:
-			return active.duplicate()       # impact frames hold, they don't tween
+			var u := float(f.attack_frame - a.startup) / maxi(1, a.active)  # 0 on the first hit frame
+			return blend(active, finish, 1.0 - (1.0 - u) * (1.0 - u))
 		_:
 			var into := f.attack_frame - a.startup - a.active
 			var t := float(into + 1) / maxi(1, a.recovery)
@@ -297,5 +318,19 @@ static func _attack_pose(f: FighterSim, rig_id: String) -> Dictionary:
 				# follow-through: the first third of recovery carries on past the target, then settles back,
 				# without stopping at the follow pose
 				var follow := named(str(spec["follow"]), rig_id)
-				return curve([active, follow, base] as Array[Dictionary], PackedFloat32Array([0.0, 0.33, 1.0]), t)
-			return blend(active, base, smooth(t))
+				return curve([finish, follow, base] as Array[Dictionary], PackedFloat32Array([0.0, 0.33, 1.0]), t)
+			return blend(finish, base, smooth(t))
+
+
+## How many of a move's startup frames accelerate into the hit (the rest wind up). PoseBlender finishes its blend
+## into a move before these start.
+static func strike_frames(startup: int) -> int:
+	return 0 if startup < 4 else maxi(1, roundi(startup * STRIKE_SHARE))
+
+
+## Where the hit frames end up: part of the way to the follow-through pose, or (without one) a little past the
+## hit pose along the line of the strike (overshoot), before recovery settles back.
+static func _hit_end(startup: Dictionary, active: Dictionary, spec: Dictionary, rig_id: String) -> Dictionary:
+	if spec.has("follow"):
+		return blend(active, named(str(spec["follow"]), rig_id), CARRY)
+	return blend(startup, active, 1.0 + OVERSHOOT)

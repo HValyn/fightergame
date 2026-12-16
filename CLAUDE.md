@@ -40,6 +40,9 @@ Don't trust their claims about the code without checking (Gemini's frame-data in
   memory that blends across state changes. Step it once per **sim** frame after `MatchSim.step()`, never per render
   frame; impact (active) frames are never blended. `RigPoses.pose_for()` stays a pure function of the sim (tools and
   hitbox checks use it); anything drawn next to the fighter (ghosts, smears, the kite string) uses `pose_of()`.
+- Attack poses (Phase A step 3): the last ~30 % of startup accelerates into the hit (`RigPoses.strike_frames`), the
+  hit frames keep moving past the hit pose, and PoseBlender must never soften the strike frames (`striking()`).
+  The **first** hit frame is exactly the authored active pose: that's the frame the hitbox check measures.
 - `godot/data/characters/*.json` is the **source of truth** for moves/frame data. `ryokan`, `shadow` and `titan`
   are the original prototype characters: not in the release roster, but many tests use them as fixtures.
 - Directions in `InputFrame` are screen-absolute; `MotionDetector` normalises them by facing (templates are
