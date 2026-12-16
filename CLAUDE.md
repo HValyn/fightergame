@@ -48,6 +48,8 @@ Don't trust their claims about the code without checking (Gemini's frame-data in
 - `godot/tools/soak_runner.gd` = invariant fuzzing; `godot/tools/frame_lab.gd` = moves measured in the real sim
   (advantage, punishers, combo + infinite search). Measure, don't compute: the JSON formulas are off (see the
   F1 overlay issue in docs/TESTING.md).
+- `godot/tools/motion_lab_run.gd` (MotionLab) = animation smoothness as numbers (pops, dead stops, jerk, foot
+  slide) plus frame strips; baseline table in docs/TESTING.md. Use it before and after every animation change.
 - `scripts/balance.sh` = CPU vs CPU win-rate table (all cores, seconds). It measures the generic CPU, so find
   out which moves deal the damage before retuning (`tools/damage_report.gd`); a CPU blind spot looks exactly like
   an overpowered fighter. `tools/casual_check.gd` = a button-masher vs each CPU level.

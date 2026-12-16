@@ -374,14 +374,19 @@ func draw_pose(ci: CanvasItem, pose: Dictionary, at: Vector2, facing: int, body 
 	ci.draw_set_transform(Vector2.ZERO)
 
 
-## Draw order for this pose: a far hand holding the weapon comes round in front, over the weapon.
+## Draw order for this pose: a far hand holding the weapon comes round in front, over the weapon, and brings its
+## forearm across the front of the body with it (under the weapon). With the forearm left behind the chest the
+## hand floated on the weapon with no arm: "one arm and two hands" (user's report, 2026-12-16).
 func _order_for(pose: Dictionary) -> PackedInt32Array:
 	if weapon < 0 or not pose.has("far_grip") or not index.has("far_hand"):
 		return draw_order
 	var fh: int = index["far_hand"]
+	var ff: int = index.get("far_forearm", -1)
 	var out := PackedInt32Array()
 	for i in draw_order:
-		if i != fh:
+		if i == weapon and ff >= 0:
+			out.append(ff)
+		if i != fh and i != ff:
 			out.append(i)
 		if i == weapon:
 			out.append(fh)

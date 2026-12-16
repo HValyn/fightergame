@@ -68,6 +68,41 @@ credited to the attacker's move, per fighter: share of damage, damage / hits / b
 
 A move missing from the list never lands (that's how Bashir's Kushti Charge, which didn't move, was found).
 
+## The motion lab (`godot/tools/motion_lab.gd`, `motion_lab_run.gd`, added 2026-12-16 for Phase A)
+Smoothness as numbers, because Claude can't watch motion. It records the pose the game would draw for P1 on every
+frame (view functions only, the sim is untouched) and measures, with hitstop frames left out:
+- **speed**: mean angular speed of the body bones (deg/frame); **jerk**: RMS third difference of the angles;
+- **pops**: a bone turning more than 20 deg in one frame (a snap: state changes with no blend, IK elbow flips);
+- **dead stops**: the body nearly stops for a frame between two moving stretches (key -> stop -> key);
+- **slide**: px the planted (lower) foot travels while grounded in idle, walk, crouch or an attack.
+
+```
+godot --headless --path godot -s res://tools/motion_lab_run.gd -- --p1=hamza --all-moves   # a line per move
+godot --headless --path godot -s res://tools/motion_lab_run.gd -- --p1=hamza --walk        # foot slide
+godot --headless --path godot -s res://tools/motion_lab_run.gd -- --p1=hamza --cpu --seed=4 --frames=900
+godot --disable-vsync --path godot -s res://tools/motion_lab_run.gd -- --p1=pahar --move=pahar_lp_low \
+    --from=6 --to=30 --out=/abs/prefix      # + <prefix>_strip.png (frames, onion skin, speed curve) and .txt
+```
+In the strip, red cells are pops and orange cells dead stops; the curve's bands are the states.
+
+Baseline before any Phase A change (2026-12-16; all moves / walk / CPU vs CPU seed 4, 900 frames):
+
+| fighter | moves: pops, stops | walk slide px | CPU: pops, stops, jerk, slide px |
+|---|---|---|---|
+| hamza | 43, 27 | 903 | 46, 65, 20.4, 1875 |
+| bashir | 58, 29 | 533 | 75, 70, 24.9, 1467 |
+| ali | 48, 24 | 723 | 69, 73, 20.4, 1481 |
+| sana | 62, 38 | 888 | 118, 67, 42.0, 920 (600 frames, KO) |
+| palwasha | 38, 22 | 721 | 76, 60, 25.2, 1106 |
+| mahnaz | 49, 21 | 750 | 73, 61, 21.5, 1699 |
+| pahar | 49, 25 | 468 | 94, 66, 23.2, 898 |
+| jalal | 50, 29 | 911 | 102, 74, 29.8, 1828 |
+
+What the first looks showed: the planted foot skates the whole walk (the walk cycle runs on time, not distance);
+moves whose base is a crouch snap into it in one frame and snap back to standing at the end (no blend between
+states); the far arm of two-handed weapons flips its elbow mid-swing (140-175 deg in a frame); startup -> active is
+a one-frame snap by design (impact frames hold); recovery often barely moves, then snaps.
+
 ## Known issues (found by these tools, not fixed yet)
 
 1. **Every normal is minus on block, and almost all are punishable**, jabs included (e.g. Ryokan's jab −4,

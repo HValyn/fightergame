@@ -358,8 +358,14 @@ would show the old motion. The brief is `fightergame-smooth-animation.md` in the
 checked against the code on 2026-12-16. All of it is view-side: `scripts/sim/` untouched, poses stay a function of
 sim state, frame data keeps the timing. Run the tests, soak and `hitbox_check` after **every** step (the art must not
 drift from the hitboxes). Work on Hamza first, then roll out to the other five.
-- [ ] Motion lab tool next to `tools/pose_gallery.gd`: onion-skinned frame strips of a move, per-bone angular
-      velocity and jerk curves, planted-foot slide in px, pelvis path, before/after for one seed.
+- [x] Motion lab tool next to `tools/pose_gallery.gd`: onion-skinned frame strips of a move, per-bone angular
+      velocity and jerk curves, planted-foot slide in px, pelvis path, before/after for one seed. (Done 2026-12-16:
+      `tools/motion_lab_run.gd`; baseline for all eight rigs in docs/TESTING.md.)
+- [x] Far arm on weapon holders (user's observation 2026-12-16: Pahar and some others show one arm and two hands
+      in fights). Cause: the far hand was drawn in front of the weapon but its forearm stayed behind the chest, so
+      the hand floated with no arm. Fixed 2026-12-16 (`FighterRig._order_for` brings the far forearm across the
+      front too). **User to check on the phone.** Still open: the IK elbow flips 140-175 deg in one frame when the
+      weapon swings overhead (Hamza's hk_low, Pahar's lp_low); fix with step 4.
 - [ ] Decide with the user how state changes blend (walk → attack, attack → hit): a stateless pose can't continue
       from the previous state; a view-only memory would need to be rollback-safe. Ask before building.
 - [ ] 1. Spline interpolation (Catmull-Rom/Hermite on bone angles, with angle wrapping) through the key poses
@@ -422,6 +428,10 @@ simple tournament/lobby features · golden replay tests and visual baselines · 
 waist (skinned `draw_polygon`) and more per-move poses from mocap (Ideas repo, `smooth-animation.md`).
 
 ## Progress log
+- 2026-12-16: **Phase A started.** Motion lab built (`tools/motion_lab_run.gd`, docs/TESTING.md has the baseline
+  table): feet skate through every walk, crouch-based moves snap in and out, the far arm's IK elbow flips in
+  overhead swings. Fixed "one arm, two hands" on two-handed weapons (draw order). **Next:** the state-change
+  decision (ask the user), then step 1 (splines) on Hamza.
 - 2026-12-16 (still paused): **Phase A (smoother animation) added before Google Play** (user's decision), from the
   Ideas repo brief. New order when we come back: itch.io feedback and the top three complaints → Phase A → Phase 6.
 - 2026-12-15, **project paused** (user's decision; back in a few months). Version 0.1.0 is on itch.io
