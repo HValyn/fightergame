@@ -362,12 +362,20 @@ drift from the hitboxes). Work on Hamza first, then roll out to the other five.
       velocity and jerk curves, planted-foot slide in px, pelvis path, before/after for one seed. (Done 2026-12-16:
       `tools/motion_lab_run.gd`; baseline for all eight rigs in docs/TESTING.md.)
 - [x] Far arm on weapon holders (user's observation 2026-12-16: Pahar and some others show one arm and two hands
-      in fights). Cause: the far hand was drawn in front of the weapon but its forearm stayed behind the chest, so
-      the hand floated with no arm. Fixed 2026-12-16 (`FighterRig._order_for` brings the far forearm across the
-      front too). **User to check on the phone.** Still open: the IK elbow flips 140-175 deg in one frame when the
-      weapon swings overhead (Hamza's hk_low, Pahar's lp_low); fix with step 4.
-- [ ] Decide with the user how state changes blend (walk → attack, attack → hit): a stateless pose can't continue
-      from the previous state; a view-only memory would need to be rollback-safe. Ask before building.
+      in fights). Three causes, all fixed 2026-12-16: (1) the far hand was drawn in front of the weapon but its
+      forearm stayed behind the chest (hand with no arm): `FighterRig._order_for` brings the forearm across too;
+      (2) the far shoulder sat at the back of the chest, so the far arm crossed the whole torso and came out of the
+      belly: while the far hand grips, the shoulder moves 60 % of the way to the chest's front edge
+      (`FighterRig.far_shoulder_forward`, measured from each chest picture); (3) Pahar's gurz put the far hand
+      only 18 px from the near one, so the far forearm hid behind the near one: `far_grip` 32 (weapons.toml).
+      Overhead swings still show mostly one arm (the far arm is behind the head, as in a real side view).
+      **User to check on the phone.** Still open: the far elbow's IK flips in swings (Pahar's moves 49 -> 58 pops,
+      all far arm); fix with step 4.
+- [x] Decide with the user how state changes blend (walk → attack, attack → hit): **view-side memory** (user's
+      decision 2026-12-16). The view remembers the last drawn pose per fighter and blends into the new state over a
+      few frames. Rules: count sim frames, not render frames (hitstop freezes it, 120 Hz phones blend at the same
+      speed); the sim, tests and balance don't change; after a rollback (online, 1.1) the picture may differ for a
+      few frames, which is accepted. Build it before step 1.
 - [ ] 1. Spline interpolation (Catmull-Rom/Hermite on bone angles, with angle wrapping) through the key poses
       instead of the two-pose lerp in `rig_poses.gd`.
 - [ ] 2. Overlap and follow-through: child bones sample the pose curve a little later (forearm → hand → weapon,
@@ -430,8 +438,9 @@ waist (skinned `draw_polygon`) and more per-move poses from mocap (Ideas repo, `
 ## Progress log
 - 2026-12-16: **Phase A started.** Motion lab built (`tools/motion_lab_run.gd`, docs/TESTING.md has the baseline
   table): feet skate through every walk, crouch-based moves snap in and out, the far arm's IK elbow flips in
-  overhead swings. Fixed "one arm, two hands" on two-handed weapons (draw order). **Next:** the state-change
-  decision (ask the user), then step 1 (splines) on Hamza.
+  overhead swings. Fixed "one arm, two hands" on two-handed weapons (draw order, far shoulder forward, wider
+  gurz grip). User chose view-side memory for state changes. **Next:** build that blend, then step 1 (splines) on
+  Hamza.
 - 2026-12-16 (still paused): **Phase A (smoother animation) added before Google Play** (user's decision), from the
   Ideas repo brief. New order when we come back: itch.io feedback and the top three complaints → Phase A → Phase 6.
 - 2026-12-15, **project paused** (user's decision; back in a few months). Version 0.1.0 is on itch.io

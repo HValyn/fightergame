@@ -50,6 +50,12 @@ var cloth: PackedInt32Array = []       # indices of cloth bones (CLOTH_WORDS)
 var rest_angle: PackedFloat32Array = [] # radians added to a bone's rotation (a held weapon lines up with the grip)
 var weapon := -1                       # bone index of the held weapon, or -1
 var weapon_back := 0.0                 # texture px of weapon behind the grip
+## How far (texture px, along the chest) the far shoulder moves forward while the far hand grips the weapon: a
+## fraction of the way from the drawn shoulder to the chest's front edge. Seen from the side, a body turned toward a
+## two-handed grip shows its far shoulder near the chest's front; from the drawn (back) shoulder the far arm had to
+## cross the whole torso and its forearm came out of the belly (user, 2026-12-16).
+static var far_shoulder_forward := 0.6
+var far_shoulder_shift := 0.0
 
 
 ## The rig whose rig.json names this character as its moveset, holding the character's weapon, or null.
@@ -159,7 +165,32 @@ static func from_dict(rig_id: String, d: Dictionary, held := {}, root := ROOT) -
 	order.sort_custom(func(a: int, b: int) -> bool: return zs[a] < zs[b] or (zs[a] == zs[b] and a < b))
 	r.draw_order = PackedInt32Array(order)
 	r.rest_ankle_y = r.pose_transforms({"plant": "none"})[r.index.get("near_foot", 0)].origin.y
+	r.far_shoulder_shift = r._chest_front_gap() * far_shoulder_forward
 	return r
+
+
+## Texture px from the far shoulder's drawn position to the chest picture's front edge at that height (0 if unknown).
+func _chest_front_gap() -> float:
+	var c: int = index.get("chest", -1)
+	var ua: int = index.get("far_upper_arm", -1)
+	if c < 0 or ua < 0 or parent[ua] != c or tex[c] == null:
+		return 0.0
+	var img := tex[c].get_image()
+	if img == null:
+		return 0.0
+	if img.is_compressed():
+		img.decompress()
+	var k := float(img.get_width()) / maxf(1.0, tex_size[c].x)
+	var row := int((rest_pos[ua].y - offset[c].y) * k)
+	var front := -1
+	for y in range(maxi(0, row - 5), mini(img.get_height(), row + 6)):
+		for x in range(img.get_width() - 1, front, -1):
+			if img.get_pixel(x, y).a > 0.15:
+				front = x
+				break
+	if front < 0:
+		return 0.0
+	return maxf(0.0, front / k + offset[c].x - rest_pos[ua].x)
 
 
 ## A held weapon as one more bone on the near hand, in this rig's units (rigs and weapons can differ in resolution).
@@ -210,6 +241,8 @@ func pose_transforms(pose: Dictionary) -> Array[Transform2D]:
 	abs_rot.resize(n)
 	var aim := weapon >= 0 and pose.has("pole_aim")
 	var hand_i := parent[weapon] if weapon >= 0 else -1
+	var grip := weapon >= 0 and pose.has("far_grip")
+	var far_ua: int = index.get("far_upper_arm", -1)
 	for i in n:
 		var rot := deg_to_rad(float(pose.get(names[i], 0.0))) * sense[i] + rest_angle[i]
 		if i == 0:
@@ -221,7 +254,10 @@ func pose_transforms(pose: Dictionary) -> Array[Transform2D]:
 			# turns with it so the grip stays as drawn
 			rot = aim_rotation(float(pose["pole_aim"])) - rest_angle[weapon] - abs_rot[parent[i]]
 		abs_rot[i] = rot + (abs_rot[parent[i]] if parent[i] >= 0 else 0.0)
-		var local := Transform2D(rot, rest_pos[i])
+		var at := rest_pos[i]
+		if grip and i == far_ua:
+			at.x += far_shoulder_shift
+		var local := Transform2D(rot, at)
 		xf[i] = xf[parent[i]] * local if parent[i] >= 0 else local
 	if weapon >= 0 and pose.has("far_grip"):
 		_far_hand_on_weapon(xf, float(pose["far_grip"]) * 0.5 / scale)       # half world px -> rig px

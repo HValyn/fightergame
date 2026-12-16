@@ -76,7 +76,7 @@ front = 58
 back = 10
 along_hand = 0.5
 rest_angle = -90
-hold = { pole_aim = 40, far_grip = 18 }
+hold = { pole_aim = 40, far_grip = 32 }   # 18 hid the far arm behind the near one (2026-12-16)
 look = "a heavy ceremonial champion's mace (gurz): a thick dark iron shaft with three brass rings and a worn brown leather grip at the bottom, a big round head at the top made of iron and brass with blunt raised ridges like a melon, no spikes, old dents and polish, a small red cloth tassel tied under the head"
 
 [cane]
