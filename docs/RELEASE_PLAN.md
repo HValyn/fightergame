@@ -378,6 +378,17 @@ drift from the hitboxes). Work on Hamza first, then roll out to the other five.
       few frames, which is accepted. **Built 2026-12-16** (`scripts/view/pose_blender.gd`, used by the fight view
       and the motion lab; tests in `tests/test_pose_blender.gd`): snaps in moves roughly halved, CPU-match snaps
       halved or better, less jerk for every fighter (table in docs/TESTING.md).
+- [ ] **3D-skeleton pilot** (added 2026-12-16, user's request): the same 2D parts driven by a 3D skeleton projected
+      onto the side view. Torso twist moves the shoulders and hips apart, limbs that swing toward the camera get
+      shorter, and depth decides what is drawn in front (the far-arm problems solved for all fighters at once).
+      Not the rejected 3D pilot of 2026-12-10: the art stays the same pictures. Pilot on Hamza (guard, walk, low
+      kick, super), shown to the user next to today's version. If it wins it replaces step 1; if not, step 1 as
+      planned. **Built 2026-12-16, waiting for the user's verdict** (`scripts/view/rig_3d.gd`, off unless `--rig3d`;
+      Hamza's depth values in `data/poses/depth/hamza.json`). Finding: the parts are side-view pictures, so a chest
+      can't turn; twisting about the middle slid the near shoulder off the drawn chest, and turning the arms with
+      the chest pulled the hands back (the poses were made for the side view). What works: twist moves only the
+      hidden far side, limbs shorten when swung toward the camera, depth decides arm draw order. The visible
+      gain is small next to today's rig; a real turn needs parts drawn from more angles or full 3D.
 - [ ] 1. Spline interpolation (Catmull-Rom/Hermite on bone angles, with angle wrapping) through the key poses
       instead of the two-pose lerp in `rig_poses.gd`.
 - [ ] 2. Overlap and follow-through: child bones sample the pose curve a little later (forearm → hand → weapon,

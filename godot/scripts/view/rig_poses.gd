@@ -42,10 +42,31 @@ static func library(rig_id := "") -> Dictionary:
 							lib["poses"][k].merge(add[k], true)
 						else:
 							lib[section][k] = add[k]
+		if Rig3D.enabled:
+			_merge_depth(lib, rig_id)
 		for k in lib["poses"]:
 			lib["poses"][k].merge(_holds.get(rig_id, {}))
 	_libs[rig_id] = lib
 	return lib
+
+
+## Rig3D pilot: res://data/poses/depth/<rig_id>.json adds "@twist"/"@swing" keys to the rig's poses. "defaults"
+## go into every pose that doesn't name them; "poses" entries add keys to (or make) single poses.
+static func _merge_depth(lib: Dictionary, rig_id: String) -> void:
+	var path := "%s/%s.json" % [Rig3D.DEPTH_DIR, rig_id]
+	if not FileAccess.file_exists(path):
+		return
+	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (d is Dictionary):
+		return
+	var add: Dictionary = d.get("poses", {})
+	for k in add:
+		if lib["poses"].has(k):
+			lib["poses"][k].merge(add[k], true)
+		else:
+			lib["poses"][k] = add[k]
+	for k in lib["poses"]:
+		lib["poses"][k].merge(d.get("defaults", {}))
 
 
 static func clear_cache() -> void:

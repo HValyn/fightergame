@@ -56,6 +56,8 @@ var weapon_back := 0.0                 # texture px of weapon behind the grip
 ## cross the whole torso and its forearm came out of the belly (user, 2026-12-16).
 static var far_shoulder_forward := 0.6
 var far_shoulder_shift := 0.0
+var depth_rest := PackedFloat32Array()  # Rig3D: each joint's depth off its parent (computed once)
+var depth := PackedFloat32Array()       # Rig3D: depth of each part in the last pose_transforms() (+ = toward camera)
 
 
 ## The rig whose rig.json names this character as its moveset, holding the character's weapon, or null.
@@ -234,6 +236,8 @@ func height_px() -> float:
 
 ## Global transform of every bone (texture px, origin = the feet point on the ground).
 func pose_transforms(pose: Dictionary) -> Array[Transform2D]:
+	if Rig3D.enabled:
+		return _finish(Rig3D.transforms(self, pose), pose)
 	var n := names.size()
 	var xf: Array[Transform2D] = []
 	xf.resize(n)
@@ -259,8 +263,16 @@ func pose_transforms(pose: Dictionary) -> Array[Transform2D]:
 			at.x += far_shoulder_shift
 		var local := Transform2D(rot, at)
 		xf[i] = xf[parent[i]] * local if parent[i] >= 0 else local
+	return _finish(xf, pose)
+
+
+## The parts of pose_transforms() shared by the 2D rig and Rig3D: the two-hand grip, then the ground plant.
+func _finish(xf: Array[Transform2D], pose: Dictionary) -> Array[Transform2D]:
+	var n := names.size()
 	if weapon >= 0 and pose.has("far_grip"):
 		_far_hand_on_weapon(xf, float(pose["far_grip"]) * 0.5 / scale)       # half world px -> rig px
+		if Rig3D.enabled:
+			Rig3D.far_grip_depth(self)
 	var plant: String = pose.get("plant", "feet")
 	var dy := 0.0
 	if plant == "feet" and index.has("near_foot") and index.has("far_foot"):
@@ -416,6 +428,8 @@ func draw_pose(ci: CanvasItem, pose: Dictionary, at: Vector2, facing: int, body 
 ## forearm across the front of the body with it (under the weapon). With the forearm left behind the chest the
 ## hand floated on the weapon with no arm: "one arm and two hands" (user's report, 2026-12-16).
 func _order_for(pose: Dictionary) -> PackedInt32Array:
+	if Rig3D.enabled:
+		return Rig3D.order(self)           # by depth (call right after pose_transforms of the same pose)
 	if weapon < 0 or not pose.has("far_grip") or not index.has("far_hand"):
 		return draw_order
 	var fh: int = index["far_hand"]

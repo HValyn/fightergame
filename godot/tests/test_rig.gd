@@ -136,3 +136,21 @@ func _reload_rigs() -> void:
 	FighterRig.clear_cache()
 	for c: String in CharacterDB.selectable_ids():
 		FighterRig.for_character(c)
+
+
+func test_rig3d_without_depth_draws_the_flat_rig() -> void:
+	# the 3D-skeleton pilot (scripts/view/rig_3d.gd) must be a drop-in: no twist/swing = the same picture
+	for id: String in ["hamza", "pahar", "sana"]:
+		var rig := FighterRig.for_character(id)
+		for pname: String in ["guard", "crouch", "kick_low_active", "super_active"]:
+			var pose: Dictionary = RigPoses.named(pname, rig.id).duplicate()
+			pose.erase("far_grip")             # the flat rig moves its far shoulder for the grip
+			Rig3D.enabled = false
+			var a := rig.pose_transforms(pose)
+			Rig3D.enabled = true
+			var b := rig.pose_transforms(pose)
+			Rig3D.enabled = false
+			for i in a.size():
+				var tip := Vector2(0, rig.length[i])
+				check((a[i].origin - b[i].origin).length() < 0.01 and (a[i] * tip - b[i] * tip).length() < 0.01,
+					"%s %s %s" % [id, pname, rig.names[i]])

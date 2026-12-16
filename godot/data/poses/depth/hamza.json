@@ -1,0 +1,17 @@
+{
+ "_doc": "Rig3D pilot (scripts/view/rig_3d.gd): depth keys for Hamza's poses, used only with --rig3d. <bone>@twist = degrees about the bone's own length (+ opens the chest/hips toward the camera), <bone>@swing = degrees toward (+) or away from (-) the camera. 'defaults' go into every pose that doesn't name them.",
+ "defaults": {"chest@twist": 18, "pelvis@twist": 8},
+ "poses": {
+  "walk_1": {"pelvis@twist": 18, "chest@twist": 10},
+  "walk_2": {"pelvis@twist": 8, "chest@twist": 18},
+  "walk_3": {"pelvis@twist": -2, "chest@twist": 26},
+  "walk_4": {"pelvis@twist": 8, "chest@twist": 18},
+  "crouch": {"chest@twist": 26, "pelvis@twist": 12},
+  "sweep_startup": {"chest@twist": -14, "pelvis@twist": -4},
+  "sweep_active": {"chest@twist": 46, "pelvis@twist": 24},
+  "super_startup": {"chest@twist": -18, "pelvis@twist": -6},
+  "super_active": {"chest@twist": 50, "pelvis@twist": 26, "near_upper_arm@swing": 32},
+  "poke_startup": {"chest@twist": 6},
+  "poke_active": {"chest@twist": 38, "pelvis@twist": 16}
+ }
+}

@@ -15,6 +15,7 @@
 ##   --seed=N              fixed AI seed
 ##   --stage=ID            stage (default lahore_rooftop, or the one saved in the options)
 ##   --art=old|new|both    fighter art version (both = player 1 new, player 2 old)
+##   --rig3d               the 3D-skeleton pilot (scripts/view/rig_3d.gd) instead of the flat rig
 ##   --save=PATH           save file to use instead of user://save.json
 ##   --screen=ladder|ending|moves  also: --p1's story ladder, --p1's ending, the pause move list (versus)
 ##   --screen=story|epilogue  --p1's story scene before --fight=N (0 = the intro), or the epilogue
@@ -77,6 +78,8 @@ func _ready() -> void:
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	if args.get("art", "") in FighterRig.ARTS:
 		FighterRig.art = args["art"]
+	if args.has("rig3d"):
+		Rig3D.set_enabled(true)
 	char_ids = CharacterDB.selectable_ids(args.has("all-fighters"))
 	stages = StageArt.list()
 	save = SaveData.load_from(args.get("save", SaveData.PATH))

@@ -4,7 +4,7 @@
 ##   ... -- --p1=hamza --all-moves                     a table: every move of the fighter, one line each
 ##   ... -- --p1=hamza --walk                          walk forward, stand, walk back (foot slide)
 ##   ... -- --p1=hamza --cpu --seed=4 --frames=900     CPU vs CPU (HARD), everything that happens in a fight
-## Options: --p2=<id> (default: the same fighter), --art=old, --level=HARD, --no-blend (the sim's own poses, without
+## Options: --p2=<id> (default: the same fighter), --art=old, --rig3d (the 3D-skeleton pilot), --level=HARD, --no-blend (the sim's own poses, without
 ## the fight view's PoseBlender: the "before" numbers).
 ## Pictures (needs a display, so leave out --headless and add --disable-vsync before --):
 ##   --out=/abs/prefix  writes <prefix>_strip.png (every frame side by side, an onion-skin cell, and the speed curve
@@ -32,6 +32,8 @@ func _initialize() -> void:
 		args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	if args.get("art", "new") == "old":
 		FighterRig.art = "old"
+	if args.has("rig3d"):
+		Rig3D.set_enabled(true)
 	var p1 := str(args.get("p1", "hamza"))
 	var c1 := CharacterDB.get_character(p1)
 	var c2 := CharacterDB.get_character(str(args.get("p2", p1)))
