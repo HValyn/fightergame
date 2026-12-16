@@ -44,6 +44,8 @@ var flash := 0.0                     # full-screen white flash (KO), fades every
 var dim := 0.0                       # background darkening while a super starts
 var ghosts := {}                     # FighterSim -> afterimages [{pose, pos, facing}] behind specials and dashes
 var swings := {}                     # FighterSim -> recent weapon positions [[grip, tip], ...] for the swing smear
+var blenders := {}                    # FighterSim -> PoseBlender (view-side pose memory)
+var _blend_round := -1
 var _super_slow := 0                 # sim frames left of the super's slow motion
 var _slowmo_skip := 0                # KO slow motion: physics frames left to hold before the next sim step
 var _hit_seen := false
@@ -82,6 +84,8 @@ func begin(m: MatchSim, stage_art: StageArt) -> void:
 	sparks.clear()
 	ghosts.clear()
 	swings.clear()
+	blenders.clear()
+	_blend_round = -1
 	hype.reset()
 	adv_meter.reset()
 	sound.reset()
@@ -139,6 +143,7 @@ func _step() -> void:
 		return
 	var was_fighting := sim.phase == MatchSim.Phase.FIGHT
 	sim.step(i1, i2)
+	_step_poses()
 	sound.observe(sim)
 	if hype.observe(sim):
 		_super_slow = SUPER_SLOWMO_FRAMES
@@ -216,6 +221,31 @@ func _update_camera(snap := false) -> void:
 # ---------------------------------------------------------------------------
 # effects
 # ---------------------------------------------------------------------------
+## The pose each fighter is drawn in: the sim's pose blended across state changes (PoseBlender, view-side
+## memory). Stepped once per sim frame, right after MatchSim.step(); a new round starts without a blend.
+func _step_poses() -> void:
+	if sim.current_round != _blend_round:
+		blenders.clear()
+		_blend_round = sim.current_round
+	for f in sim.fighters():
+		var rig := FighterRig.for_character(f.character.id, f.player_id)
+		if rig == null:
+			continue
+		if not blenders.has(f):
+			blenders[f] = PoseBlender.new()
+		blenders[f].step(f, rig, pose_context(f))
+
+
+## The pose to draw `f` in this frame (falls back to the sim's own pose before the first step).
+func pose_of(f: FighterSim, rig: FighterRig) -> Dictionary:
+	var b: PoseBlender = blenders.get(f)
+	if b != null and not b.pose.is_empty():
+		return b.pose
+	var pose := RigPoses.pose_for(f, rig.id, pose_context(f))
+	rig.add_cloth_sway(pose, f)
+	return pose
+
+
 ## Afterimages: while a fighter does a special, a super or a dash, every other frame leaves a fading copy behind.
 func _record_ghosts() -> void:
 	for f in sim.fighters():
@@ -227,8 +257,7 @@ func _record_ghosts() -> void:
 			or (f.in_attack and f.current_attack != null and f.current_attack.is_special())
 		if sim.frame % 2 == 0:
 			if showy:
-				var pose := RigPoses.pose_for(f, rig.id, pose_context(f))
-				rig.add_cloth_sway(pose, f)
+				var pose := pose_of(f, rig)
 				trail.append({"pos": Vector2(f.pos_x, f.pos_y), "facing": f.facing, "pose": pose})
 				if trail.size() > 4:
 					trail.pop_front()
@@ -246,7 +275,7 @@ func _record_swings() -> void:
 		if rig == null or rig.weapon < 0 or not swinging:
 			trail.clear()
 		elif f.hitstop_frames <= 0:
-			var ends := rig.weapon_ends(RigPoses.pose_for(f, rig.id, pose_context(f)), Vector2(f.pos_x, f.pos_y), f.facing)
+			var ends := rig.weapon_ends(pose_of(f, rig), Vector2(f.pos_x, f.pos_y), f.facing)
 			trail.append(ends)
 			if trail.size() > 5:
 				trail.pop_front()
@@ -410,7 +439,7 @@ func _draw_fighter(f: FighterSim, rx: float) -> void:
 		var props: Dictionary = RigPoses.library(rig.id)["props"]
 		if f.projectile_active and props.has("projectile"):
 			ctx["hide"] = [props["projectile"]]          # it's in the air, not on the hip
-		rig.draw(cv, f, rx, ctx)
+		rig.draw(cv, f, rx, ctx, pose_of(f, rig))
 		return
 	FighterDrawer.draw(cv, f, tick, rx)
 
@@ -506,8 +535,8 @@ func _draw_projectiles() -> void:
 				var at := Vector2(p.pos_x, p.pos_y)
 				if props.get("tether", false):
 					var o := p.owner
-					var hand := rig.joint_world(RigPoses.pose_for(o, rig.id), "near_hand", Vector2(o.pos_x, o.pos_y), o.facing)
-					var ends := rig.weapon_ends(RigPoses.pose_for(o, rig.id), Vector2(o.pos_x, o.pos_y), o.facing)
+					var hand := rig.joint_world(pose_of(o, rig), "near_hand", Vector2(o.pos_x, o.pos_y), o.facing)
+					var ends := rig.weapon_ends(pose_of(o, rig), Vector2(o.pos_x, o.pos_y), o.facing)
 					if not ends.is_empty():
 						hand = ends[1]                # the kite string runs from the pole's tip
 					var sag := Vector2(0, minf(40.0, absf(at.x - hand.x) * 0.08))

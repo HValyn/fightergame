@@ -335,9 +335,11 @@ func joint_world(pose: Dictionary, bone: String, at: Vector2, facing: int) -> Ve
 
 
 ## ctx: match context for intro/victory/defeat poses (see RigPoses.pose_for); ctx["hide"]: bone names not to draw.
-func draw(ci: CanvasItem, f: FighterSim, rx: float, ctx := {}) -> void:
-	var pose := RigPoses.pose_for(f, id, ctx)
-	add_cloth_sway(pose, f)
+## `pose`: draw this one (the fight view passes PoseBlender's) instead of the sim's own.
+func draw(ci: CanvasItem, f: FighterSim, rx: float, ctx := {}, pose := {}) -> void:
+	if pose.is_empty():
+		pose = RigPoses.pose_for(f, id, ctx)
+		add_cloth_sway(pose, f)
 	draw_pose(ci, pose, Vector2(rx, f.pos_y), f.facing, FighterDrawer.body_tint(f, Color.WHITE), 1.0,
 		ctx.get("hide", []))
 

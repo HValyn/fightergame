@@ -36,6 +36,10 @@ Don't trust their claims about the code without checking (Gemini's frame-data in
 - `godot/scripts/view/` only reads sim state; effects come from `FighterSim.events`. Events are written onto the
   *defender* during the attacker's update, so they are cleared once per frame in `MatchSim.step()`, never inside
   `FighterSim.update()` (that used to wipe P1's hits). Stepping fighters directly? Call `clear_events()`.
+- The fight view draws `PoseBlender`'s pose (`scripts/view/pose_blender.gd`, 2026-12-16, user's decision): view-side
+  memory that blends across state changes. Step it once per **sim** frame after `MatchSim.step()`, never per render
+  frame; impact (active) frames are never blended. `RigPoses.pose_for()` stays a pure function of the sim (tools and
+  hitbox checks use it); anything drawn next to the fighter (ghosts, smears, the kite string) uses `pose_of()`.
 - `godot/data/characters/*.json` is the **source of truth** for moves/frame data. `ryokan`, `shadow` and `titan`
   are the original prototype characters: not in the release roster, but many tests use them as fixtures.
 - Directions in `InputFrame` are screen-absolute; `MotionDetector` normalises them by facing (templates are

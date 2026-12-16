@@ -72,7 +72,8 @@ A move missing from the list never lands (that's how Bashir's Kushti Charge, whi
 Smoothness as numbers, because Claude can't watch motion. It records the pose the game would draw for P1 on every
 frame (view functions only, the sim is untouched) and measures, with hitstop frames left out:
 - **speed**: mean angular speed of the body bones (deg/frame); **jerk**: RMS third difference of the angles;
-- **pops**: a bone turning more than 20 deg in one frame (a snap: state changes with no blend, IK elbow flips);
+- **pops**: a bone turning more than 20 deg in one frame and twice as fast as on the frames either side (a snap:
+  state changes with no blend, IK elbow flips; a quick blended move is not one);
 - **dead stops**: the body nearly stops for a frame between two moving stretches (key -> stop -> key);
 - **slide**: px the planted (lower) foot travels while grounded in idle, walk, crouch or an attack.
 
@@ -83,20 +84,27 @@ godot --headless --path godot -s res://tools/motion_lab_run.gd -- --p1=hamza --c
 godot --disable-vsync --path godot -s res://tools/motion_lab_run.gd -- --p1=pahar --move=pahar_lp_low \
     --from=6 --to=30 --out=/abs/prefix      # + <prefix>_strip.png (frames, onion skin, speed curve) and .txt
 ```
-In the strip, red cells are pops and orange cells dead stops; the curve's bands are the states.
+In the strip, red cells are pops and orange cells dead stops; the curve's bands are the states. It records what
+the fight view draws (`PoseBlender`); `--no-blend` records the sim's own pose instead.
 
-Baseline before any Phase A change (2026-12-16; all moves / walk / CPU vs CPU seed 4, 900 frames):
+Numbers on 2026-12-16 (pops counted as spikes; all moves / CPU vs CPU seed 4, 900 frames). "Sim pose" is
+`--no-blend` (what was drawn before PoseBlender), "drawn" is what the fight view draws now:
 
-| fighter | moves: pops, stops | walk slide px | CPU: pops, stops, jerk, slide px |
-|---|---|---|---|
-| hamza | 43, 27 | 903 | 46, 65, 20.4, 1875 |
-| bashir | 58, 29 | 533 | 75, 70, 24.9, 1467 |
-| ali | 48, 24 | 723 | 69, 73, 20.4, 1481 |
-| sana | 62, 38 | 888 | 118, 67, 42.0, 920 (600 frames, KO) |
-| palwasha | 38, 22 | 721 | 76, 60, 25.2, 1106 |
-| mahnaz | 49, 21 | 750 | 73, 61, 21.5, 1699 |
-| pahar | 49, 25 | 468 | 94, 66, 23.2, 898 |
-| jalal | 50, 29 | 911 | 102, 74, 29.8, 1828 |
+| fighter | moves, sim pose: pops, stops | moves, drawn | CPU, sim pose: pops, stops, jerk | CPU, drawn |
+|---|---|---|---|---|
+| hamza | 27, 28 | 14, 19 | 46, 64, 20.8 | 20, 61, 17.8 |
+| bashir | 34, 29 | 21, 21 | 50, 70, 24.9 | 23, 65, 21.4 |
+| ali | 27, 24 | 13, 18 | 60, 73, 20.4 | 20, 67, 15.9 |
+| sana | 29, 36 | 21, 27 | 45, 67, 42.0 | 30, 53, 35.1 |
+| palwasha | 27, 22 | 12, 18 | 54, 60, 25.2 | 22, 52, 20.3 |
+| mahnaz | 26, 21 | 19, 15 | 50, 61, 22.0 | 31, 48, 17.3 |
+| pahar | 32, 24 | 18, 18 | 51, 66, 24.2 | 20, 60, 19.9 |
+| jalal | 32, 28 | 21, 20 | 85, 71, 32.0 | 59, 75, 30.7 |
+
+Walk foot slide (unchanged by blending): 470-910 px per 160 frames of walking, i.e. the foot skates the whole way.
+A first version counted every frame over 20 deg as a pop; that made a blended move (several fast frames) look
+worse than one big snap, so pops are spikes now (`POP_SPIKE`). Jalal's CPU count stays high because the CPU flips
+between walking forward and blocking (his block raises the oar) every few frames.
 
 What the first looks showed: the planted foot skates the whole walk (the walk cycle runs on time, not distance);
 moves whose base is a crouch snap into it in one frame and snap back to standing at the end (no blend between

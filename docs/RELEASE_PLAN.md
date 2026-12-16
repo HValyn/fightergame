@@ -375,7 +375,9 @@ drift from the hitboxes). Work on Hamza first, then roll out to the other five.
       decision 2026-12-16). The view remembers the last drawn pose per fighter and blends into the new state over a
       few frames. Rules: count sim frames, not render frames (hitstop freezes it, 120 Hz phones blend at the same
       speed); the sim, tests and balance don't change; after a rollback (online, 1.1) the picture may differ for a
-      few frames, which is accepted. Build it before step 1.
+      few frames, which is accepted. **Built 2026-12-16** (`scripts/view/pose_blender.gd`, used by the fight view
+      and the motion lab; tests in `tests/test_pose_blender.gd`): snaps in moves roughly halved, CPU-match snaps
+      halved or better, less jerk for every fighter (table in docs/TESTING.md).
 - [ ] 1. Spline interpolation (Catmull-Rom/Hermite on bone angles, with angle wrapping) through the key poses
       instead of the two-pose lerp in `rig_poses.gd`.
 - [ ] 2. Overlap and follow-through: child bones sample the pose curve a little later (forearm → hand → weapon,
@@ -386,6 +388,10 @@ drift from the hitboxes). Work on Hamza first, then roll out to the other five.
 - [ ] 4. Foot locking with the existing two-bone IK; walk-cycle speed from `vel_x` (no skating).
 - [ ] 5. Weight and lean from sim state: pelvis dip and chest lean into strikes, lean on dash and on hit, walk bob.
 - [ ] 6. Additive hit reactions by height, strength and side, decaying with hitstun (several variants, not one).
+- [ ] **Visual review by the user** (added 2026-12-16, user's request): every move of every fighter, frame by
+      frame. Claude makes a review sheet per fighter (motion lab strips of each move, numbered frames) and the user
+      marks what looks wrong (e.g. Pahar's wind-up frames, "a bit weird"). Fix from the notes, re-sheet, repeat.
+      Can run alongside the steps above; do a round after step 3 and again before the store media.
 - [ ] Roll out to Bashir, Ali, Sana, Palwasha, Mahnaz (and the story fighters Jalal and Pahar).
 - [ ] Re-shoot store screenshots, the trailer and the itch GIF (`scripts/store_shots.sh`, `scripts/make_trailer.sh`).
 - **Exit:** the user says the motion is clearly smoother on the phone; tests, soak, audit and `hitbox_check` pass.
@@ -439,8 +445,10 @@ waist (skinned `draw_polygon`) and more per-move poses from mocap (Ideas repo, `
 - 2026-12-16: **Phase A started.** Motion lab built (`tools/motion_lab_run.gd`, docs/TESTING.md has the baseline
   table): feet skate through every walk, crouch-based moves snap in and out, the far arm's IK elbow flips in
   overhead swings. Fixed "one arm, two hands" on two-handed weapons (draw order, far shoulder forward, wider
-  gurz grip). User chose view-side memory for state changes. **Next:** build that blend, then step 1 (splines) on
-  Hamza.
+  gurz grip). User chose view-side memory for state changes; built the same day (PoseBlender). Two-handed
+  far arms: when the weapon swings back over the head the far grip comes within 30-40 px of the shoulder and the
+  IK spins the forearm; plan: let the far hand let go smoothly when the arm folds that far (show the user).
+  **Next:** a first review sheet for the user, then step 1 (splines) on Hamza.
 - 2026-12-16 (still paused): **Phase A (smoother animation) added before Google Play** (user's decision), from the
   Ideas repo brief. New order when we come back: itch.io feedback and the top three complaints → Phase A → Phase 6.
 - 2026-12-15, **project paused** (user's decision; back in a few months). Version 0.1.0 is on itch.io

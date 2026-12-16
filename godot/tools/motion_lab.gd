@@ -1,7 +1,8 @@
 ## Motion lab: measures how a rig MOVES, frame by frame, in the real sim (docs/RELEASE_PLAN.md, Phase A).
 ## Claude can't watch motion, so smoothness is turned into numbers:
 ##   - speed: mean angular speed of the body bones (deg/frame);
-##   - pops: a bone turning more than POP_DEG in one frame (a snap, e.g. a state change with no blend);
+##   - pops: a bone turning more than POP_DEG in one frame and POP_SPIKE times faster than on the frames either
+##     side (a snap, e.g. a state change with no blend; a quick blended move isn't one);
 ##   - dead stops: the whole body nearly stops for a frame between two moving stretches (key -> stop -> key);
 ##   - jerk: RMS third difference of the bone angles (spiky = robotic);
 ##   - foot slide: px the planted foot travels along the ground while it should stay put.
@@ -11,7 +12,8 @@
 class_name MotionLab
 extends RefCounted
 
-const POP_DEG := 20.0          # one-frame turn that reads as a snap
+const POP_DEG := 20.0          # a bone turning this fast (deg/frame)...
+const POP_SPIKE := 2.0         # ...and this many times faster than on the frames either side is a snap
 const STOP_RATIO := 0.25       # a frame this slow compared with both sides...
 const STOP_MIN := 1.5          # ...which both move at least this fast (deg/frame) is a dead stop
 const STOP_WINDOW := 4
@@ -19,6 +21,10 @@ const SLIDE_STATES := [FT.State.IDLE, FT.State.WALK_FORWARD, FT.State.WALK_BACKW
 	FT.State.ATTACK_STARTUP, FT.State.ATTACK_ACTIVE, FT.State.ATTACK_RECOVERY]
 
 var rig: FighterRig
+## Record what the fight view draws (the sim's pose blended across state changes by PoseBlender); false = the
+## sim's own pose, for before/after numbers (--no-blend).
+var blend := true
+var _blender := PoseBlender.new()
 var body: PackedInt32Array = []    # bone indices measured (everything but cloth)
 ## One entry per recorded frame: {t, state, timer, hitstop, grounded, facing, plant, pose, ang, feet, low}
 var frames: Array[Dictionary] = []
@@ -35,10 +41,14 @@ static func state_name(s: int) -> String:
 	return FT.State.keys()[s]
 
 
-## Record fighter `f` as the game would draw it on this frame.
+## Record fighter `f` as the game would draw it on this frame. Call once per sim frame, in order.
 func record(f: FighterSim, t: int, ctx := {}) -> void:
-	var pose := RigPoses.pose_for(f, rig.id, ctx)
-	rig.add_cloth_sway(pose, f)
+	var pose: Dictionary
+	if blend:
+		pose = _blender.step(f, rig, ctx).duplicate()
+	else:
+		pose = RigPoses.pose_for(f, rig.id, ctx)
+		rig.add_cloth_sway(pose, f)
 	var xf := rig.pose_transforms(pose)
 	var ang := PackedFloat32Array()
 	for i in rig.names.size():
@@ -108,11 +118,20 @@ func analyze() -> Dictionary:
 		var st: Dictionary = by_state[sn]
 		st["frames"] += 1
 		st["speed"] += speed[j]
+		# a pop is a spike: a bone turning fast on this frame but much slower on the frames either side, so a quick
+		# blended move (several fast frames in a row) is motion, not a snap
 		var worst := -1
 		for i in body:
-			if worst < 0 or absf(w[i]) > absf(w[worst]):
+			if absf(w[i]) <= POP_DEG:
+				continue
+			var side := 0.0
+			if j > 0:
+				side = maxf(side, absf(vel[j - 1]["w"][i]))
+			if j + 1 < vel.size():
+				side = maxf(side, absf(vel[j + 1]["w"][i]))
+			if absf(w[i]) > POP_SPIKE * side and (worst < 0 or absf(w[i]) > absf(w[worst])):
 				worst = i
-		if worst >= 0 and absf(w[worst]) > POP_DEG:
+		if worst >= 0:
 			var prev: int = vel[j - 1]["k"] if j > 0 else k
 			pops.append({"k": k, "t": frames[k]["t"], "bone": rig.names[worst], "deg": w[worst],
 				"from": state_name(int(frames[prev]["state"])), "to": sn})
@@ -184,7 +203,7 @@ static func report(r: Dictionary) -> String:
 			st["jerk"], st["slide"]])
 	if not r["pops"].is_empty():
 		lines.append("")
-		lines.append("pops (> %d deg in one frame):" % int(POP_DEG))
+		lines.append("pops (> %d deg in one frame, %dx its neighbours):" % [int(POP_DEG), int(POP_SPIKE)])
 		for p: Dictionary in r["pops"].slice(0, 40):
 			lines.append("  t=%4d  %-16s %7.1f deg  %s -> %s" % [p["t"], p["bone"], p["deg"], p["from"], p["to"]])
 		if r["pops"].size() > 40:
