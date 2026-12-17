@@ -85,26 +85,34 @@ godot --disable-vsync --path godot -s res://tools/motion_lab_run.gd -- --p1=paha
     --from=6 --to=30 --out=/abs/prefix      # + <prefix>_strip.png (frames, onion skin, speed curve) and .txt
 ```
 In the strip, red cells are pops and orange cells dead stops; the curve's bands are the states. It records what
-the fight view draws (`PoseBlender`); `--no-blend` records the sim's own pose instead.
+the fight view draws (`PoseBlender` with its `PoseOverlap`); `--no-blend` records the sim's own pose instead,
+`--no-overlap` the blend without the overlap trail.
 
 Numbers on 2026-12-16 (pops counted as spikes; all moves / CPU vs CPU seed 4, 900 frames). "Sim pose" is
 `--no-blend` (what was drawn before PoseBlender), "drawn" is what the fight view draws now:
 
-| fighter | moves, sim pose: pops, stops | moves, drawn | moves, step 3 | CPU, sim pose: pops, stops, jerk | CPU, drawn | CPU, step 3 |
-|---|---|---|---|---|---|---|
-| hamza | 27, 28 | 14, 19 | 9, 15 | 46, 64, 20.8 | 20, 61, 17.8 | 4, 45, 9.3 |
-| bashir | 34, 29 | 21, 21 | 13, 13 | 50, 70, 24.9 | 23, 65, 21.4 | 11, 43, 12.6 |
-| ali | 27, 24 | 13, 18 | 7, 12 | 60, 73, 20.4 | 20, 67, 15.9 | 6, 44, 8.7 |
-| sana | 29, 36 | 21, 27 | 16, 12 | 45, 67, 42.0 | 30, 53, 35.1 | 25, 38, 27.2 |
-| palwasha | 27, 22 | 12, 18 | 5, 12 | 54, 60, 25.2 | 22, 52, 20.3 | 11, 38, 10.7 |
-| mahnaz | 26, 21 | 19, 15 | 16, 10 | 50, 61, 22.0 | 31, 48, 17.3 | 23, 42, 11.8 |
-| pahar | 32, 24 | 18, 18 | 16, 13 | 51, 66, 24.2 | 20, 60, 19.9 | 18, 37, 10.2 |
-| jalal | 32, 28 | 21, 20 | 22, 15 | 85, 71, 32.0 | 59, 75, 30.7 | 62, 56, 25.3 |
+| fighter | moves, sim pose: pops, stops | moves, drawn | moves, step 3 | moves, step 2 | CPU, sim pose: pops, stops, jerk | CPU, drawn | CPU, step 3 | CPU, step 2 |
+|---|---|---|---|---|---|---|---|---|
+| hamza | 27, 28 | 14, 19 | 9, 15 | 9, 11 | 46, 64, 20.8 | 20, 61, 17.8 | 4, 45, 9.3 | 4, 36, 8.9 |
+| bashir | 34, 29 | 21, 21 | 13, 13 | 15, 11 | 50, 70, 24.9 | 23, 65, 21.4 | 11, 43, 12.6 | 13, 34, 12.4 |
+| ali | 27, 24 | 13, 18 | 7, 12 | 7, 11 | 60, 73, 20.4 | 20, 67, 15.9 | 6, 44, 8.7 | 6, 30, 8.6 |
+| sana | 29, 36 | 21, 27 | 16, 12 | 17, 14 | 45, 67, 42.0 | 30, 53, 35.1 | 25, 38, 27.2 | 26, 34, 26.6 |
+| palwasha | 27, 22 | 12, 18 | 5, 12 | 6, 11 | 54, 60, 25.2 | 22, 52, 20.3 | 11, 38, 10.7 | 15, 34, 9.8 |
+| mahnaz | 26, 21 | 19, 15 | 16, 10 | 15, 11 | 50, 61, 22.0 | 31, 48, 17.3 | 23, 42, 11.8 | 25, 39, 11.6 |
+| pahar | 32, 24 | 18, 18 | 16, 13 | 15, 10 | 51, 66, 24.2 | 20, 60, 19.9 | 18, 37, 10.2 | 20, 29, 9.4 |
+| jalal | 32, 28 | 21, 20 | 22, 15 | 22, 11 | 85, 71, 32.0 | 59, 75, 30.7 | 62, 56, 25.3 | 57, 47, 25.3 |
 
 "Step 3" = after Phase A step 3 (same day): the last ~30 % of startup accelerates into the hit, the hit frames keep
 moving (a little past the hit pose, or toward the follow-through), recovery starts from there. Hamza's heavy
 straight on its own: pops 1 -> 0, dead stops 1 -> 0, jerk 10.3 -> 3.3. Most remaining dead stops are idle and
 walk-back frames (not attacks); Sana's and Jalal's CPU numbers are their CPUs flipping between walk and block.
+
+"Step 2" = after Phase A step 2 (2026-12-17, `PoseOverlap`): the head trails the hips' turn, forearms and hands
+trail the upper arm, the weapon trails the chest, a few degrees at most, fading out over the strike frames so hit
+frames stay exact. Dead stops drop for everyone (Hamza's CPU match 45 -> 36, Ali 44 -> 30), jerk a little; frames
+where a bone turns over 30 deg drop too (Pahar 160 -> 124, Palwasha 180 -> 162). The pop count goes up by 1-4 for
+some fighters, but the jumps themselves are the same size: the frames before a hit are smoother now, so the
+(unchanged) hit-frame jump counts as a spike. `--no-overlap` gives the numbers without it.
 
 Walk foot slide (unchanged by blending): 470-910 px per 160 frames of walking, i.e. the foot skates the whole way.
 A first version counted every frame over 20 deg as a pop; that made a blended move (several fast frames) look

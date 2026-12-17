@@ -5,7 +5,7 @@
 ##   ... -- --p1=hamza --walk                          walk forward, stand, walk back (foot slide)
 ##   ... -- --p1=hamza --cpu --seed=4 --frames=900     CPU vs CPU (HARD), everything that happens in a fight
 ## Options: --p2=<id> (default: the same fighter), --art=old, --rig3d (the 3D-skeleton pilot), --level=HARD, --no-blend (the sim's own poses, without
-## the fight view's PoseBlender: the "before" numbers).
+## the fight view's PoseBlender: the "before" numbers), --no-overlap (PoseBlender without the step-2 trail).
 ## Pictures (needs a display, so leave out --headless and add --disable-vsync before --):
 ##   --out=/abs/prefix  writes <prefix>_strip.png (every frame side by side, an onion-skin cell, and the speed curve
 ##   with state bands, red ticks = pops, orange ticks = dead stops) and <prefix>.txt (the report).
@@ -52,6 +52,7 @@ func _initialize() -> void:
 		return
 	lab = MotionLab.new(rig)
 	lab.blend = not args.has("no-blend")
+	lab.overlap = not args.has("no-overlap")
 	if args.has("move"):
 		if not _run_move(lab, c1, c2, str(args["move"])):
 			quit(1)
@@ -144,6 +145,7 @@ func _all_moves(c1: CharacterData, c2: CharacterData, rig: FighterRig) -> void:
 	for mv: Dictionary in fl.moves:
 		var l := MotionLab.new(rig)
 		l.blend = not args.has("no-blend")
+		l.overlap = not args.has("no-overlap")
 		_run_move(l, c1, c2, mv["id"])
 		var r := l.analyze()
 		tot["pops"] += r["pops"].size()

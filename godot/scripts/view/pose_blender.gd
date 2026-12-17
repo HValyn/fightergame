@@ -12,6 +12,9 @@
 ##     startup always ends before the move goes active.
 ##   - After a rollback (online play, 1.1) the drawn pose can differ from a clean run for a few frames. Accepted.
 ##
+## On top of the blend, PoseOverlap (Phase A step 2) lets the head, forearms, hands and weapon trail a frame or
+## two behind; it fades out over the strike frames so impact frames stay exact. `overlap = null` turns it off.
+##
 ## Godot note for Python devs: RefCounted is like a plain Python object (freed when nothing references it).
 class_name PoseBlender
 extends RefCounted
@@ -22,6 +25,8 @@ const JUMP_DEG := 15.0
 const JUMP_FRAMES := 3
 
 var pose: Dictionary = {}          # what is drawn this frame
+var overlap: PoseOverlap = PoseOverlap.new()
+var _base: Dictionary = {}         # the blended pose before the overlap (blends start from it)
 var _from: Dictionary = {}         # where the current blend started
 var _target: Dictionary = {}       # last frame's target
 var _left := 0                     # blend frames still to show
@@ -31,6 +36,9 @@ var _key := ""
 
 func reset() -> void:
 	pose = {}
+	_base = {}
+	if overlap:
+		overlap.reset()
 	_from = {}
 	_target = {}
 	_left = 0
@@ -88,10 +96,11 @@ func step(f: FighterSim, rig: FighterRig, ctx := {}) -> Dictionary:
 		return pose
 	var target := RigPoses.pose_for(f, rig.id, ctx)
 	rig.add_cloth_sway(target, f)
-	if pose.is_empty():
-		pose = target
+	if _base.is_empty():
+		_base = target
 		_target = target
 		_key = key
+		pose = _with_overlap(f, rig)
 		return pose
 	var n := -1                            # -1 = no new blend
 	if key != _key:
@@ -101,18 +110,36 @@ func step(f: FighterSim, rig: FighterRig, ctx := {}) -> Dictionary:
 	if n == 0:
 		_left = 0                          # cut any blend still running (impact frames)
 	elif n > 0:
-		_from = pose.duplicate()
+		_from = _base.duplicate()
 		_len = n
 		_left = n
 	_key = key
 	_target = target
 	if _left > 0:
 		var t := float(_len - _left + 1) / _len
-		pose = RigPoses.blend(_from, target, 1.0 - (1.0 - t) * (1.0 - t))     # ease-out: moves off at once
+		_base = RigPoses.blend(_from, target, 1.0 - (1.0 - t) * (1.0 - t))     # ease-out: moves off at once
 		_left -= 1
 	else:
-		pose = target
+		_base = target
+	pose = _with_overlap(f, rig)
 	return pose
+
+
+func _with_overlap(f: FighterSim, rig: FighterRig) -> Dictionary:
+	return overlap.apply(_base, rig, overlap_mix(f)) if overlap else _base
+
+
+## How much of the overlap trail to show: none on impact frames (they must match the hitbox), fading out over the
+## strike frames before them (the hand and weapon whip into the hit pose), full everywhere else.
+static func overlap_mix(f: FighterSim) -> float:
+	if f.state == FT.State.ATTACK_ACTIVE:
+		return 0.0
+	if f.state != FT.State.ATTACK_STARTUP or f.current_attack == null:
+		return 1.0
+	var n := f.current_attack.startup
+	var to_hit := n - f.attack_frame                      # 1 on the last startup frame
+	var w := maxi(RigPoses.strike_frames(n), 2)
+	return clampf(float(to_hit) / (w + 1), 0.0, 1.0)
 
 
 ## In the fast frames at the end of startup that accelerate into the hit (RigPoses.strike_frames): big turns per

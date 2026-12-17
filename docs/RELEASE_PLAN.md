@@ -396,8 +396,14 @@ drift from the hitboxes). Work on Hamza first, then roll out to the other five.
       blending had already removed the walk's snaps. The big remaining stiffness is the hit frames: a one-frame
       snap into the hit pose, then a dead hold (29 of Hamza's 61 CPU-match dead stops, 18 of his 20 snaps):
       that is step 3.
-- [ ] 2. Overlap and follow-through: child bones sample the pose curve a little later (forearm → hand → weapon,
-      chest → head).
+- [x] 2. Overlap and follow-through: child bones sample the pose curve a little later (forearm → hand → weapon,
+      chest → head). Done 2026-12-17 (`scripts/view/pose_overlap.gd`, run by PoseBlender): each trailing bone's
+      direction follows its target with a lag, measured against the body (head against the hips, arms and weapon
+      against the chest) so a whole-body spin doesn't drag them; 8-18 deg at most; fades out over the strike
+      frames so every hit frame is the sim's pose. Not on the far arm of a two-handed grip (IK sets it). Dead
+      stops down for every fighter (CPU match: Hamza 45 -> 36, Ali 44 -> 30, Pahar 37 -> 29), jerk a little
+      lower; table in docs/TESTING.md. Subtle in still frames: the phone checkpoint decides if it should be stronger
+      (`PoseOverlap.LAG`).
 - [x] 3. Per-phase easing: anticipation inside startup (never adds frames), snap into active, overshoot and settle
       within recovery (closed-form damped curve). Done 2026-12-16 (`RigPoses._attack_pose`): the wind-up uses the
       first ~70 % of startup, the rest accelerates into the hit (`STRIKE_SHARE`); the hit frames keep moving, 12 %
@@ -463,6 +469,12 @@ simple tournament/lobby features · golden replay tests and visual baselines · 
 waist (skinned `draw_polygon`) and more per-move poses from mocap (Ideas repo, `smooth-animation.md`).
 
 ## Progress log
+- 2026-12-17: **Phase A step 2 done** (overlap: head, forearms, hands and weapon trail by a few degrees,
+  `PoseOverlap`). 164 Godot tests, soak, audit pass; hitbox check unchanged. **Next:** the checkpoint (the user
+  watches Hamza on the phone: `scripts/build_all.sh`, then adb install; the user said the phone check comes
+  later), or step 4 (foot locking) before it. If the trail is too subtle on the phone, raise `PoseOverlap.LAG`.
+- 2026-12-17: **itch.io page is Public** (user); release announcement drafted for the itch.io forum. Feedback
+  starts now: read the comments before the Phase A checkpoint and log the top complaints here.
 - 2026-12-16: **Phase A started.** Motion lab built (`tools/motion_lab_run.gd`, docs/TESTING.md has the baseline
   table): feet skate through every walk, crouch-based moves snap in and out, the far arm's IK elbow flips in
   overhead swings. Fixed "one arm, two hands" on two-handed weapons (draw order, far shoulder forward, wider

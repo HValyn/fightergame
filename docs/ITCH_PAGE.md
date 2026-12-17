@@ -1,7 +1,7 @@
 # itch.io page (2026-12-15)
 
-**Live:** https://2010ee146.itch.io/nok-jhok (password-protected until the user's phone test; then Public).
-The YouTube trailer is uploaded as private; make it public at the same time.
+**Live:** https://2010ee146.itch.io/nok-jhok (Public since 2026-12-17; release announcement posted the same day).
+The YouTube trailer is public too (2026-12-17).
 
 Everything to paste into the itch.io project form. Screenshots and the GIF are in `store/itch/`
 (made with `scripts/store_shots.sh`). Cover: `store/itch/cover.png` (630x500; `cover_2x.png` if itch.io asks for a larger one),
@@ -63,7 +63,7 @@ Made in Godot. The art and music were made with the help of generative AI.
 - [ ] Developer name on the itch.io profile (open; the release certificate says Khelo Kudo, players never see that)
 - [ ] Screenshots from `store/itch/` uploaded in this order: story dialogue, a fight, character select, VS, ladder
 - [ ] The GIF as the first media item (itch.io plays GIFs on the page)
-- [ ] Visibility: "Restricted" (only people with the link) for the testers first, then "Public"
+- [x] Visibility: Public (2026-12-17)
 
 ## Trailer (YouTube, then linked on the itch.io page)
 `store/trailer.mp4` (49 s, 1080p), made by `scripts/make_trailer.sh` (records real fights, ~2 min; not in git).

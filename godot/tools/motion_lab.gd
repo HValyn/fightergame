@@ -24,6 +24,8 @@ var rig: FighterRig
 ## Record what the fight view draws (the sim's pose blended across state changes by PoseBlender); false = the
 ## sim's own pose, for before/after numbers (--no-blend).
 var blend := true
+## false = PoseBlender without its overlap trail (Phase A step 2), for before/after numbers (--no-overlap).
+var overlap := true
 var _blender := PoseBlender.new()
 var body: PackedInt32Array = []    # bone indices measured (everything but cloth)
 ## One entry per recorded frame: {t, state, timer, hitstop, grounded, facing, plant, pose, ang, feet, low}
@@ -45,6 +47,8 @@ static func state_name(s: int) -> String:
 func record(f: FighterSim, t: int, ctx := {}) -> void:
 	var pose: Dictionary
 	if blend:
+		if not overlap:
+			_blender.overlap = null
 		pose = _blender.step(f, rig, ctx).duplicate()
 	else:
 		pose = RigPoses.pose_for(f, rig.id, ctx)

@@ -43,6 +43,9 @@ Don't trust their claims about the code without checking (Gemini's frame-data in
 - Attack poses (Phase A step 3): the last ~30 % of startup accelerates into the hit (`RigPoses.strike_frames`), the
   hit frames keep moving past the hit pose, and PoseBlender must never soften the strike frames (`striking()`).
   The **first** hit frame is exactly the authored active pose: that's the frame the hitbox check measures.
+- Overlap (Phase A step 2, `scripts/view/pose_overlap.gd`): PoseBlender runs `PoseOverlap` last, so the head,
+  forearms, hands and weapon trail a few degrees. Trails are measured against the body (not the screen), and
+  `PoseBlender.overlap_mix` is 0 on active frames and fades over the strike frames: drawn hit frames stay exact.
 - `godot/data/characters/*.json` is the **source of truth** for moves/frame data. `ryokan`, `shadow` and `titan`
   are the original prototype characters: not in the release roster, but many tests use them as fixtures.
 - Directions in `InputFrame` are screen-absolute; `MotionDetector` normalises them by facing (templates are
