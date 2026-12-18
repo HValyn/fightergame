@@ -11,6 +11,11 @@ what it's missing.
 supply assets: they arrive in `inbox/<who>/<date>/`; Claude checks them, converts them and brings them into the game.
 Don't trust their claims about the code without checking (Gemini's frame-data inspector used invented numbers).
 
+**A human collaborator** (the user's friend, 2026-12-18) works through branches and pull requests, guided by
+`CONTRIBUTING.md` (keep it current when the rules below change). He first sent a patched 0.1.0 APK; what was taken
+from it and what wasn't is under "Ideas from the v4 APK" in the release plan. Review his PRs against the rules here
+(sim determinism, tested gameplay decisions, simple controls) and measure before merging sim or JSON changes.
+
 ## Environment
 - Python: conda env **`pygame`** (`conda run -n pygame ...`). It has pygame, pytest, Pillow, numpy, scipy, matplotlib
   (numpy/scipy/matplotlib added 2026-11-30 for `tools/rig_art/`; pivots.py needs a display for its click window).

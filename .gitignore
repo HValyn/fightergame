@@ -16,3 +16,7 @@ tools/rig_art/rigs_v2/*/_*
 build/
 
 store/trailer.mp4
+
+# APKs (builds and ones sent to us)
+*.apk
+*.aab

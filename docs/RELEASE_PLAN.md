@@ -425,6 +425,27 @@ drift from the hitboxes). Work on Hamza first, then roll out to the other five.
 - Not in this phase: springy cloth with memory, squash and stretch (brief items 7–8, optional if time allows),
   bending meshes and mocap-based poses (items 9–10): see "After 1.0".
 
+### Ideas from the v4 APK (added 2026-12-18; a friend's modified 0.1.0 build, now a collaborator)
+A friend unpacked the 0.1.0 APK, decompiled the scripts and changed the "fighter feel". Read file by file on
+2026-12-18 (he worked on 0.1.0, so none of Phase A is in it). Collaborators work in the repo from now on
+(`CONTRIBUTING.md`). Ported the same day, view-side only: the closer camera (milder: zoom 3.0, not 3.6; feet always
+on screen), the impact glow with bolts on kicks and heavies, swing smears for fists and feet. Still to decide or
+measure, each its own change:
+- [ ] Closer start positions (his 470/730 vs our 300/900): rounds would open with the fighters big on screen. It's
+      a sim change: run the tests, soak, audit and `scripts/balance.sh` before and after.
+- [ ] Smaller textures: his APK was 52 MB against our 85 MB with the same pictures (portraits and stages
+      recompressed). Look at the import settings (lossy/VRAM compression for the large JPG/PNG backgrounds) before Phase 6.
+- [ ] Spinning heavy kick: the fighter squashes sideways during a grounded heavy kick's startup to fake a turn
+      (`RigPoses.spin_squash` in his build). Try on one fighter, show the user.
+- [ ] Air kick pose (`air_kick_startup`/`air_kick_active` in the shared poses) for jump kicks.
+- [ ] ADVANCED controls option (after 1.0 unless the user says otherwise): 4 attack buttons (LP, RP, LK, RK) on
+      the touch screen and keys Q/W, direction + button normals (`"commands"` in the character JSON), Hamza's ten
+      extra normals (elbow, flick, knee, axe kick, crescent...). Goes against the simple-controls decision as the
+      default, fine as an option; needs its own tests and a balance pass.
+- Not taken: step-in for everyone and against a reeling fighter (jab infinites, see CLAUDE.md), a minimum
+  step-in on every attack, Ali's halved hitbox widths, lower jumps. Each could return as a measured PR.
+- Seen while checking: two damage numbers from quick hits overlap ("8" and "4" read as "84"). Offset them.
+
 ### Phase 6: Store release (2 sessions + store waiting times)
 - [x] Change the Android package name: `com.abubakar.nokjhok` (2026-12-11, D5).
 - [ ] Release keystore (backed up in two places), Android App Bundle (`.aab`), target API level Google requires.
@@ -469,6 +490,10 @@ simple tournament/lobby features · golden replay tests and visual baselines · 
 waist (skinned `draw_polygon`) and more per-move poses from mocap (Ideas repo, `smooth-animation.md`).
 
 ## Progress log
+- 2026-12-18: A friend sent a modified 0.1.0 APK ("v4 fighter feel"). Read it; he becomes a collaborator
+  (repo going private, invite by the user). New `CONTRIBUTING.md` for him and his Claude. Ported the closer camera,
+  impact glow and limb swing smears (view-side, 164 tests pass); the rest is listed under "Ideas from the v4 APK".
+  **Next:** unchanged (the Phase A phone checkpoint, now with the closer camera too, or step 4).
 - 2026-12-17: **Phase A step 2 done** (overlap: head, forearms, hands and weapon trail by a few degrees,
   `PoseOverlap`). 164 Godot tests, soak, audit pass; hitbox check unchanged. **Next:** the checkpoint (the user
   watches Hamza on the phone: `scripts/build_all.sh`, then adb install; the user said the phone check comes

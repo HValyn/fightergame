@@ -19,11 +19,12 @@ const STAGE_WASH := Color(0.06, 0.05, 0.10, 0.22)
 ## Hit spark size, lifetime and screen shake per tier (SoundDirector.hit_tier): light, medium, heavy.
 const HIT_FX := [{"size": 26.0, "life": 9, "shake": 3.0}, {"size": 36.0, "life": 11, "shake": 6.0},
 	{"size": 54.0, "life": 15, "shake": 10.0}]
-const CAM_MAX_ZOOM := 2.2            # close fighters ~40 % of the screen height (the rigs are ~120 world px tall)
-const CAM_SIDE_ROOM := 360.0         # world width kept around the two fighters
-const CAM_HUD_ROOM := 115.0          # screen height kept free for the HUD above the highest fighter
-const CAM_GROUND_ROOM := 70.0        # screen height of floor below the ground line
-const FIGHTER_TOP := 235.0           # how far a drawn fighter reaches above its feet (rigs are taller than hurtboxes)
+# Camera (2026-12-18, closer, after a friend's "v4 fighter feel" APK: the art reads better big; was 2.2/360/115/70/235)
+const CAM_MAX_ZOOM := 3.0            # close fighters fill ~60 % of the screen height (the rigs are ~120 world px tall)
+const CAM_SIDE_ROOM := 220.0         # world width kept around the two fighters
+const CAM_HUD_ROOM := 95.0           # screen height kept free for the HUD above the highest fighter
+const CAM_GROUND_ROOM := 48.0        # screen height of floor below the ground line (feet and shadow clear the hint)
+const FIGHTER_TOP := 185.0           # how far a drawn fighter reaches above its feet (rigs are taller than hurtboxes)
 const CAM_EASE := 0.12
 
 var sim: MatchSim
@@ -213,6 +214,8 @@ func _update_camera(snap := false) -> void:
 	var want := Vector2(focus - view.x / 2.0,
 		minf(FT.GROUND_Y - ground_screen / cam_zoom, top - CAM_HUD_ROOM / cam_zoom))
 	cam_pos = cam_pos.lerp(want, k)
+	# the feet stay on screen while the zoom eases in (the eased y lags the eased zoom; it cut feet off)
+	cam_pos.y = maxf(cam_pos.y, FT.GROUND_Y - ground_screen / cam_zoom)
 	cam_pos.x = clampf(cam_pos.x, 0.0, FT.SCREEN_W - view.x)
 	cam_pos.y = clampf(cam_pos.y, 0.0, FT.SCREEN_H - view.y)
 	world.transform = Transform2D(0.0, Vector2(cam_zoom, cam_zoom), 0.0, -cam_pos * cam_zoom - position)
@@ -266,17 +269,28 @@ func _record_ghosts() -> void:
 		ghosts[f] = trail
 
 
-## Swing smear: while a weapon fighter attacks, keep the weapon's last few positions (view only, like the ghosts).
+## Swing smear: while a fighter attacks, keep the last few positions of what strikes (view only, like the ghosts):
+## the weapon, or else the striking limb (forearm to past the fist, shin to past the foot; from the v4 APK).
 func _record_swings() -> void:
 	for f in sim.fighters():
 		var rig := FighterRig.for_character(f.character.id, f.player_id)
 		var trail: Array = swings.get(f, [])
-		var swinging := f.in_attack and (f.current_attack.button != "kick" or f.current_attack.has("weapon"))
-		if rig == null or rig.weapon < 0 or not swinging:
+		var a: AttackData = f.current_attack if f.in_attack else null
+		var use_weapon := rig != null and rig.weapon >= 0 and a != null and (a.button != "kick" or a.has("weapon"))
+		var use_limb := rig != null and a != null and not use_weapon and not a.is_projectile() \
+			and f.state != FT.State.ATTACK_RECOVERY
+		if not use_weapon and not use_limb:
 			trail.clear()
 		elif f.hitstop_frames <= 0:
-			var ends := rig.weapon_ends(pose_of(f, rig), Vector2(f.pos_x, f.pos_y), f.facing)
-			trail.append(ends)
+			var pose := pose_of(f, rig)
+			var at := Vector2(f.pos_x, f.pos_y)
+			if use_weapon:
+				trail.append(rig.weapon_ends(pose, at, f.facing))
+			else:
+				var kick := a.button == "kick"
+				var p0 := rig.joint_world(pose, "near_shin" if kick else "near_forearm", at, f.facing)
+				var p1 := rig.joint_world(pose, "near_foot" if kick else "near_hand", at, f.facing)
+				trail.append([p0, p1 + (p1 - p0) * 0.45])
 			if trail.size() > 5:
 				trail.pop_front()
 		swings[f] = trail
@@ -306,6 +320,7 @@ func _spawn_effect(e: Dictionary, victim: FighterSim) -> void:
 				spark_col = attacker.character.color("accent", spark_col).lightened(0.25)   # specials in the fighter's colour
 			elif e.get("heavy", false):
 				spark_col = Color("#fff1b8")
+			_spawn_glow(e, pos, attacker, spark_col, fx)          # under the burst
 			sparks.append({"pos": pos, "t": 0, "life": fx["life"], "color": spark_col,
 				"size": fx["size"], "kind": "burst", "dir": _away_from_attacker(victim)})
 			sparks.append({"pos": pos + Vector2(0, -40), "t": 0, "life": 40, "color": Color.WHITE,
@@ -328,6 +343,32 @@ func _spawn_effect(e: Dictionary, victim: FighterSim) -> void:
 			sparks.append({"pos": pos, "t": 0, "life": 12, "color": victim.character.color("accent"),
 				"size": 40.0, "kind": "ring"})
 			shake = maxf(shake, 3.0)
+
+
+## Impact glow under the spark (from the v4 APK): blue for kicks, orange for hands and weapons, the fighter's
+## colour for specials; kicks and heavy hits add crackling bolts and heavies a short screen flash. The bolts'
+## shapes come from a view-side RNG seeded by the frame, so screenshots repeat (the sim's RNG is never touched).
+func _spawn_glow(e: Dictionary, pos: Vector2, attacker: FighterSim, spark_col: Color, fx: Dictionary) -> void:
+	var a := attacker.current_attack
+	var kick_hit := a != null and a.button == "kick"
+	var heavy: bool = e.get("heavy", false)
+	var col := Color("#7fd8ff") if kick_hit else Color("#ffa53b")
+	if a != null and a.is_special():
+		col = spark_col
+	var bolts: Array = []
+	if kick_hit or heavy:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = tick * 7919 + attacker.player_id
+		for j in 4:
+			var ang := rng.randf() * TAU
+			var pts := PackedVector2Array([Vector2.ZERO])
+			for q in range(1, 5):
+				pts.append(Vector2.from_angle(ang + rng.randf_range(-0.5, 0.5)) * float(fx["size"]) * 0.2 * q)
+			bolts.append(pts)
+	sparks.append({"pos": pos, "t": 0, "life": int(fx["life"]) + 5, "color": col,
+		"size": float(fx["size"]) * 0.8, "kind": "glow", "bolts": bolts})
+	if heavy:
+		flash = maxf(flash, 0.12)
 
 
 ## +1 if the hit pushes the victim to the right, -1 to the left.
@@ -399,6 +440,18 @@ func _draw_world() -> void:
 				cv.draw_circle(s["pos"], size * 0.28 * (1.0 - k), Color(1, 1, 1, 0.85 * (1.0 - k)))
 			"ring":
 				cv.draw_arc(s["pos"], s["size"] * (0.4 + k), 0, TAU, 24, Color(s["color"], 1.0 - k), 5.0)
+			"glow":
+				var gs: float = s["size"] * (0.55 + 0.75 * k)
+				for j in 4:
+					cv.draw_circle(s["pos"], gs * (1.0 - j * 0.22), Color(s["color"], (0.12 + j * 0.09) * (1.0 - k)))
+				cv.draw_circle(s["pos"], gs * 0.22, Color(1, 1, 1, 0.9 * (1.0 - k)))
+				cv.draw_arc(s["pos"], gs * 1.05, 0, TAU, 28, Color(1, 1, 1, 0.6 * (1.0 - k)), 3.0)
+				for pts: PackedVector2Array in s.get("bolts", []):
+					var moved := PackedVector2Array()
+					for pt in pts:
+						moved.append(s["pos"] + pt * (0.7 + 0.8 * k))
+					cv.draw_polyline(moved, Color(1, 1, 1, 0.95 * (1.0 - k)), 3.0)
+					cv.draw_polyline(moved, Color(s["color"], 0.7 * (1.0 - k)), 7.0)
 			"text":
 				_text(s["text"], s["pos"] + Vector2(-30, -k * 40), 26, Color(s["color"], 1.0 - k),
 					HORIZONTAL_ALIGNMENT_CENTER, 60, 4)
