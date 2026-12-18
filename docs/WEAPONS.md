@@ -40,7 +40,7 @@ unless the user says otherwise.
 ## Hamza numbers (2026-12-10)
 Pole: 63 world px in front of the grip (numbers below were measured with the old hand grip; re-check with hitbox_check after any grip change). Poke 78 px box (startup 5), Thrust 92 (9), Patang Hammer 80 (15, overhead),
 Gutter Poke 80 (5, low), Gutter Sweep 86 (11, low, knockdown). CPU vs CPU win rate 29 % (28 % before the pole: he was
-already the weakest, which the moveset redesign in `docs/briefs/hamza.md` has to fix; not retuned blind).
+already the weakest, which the moveset redesign in `docs/archive/briefs/hamza.md` has to fix; not retuned blind).
 
 ## Built 2026-12-15: mugdar, bat, oar (pictures from round 3, `rig_raw/v2/weapons/`)
 `weapon.py` builds both `assets/weapons_v2/` (new art) and `assets/weapons/` (old art, same pictures for the three new

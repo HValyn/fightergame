@@ -11,6 +11,13 @@ before each fight. The stories are **interwoven**: the same events, seen from ea
 
 Nothing is built yet. Draft 1 (six separate villains, side-scrolling walks) is in git history.
 
+
+**In the code:** `scripts/view/story.gd` reads `data/story/story.json`; `ArcadeRun.for_story()` = the five other
+heroes in round-robin order, then Pahar, then Jalal; `DialogueScreen` shows the lines; main.gd wires intro -> ladder
+-> lines -> VS -> fight -> lines after. A meeting is written once and shown in both heroes' stories. Jalal and Pahar
+are story-only (not in `data/roster.json`); their frame data started as Hamza's and Bashir's, so the balance table
+is unaffected. Screenshots: `--screen=story --p1=ID --fight=N` (0 = intro), `--screen=epilogue`.
+
 ## The villain and his champion
 **Seth Jalal** ("Jalal Sahib" on his own TV channel). A smiling tycoon who owns a little of everything: a string
 factory, a builder, a finance company, a fight show, a seafood company, and the country's biggest TV channel. He
@@ -232,7 +239,7 @@ Spring, a Lahore rooftop, a sky full of yellow kites on cotton string. All six, 
 ## What this needs (production list)
 Prompts (2026-12-15): Jalal, Pahar, the gurz and cane, and new portraits of all eight in
 `tools/rig_art/prompts/STORY_PROMPTS.md` (from `story_cast.toml`, `rig_prompts.py story`); the studio stage and a
-finale track in `docs/PROMPTS_STAGES_MUSIC.md`.
+finale track in `docs/archive/PROMPTS_STAGES_MUSIC.md`.
 Delivered and in the game 2026-12-15: the six new portraits, the studio stage (`jalal_studio`) and its track
 (`stage_studio`, "Arena Showdown"), Jalal and Pahar (rigs, portraits, the cane and gurz).
 - **Two new fighters:** Jalal and Pahar (reference, parts sheet, cut, rig; Pahar holds the gurz as a weapon). Small

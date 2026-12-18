@@ -1,6 +1,6 @@
 # Testing
 
-What runs, where, and what it found.
+What runs, where, and what it found. Godot not on PATH? `GODOT=/path/to/godot scripts/run_godot_tests.sh`.
 
 ## What runs on every push / pull request (GitHub Actions, `.github/workflows/tests.yml`)
 

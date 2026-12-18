@@ -9,7 +9,7 @@ class_name FighterRig
 extends RefCounted
 
 const ROOT := "res://assets/rigs"
-## Version 2 of the art (docs/REDO_PLAN.md) lives beside version 1. Whatever has no version 2 yet shows version 1.
+## Version 2 of the art (docs/archive/REDO_PLAN.md) lives beside version 1. Whatever has no version 2 yet shows version 1.
 const ROOT_NEW := "res://assets/rigs_v2"
 const WEAPONS := "res://assets/weapons"
 const WEAPONS_NEW := "res://assets/weapons_v2"

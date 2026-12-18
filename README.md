@@ -3,7 +3,7 @@
 An original 2D fighting game with a modern-Pakistan cast, for casual players: simple controls (ATTACK, SPECIAL,
 SUPER), a deterministic frame-data simulation, an adaptive CPU. Built in **Godot 4.7** for **Android** (Google Play)
 and **PC** (itch.io). Free, no ads, no in-app purchases. Goal and order of work: [docs/RELEASE_PLAN.md](docs/RELEASE_PLAN.md).
-An outside-eye review of where it stands: [docs/REVIEW.md](docs/REVIEW.md).
+How the fight works: [docs/GAME_RULES.md](docs/GAME_RULES.md). Art, animation and audio: [docs/ART.md](docs/ART.md).
 
 | Fighter | From | Style |
 |---|---|---|
@@ -18,7 +18,7 @@ Fighters are **cutout rigs**: one painted parts sheet per fighter (Google Flow),
 simulation state every frame. Weapons are being added fighter by fighter ([docs/WEAPONS.md](docs/WEAPONS.md)).
 
 > **New to Godot?** Start with [docs/GODOT_FOR_PYTHON_DEVS.md](docs/GODOT_FOR_PYTHON_DEVS.md).
-> **Claude sessions:** read [CLAUDE.md](CLAUDE.md) first.
+> **Contributing (people and AI assistants):** read [CONTRIBUTING.md](CONTRIBUTING.md) and [CLAUDE.md](CLAUDE.md) first.
 
 ## Repository layout
 

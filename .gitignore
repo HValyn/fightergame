@@ -20,3 +20,6 @@ store/trailer.mp4
 # APKs (builds and ones sent to us)
 *.apk
 *.aab
+
+# Machine-specific notes for Claude (never shared)
+CLAUDE.local.md

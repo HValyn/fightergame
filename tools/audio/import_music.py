@@ -35,7 +35,7 @@ G15 = ROOT / "inbox/gemini/2026-12-15"
 TRACKS = {
     # name: (source, loop_start_s, loop_end_s)
     "basant": (ROOT / "inbox/gemini/2026-12-10/audio/final_round_at_sunrise.mp4", 23.85, 52.30),
-    # 2026-12-15, Gemini, from docs/PROMPTS_STAGES_MUSIC.md. Loop points from --find; every loop is a whole number of
+    # 2026-12-15, Gemini, from docs/archive/PROMPTS_STAGES_MUSIC.md. Loop points from --find; every loop is a whole number of
     # bars at the tempo the prompt asked for (e.g. Coastal Clash: 40.00 s = 20 bars at 120 BPM).
     "menu": (G15 / "Basant Battle.wav", 28.288, 89.397),                 # ~110 BPM, kite-festival menu loop
     "stage_karachi": (G15 / "Street Fighter Lyari.wav", 25.240, 80.097),  # 140 BPM

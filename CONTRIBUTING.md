@@ -3,7 +3,7 @@
 Repo: https://github.com/HValyn/fightergame · Engine: **Godot 4.7.2** · Language: strictly typed GDScript.
 
 If you are an AI assistant helping a collaborator: read this file, then [CLAUDE.md](CLAUDE.md) (the rules that
-aren't obvious from the code), then the newest entry of the progress log at the bottom of
+aren't obvious from the code) and [docs/GAME_RULES.md](docs/GAME_RULES.md), then the newest entry of the progress log at the bottom of
 [docs/RELEASE_PLAN.md](docs/RELEASE_PLAN.md) (what's being worked on right now).
 
 ## Work in the source, not in the APK
@@ -21,7 +21,7 @@ back. Work in this repo instead:
 4. To try it on a phone: `scripts/build_all.sh` (needs the Android export templates, SDK, JDK 17 and a debug
    keystore). Your debug key is fine for testing; the release key stays with the owner.
 
-The owner (and their Claude, which is the main developer) reviews and merges. **Design changes** (see below) need
+The owner reviews and merges (with help from their AI assistant). **Design changes** (see below) need
 a yes from the owner first: open an issue or a draft PR with screenshots and ask.
 
 ## Design decisions (decided; tests encode many of them)

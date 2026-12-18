@@ -18,7 +18,7 @@
 #   props     held or worn objects that get their own bone
 #   rig       easy | medium | hard  (how much loose cloth there is). Rig the easy ones first.
 #
-# Version 2 of the art (RIG_ART=v2; the six only, docs/REDO_PLAN.md): new designs of the same people, made WITHOUT
+# Version 2 of the art (RIG_ART=v2; the six only, docs/archive/REDO_PLAN.md): new designs of the same people, made WITHOUT
 # attaching the old picture (2026-12-14: attached, the model copied it, mistakes included).
 #   v2_look       replaces look. Covered clothes for a Pakistani audience; nothing pink (the key is magenta).
 #                 Weapons are their own pictures, see weapons.toml.

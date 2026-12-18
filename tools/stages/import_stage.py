@@ -40,7 +40,7 @@ STAGES = {
         "feet_y": 772,          # the flat wet sand, near its back edge
         "anchor": "center",
     },
-    # 2026-12-15, Gemini, from docs/PROMPTS_STAGES_MUSIC.md: a home stage for Bashir, Ali and Palwasha
+    # 2026-12-15, Gemini, from docs/archive/PROMPTS_STAGES_MUSIC.md: a home stage for Bashir, Ali and Palwasha
     "gujranwala_akhara": {
         "name": "Gujranwala Akhara",
         "source": ROOT / "inbox/gemini/2026-12-15/Wrestling_arena_at_sunrise_af371cae_2K.jpg",
