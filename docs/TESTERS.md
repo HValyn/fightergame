@@ -11,7 +11,7 @@ next to any old test copy, which testers can uninstall. Public builds (itch.io, 
 ```bash
 scripts/build_all.sh            # android + linux + windows, into build/
 ```
-- Android: `build/android/nokjhok-0.1.0.apk` (~60 MB). Send this one file.
+- Android: `build/android/nokjhok-0.2.0.apk` (~60 MB). Send this one file.
 - Windows: `build/windows/nokjhok.exe` (game data is embedded; one file). Zip it before sending: mail and
   chat apps block bare `.exe` files.
 - Linux: `build/linux/nokjhok.x86_64` (+ `nokjhok.sh`).
@@ -32,7 +32,7 @@ page plus the Play closed test in Phase 4/5 as the release plan says.
 
 ## Message to paste for Android testers
 > Thanks for testing! It's a free fighting game I'm making, an early build, so the art is not final.
-> 1. Open the link on your phone and download `nokjhok-0.1.0.apk`.
+> 1. Open the link on your phone and download `nokjhok-0.2.0.apk`.
 > 2. Tap the file. If Android asks, allow "Install unknown apps" for your browser/Files app.
 > 3. If Google Play Protect says "unrecognised app", tap *More details → Install anyway*. It's unsigned by Play,
 >    not harmful.
