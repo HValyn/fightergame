@@ -21,7 +21,7 @@ func test_landing_ends_air_attack() -> void:
 func test_double_jump_for_shadow_only() -> void:
 	for c in [["shadow", true], ["ryokan", false]]:
 		var s := sim(c[0], "ryokan", 300, 800).step(null, null, 2)
-		s.feed(1, [I("up")] + _neutral(8))
+		s.feed(1, [I("up")] + _neutral(6))      # early: the ceiling (FT.CEILING) stops a late double jump
 		var vy := s.f1.vel_y
 		s.feed(1, [I("up")])
 		eq(s.f1.vel_y < vy, c[1], c[0])

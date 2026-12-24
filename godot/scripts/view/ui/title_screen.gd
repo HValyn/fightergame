@@ -41,7 +41,7 @@ func _ready() -> void:
 	_prompt.anchor_bottom = 0.84
 	add_child(_prompt)
 
-	var foot := UiKit.label("Early demo  ·  free  ·  no ads", 16, UiKit.DIM, "ui", 4)
+	var foot := UiKit.label("Version %s  ·  free  ·  no ads" % ProjectSettings.get_setting("application/config/version", "?"), 18, Color(1, 1, 1, 0.85), "ui", 5)
 	foot.anchor_right = 1.0
 	foot.anchor_top = 1.0
 	foot.anchor_bottom = 1.0

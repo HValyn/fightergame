@@ -85,7 +85,7 @@ static func read(player: int, touch: TouchControls = null) -> InputFrame:
 	var f := InputFrame.new()
 	for b in BUTTONS:
 		f.set(b, Input.is_action_pressed(action(player, b)))
-	if touch and player == 1:
+	if touch:
 		touch.apply_to(f)
 	# opposite directions cancel (SOCD: neutral)
 	if f.left and f.right:

@@ -8,15 +8,15 @@ enum Behavior { IDLE, APPROACH, RETREAT, ATTACK, BLOCK, WAIT, JUMP_IN, MIXUP, US
 
 const DIFFICULTIES := {
 	"BEGINNER": {"reaction_frames": 30, "decision_interval": 45, "block_chance": 0.1, "punish_chance": 0.05,
-		"combo_chance": 0.0, "aggression": 0.2, "special_chance": 0.02},
+		"combo_chance": 0.0, "aggression": 0.2, "special_chance": 0.02, "jawab_chance": 0.15},
 	"EASY": {"reaction_frames": 20, "decision_interval": 30, "block_chance": 0.3, "punish_chance": 0.2,
-		"combo_chance": 0.1, "aggression": 0.3, "special_chance": 0.05},
+		"combo_chance": 0.1, "aggression": 0.3, "special_chance": 0.05, "jawab_chance": 0.3},
 	"MEDIUM": {"reaction_frames": 12, "decision_interval": 15, "block_chance": 0.6, "punish_chance": 0.5,
-		"combo_chance": 0.4, "aggression": 0.5, "special_chance": 0.15},
+		"combo_chance": 0.4, "aggression": 0.5, "special_chance": 0.15, "jawab_chance": 0.5},
 	"HARD": {"reaction_frames": 5, "decision_interval": 6, "block_chance": 0.85, "punish_chance": 0.8,
-		"combo_chance": 0.7, "aggression": 0.65, "special_chance": 0.3},
+		"combo_chance": 0.7, "aggression": 0.65, "special_chance": 0.3, "jawab_chance": 0.65},
 	"BRUTAL": {"reaction_frames": 2, "decision_interval": 3, "block_chance": 0.95, "punish_chance": 0.95,
-		"combo_chance": 0.9, "aggression": 0.7, "special_chance": 0.4},
+		"combo_chance": 0.9, "aggression": 0.7, "special_chance": 0.4, "jawab_chance": 0.8},
 }
 const DIFFICULTY_ORDER := ["EASY", "MEDIUM", "HARD", "BRUTAL"]
 ## Skill is a number: 0 = EASY, 1 = MEDIUM, 2 = HARD, 3 = BRUTAL, -1 = BEGINNER (below the menu's easiest);
@@ -28,6 +28,8 @@ const FAR_RANGE := 250
 const MID_RANGE := 150
 const CLOSE_RANGE := 90
 const CHARGE_HOLD_FRAMES := 42
+## Nobody near? Walk in: the least chance per decision to come closer, at every level (a fight, not a waiting game).
+const COME_CLOSER := 0.85
 ## An enemy projectile closer than this (px, moving toward me) is a threat the CPU reacts to.
 const PROJECTILE_ALERT := 260
 ## Jumping over a projectile needs it at least this far away, or the jump is too late.
@@ -70,6 +72,7 @@ var _step_in := 0                     # px my basic attacks step in (FighterSim 
 ## for it (decided once per projectile, like block_decision): 0 = let it hit, 1 = block, 2 = jump over.
 var _threat_spawn := -1
 var _threat_plan := 0
+var _jawab_plan := -1           # while reeling with JAWAB ready: -1 = undecided, 1 = use it, 0 = not this time
 var _parrying := false          # a parry stance's stick motion is being entered (finish it, don't block)
 ## Parry (counter-fighters): the chance to answer a slow attack with the stance instead of blocking, as a share of
 ## block_chance; and the chance per close-range decision to stand in the stance against pressure.
@@ -128,6 +131,12 @@ func think(me: FighterSim, opp: FighterSim, frame: int, projectiles: Array[Proje
 	meter = me.super_meter
 	_facing_right = me.facing_right
 	_step_in = int(FighterSim.step_in_max) if (me.simple_controls or opp.simple_controls) else 0
+	if not FT.stunned(me.state):
+		_jawab_plan = -1
+	elif me.jawab_ready():                    # decided once per beating
+		if _jawab_plan < 0:
+			_jawab_plan = 1 if rng.randf() < float(cfg["jawab_chance"]) else 0
+		return InputFrame.parse("punch") if _jawab_plan == 1 else InputFrame.new()
 	var dodge := _handle_projectile(me, frame, projectiles)
 	if dodge:
 		think_timer -= 1
@@ -296,11 +305,11 @@ func _decide(distance: int, _opp_jumping: bool, _opp_crouching: bool) -> void:
 	var agg := float(cfg["aggression"])
 	var r := rng.randf()
 	if distance > FAR_RANGE:
-		behavior = Behavior.APPROACH if r < agg else Behavior.WAIT
+		behavior = Behavior.APPROACH if r < maxf(agg, COME_CLOSER) else Behavior.WAIT
 	elif distance > MID_RANGE:
 		if r < agg * 0.3: behavior = Behavior.USE_SPECIAL
 		elif r < agg * 0.5: behavior = Behavior.JUMP_IN
-		elif r < agg * 0.8: behavior = Behavior.APPROACH
+		elif r < maxf(agg * 0.8, COME_CLOSER): behavior = Behavior.APPROACH
 		elif r < 0.9: behavior = Behavior.WAIT
 		else: behavior = Behavior.RETREAT
 	elif distance > CLOSE_RANGE:
@@ -421,20 +430,23 @@ static func build_motion_inputs(motion: int, button: String, facing_right: bool)
 	return out
 
 
-## A hit landed with `move_id`: maybe (combo_chance) follow it up. On the character's auto-combo route the CPU
-## presses the route's next move, the same combo a player gets from ATTACK; otherwise a random button.
+## A hit landed with `move_id`: maybe (combo_chance) follow it up. On the character's auto-combo routes the CPU
+## presses one of the routes' next moves, the same combo a player gets from ATTACK; otherwise a random button.
 func on_hit_landed(combo_count: int, move_id := "") -> void:
 	if combo_count <= 0 or rng.randf() >= float(cfg["combo_chance"]):
 		return
-	for route: Array[String] in [character.auto_combo, character.auto_combo_low]:
+	var follow_ups: Array[String] = []
+	for route: Array[String] in [character.auto_combo, character.auto_combo_low, character.auto_combo_2, character.auto_combo_low_2]:
 		var i := route.find(move_id)
-		if i >= 0 and i + 1 < route.size():
-			var inputs := _inputs_for(route[i + 1])
-			if not inputs.is_empty():
-				queue.clear()
-				queue.append(InputFrame.new())        # release first: a cancel needs a fresh press
-				queue.append_array(inputs)
-				return
+		if i >= 0 and i + 1 < route.size() and not follow_ups.has(route[i + 1]):
+			follow_ups.append(route[i + 1])
+	if not follow_ups.is_empty():
+		var inputs := _inputs_for(follow_ups[rng.randi_range(0, follow_ups.size() - 1)])
+		if not inputs.is_empty():
+			queue.clear()
+			queue.append(InputFrame.new())        # release first: a cancel needs a fresh press
+			queue.append_array(inputs)
+			return
 	queue.append(InputFrame.parse("punch" if rng.randf() < 0.5 else "kick"))
 
 

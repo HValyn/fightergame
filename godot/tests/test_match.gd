@@ -85,20 +85,37 @@ func test_ai_blocks_overhead_standing_and_low_crouching() -> void:
 		var o := ai.update_from(FT.State.ATTACK_STARTUP, 500, 550, 560, ch("ryokan").find_attack(c[0]), false)
 		eq(o.down, c[1], c[0])
 
-func test_cpu_vs_cpu_matches_finish_and_are_deterministic() -> void:
+## Every pair, played twice: it ends, and both runs are the same. In three parts (test runs go side by side).
+func test_cpu_vs_cpu_finishes_and_is_deterministic_a() -> void:
+	_every_pair(0)
+
+
+func test_cpu_vs_cpu_finishes_and_is_deterministic_b() -> void:
+	_every_pair(1)
+
+
+func test_cpu_vs_cpu_finishes_and_is_deterministic_c() -> void:
+	_every_pair(2)
+
+
+func _every_pair(part: int) -> void:
 	var ids := CharacterDB.ids()
-	for a in ids:
-		for b in ids:
-			var results := []
-			for rep in 2:
-				var m := _match(a, b)
-				m.ai1 = AIController.new(ch(a), "HARD", 11)
-				m.ai2 = AIController.new(ch(b), "HARD", 22)
-				_run_until(m, func(): return m.phase == MatchSim.Phase.MATCH_OVER, 60 * 60 * 15)
-				check(m.phase == MatchSim.Phase.MATCH_OVER, "%s vs %s never finished" % [a, b])
-				check(m.f1.health >= 0 and m.f2.health >= 0)
-				results.append([m.p1_score, m.p2_score, m.frame, m.f1.health, m.f2.health])
-			eq(results[0], results[1], "%s vs %s not deterministic" % [a, b])
+	for k in ids.size() * ids.size():
+		if k % 3 != part:
+			continue
+		var a: String = ids[k / ids.size()]
+		var b: String = ids[k % ids.size()]
+		var results := []
+		for rep in 2:
+			var m := _match(a, b)
+			m.ai1 = AIController.new(ch(a), "HARD", 11)
+			m.ai2 = AIController.new(ch(b), "HARD", 22)
+			_run_until(m, func(): return m.phase == MatchSim.Phase.MATCH_OVER, 60 * 60 * 15)
+			check(m.phase == MatchSim.Phase.MATCH_OVER, "%s vs %s never finished" % [a, b])
+			check(m.f1.health >= 0 and m.f2.health >= 0)
+			results.append([m.p1_score, m.p2_score, m.frame, m.f1.health, m.f2.health])
+		eq(results[0], results[1], "%s vs %s not deterministic" % [a, b])
+
 
 ## Regression: P2's update used to clear the hit events P1's attack had just written onto P2, so the view
 ## never showed sparks/shake for P1's melee hits (P2's hits on P1 were fine).

@@ -34,6 +34,11 @@ makes `hitbox_check` measure along the prop. Check poses by eye with `godot/tool
 - The fight draws `PoseBlender`'s pose: view-side memory that blends across state changes. Step it once per **sim**
   frame after `MatchSim.step()`, never per render frame. Anything drawn next to a fighter (ghosts, smears, the kite
   string) uses `pose_of()`.
+- Walking: `RigPoses._walk()` computes the legs (two-bone IK), so the standing foot stays put; the arms come from the
+  walk key poses, or from the guard when holding back blocks. The cycle length follows `walk_speed`.
+- Being hit: `RigPoses.hurt_name()` picks `hit` (head snaps back), `hit_low` (knees buckle) or `hit_body` (folded over
+  a heavy or an overhead); in the air `launched`. All six fighters have their own guard, walk, block, jump, strikes
+  and reactions in `data/poses/<rig>.json`; the bosses still share `poses.json`.
 - Strikes: the last ~30 % of startup accelerates into the hit (`RigPoses.strike_frames`), hit frames keep moving
   past the hit pose, recovery settles. The **first hit frame is exactly the authored active pose** (that's the frame
   the hitbox check measures), and PoseBlender never softens strike frames.

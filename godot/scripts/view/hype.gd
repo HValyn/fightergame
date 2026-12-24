@@ -14,6 +14,7 @@ var praise: Dictionary = {}
 var taunts: Dictionary = {}
 var popups: Array[Dictionary] = []     # {kind: word|bubble|banner, text, sub, t, life, color, size, side, fighter, delay}
 var rng := RandomNumberGenerator.new()
+var right_room := 8.0                  # px kept free of bubbles at the right edge (the SKIP button)
 var _peak: Array[int] = [0, 0]
 var _first_hit := false
 var _phase := -1
@@ -95,11 +96,15 @@ func observe(sim: MatchSim) -> bool:
 		elif f.combo_count > _peak[i]:
 			_peak[i] = f.combo_count
 			if f.combo_count >= 3:
-				_word(word("combo_%d" % mini(f.combo_count, 6)), Color("#ffd23f").lerp(Color("#ff4d4d"),
+				# most combos end on the third hit (FighterSim.APART_HITS), so that one has the most words
+				var key := "combo_%d" % (mini(f.combo_count, 6) if f.combo_count > 3 else rng.randi_range(3, 6))
+				_word(word(key), Color("#ffd23f").lerp(Color("#ff4d4d"),
 					clampf((f.combo_count - 3) / 3.0, 0.0, 1.0)), 44 + mini(f.combo_count, 6) * 4, i + 1)
 		for e in f.events:
 			if e["type"] == "parry":
 				_word(word("parry"), f.character.color("accent", Color("#22d3c5")).lightened(0.3), 52, i + 1)
+			elif e["type"] == "jawab":
+				_word(word("jawab"), f.character.color("accent", Color("#ffd23f")).lightened(0.3), 76, i + 1)
 		# hits this frame land on the defender's events
 		for e in other.events:
 			if e["type"] != "hit":
@@ -187,14 +192,18 @@ func draw(ci: CanvasItem, font: Font, origin: Vector2, world_xf: Transform2D) ->
 					Color(col.lightened(0.35), fade))
 			"bubble":
 				var f: FighterSim = p["fighter"]
+				var low := 52.0 if f.player_id == 2 else 0.0       # the two never cover each other
+				var hair: float = (world_xf * Vector2(f.pos_x, f.pos_y - 130.0)).y
+				if 150.0 + low + 54.0 > hair:
+					low = 0.0                                      # ... nor anybody's face (on a shared phone)
 				var head := world_xf * Vector2(f.pos_x, f.pos_y - 250.0)
 				var size := 20
 				var tw := font.get_string_size(p["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
 				var bw := tw + 28.0
 				var rect := Rect2(head.x - bw / 2.0, head.y - 54.0 - k * 6.0, bw, 40.0)
 				rect.position.x = clampf(rect.position.x, -origin.x + 8.0,
-					ci.get_viewport_rect().size.x - origin.x - bw - 8.0)
-				rect.position.y = maxf(rect.position.y, 110.0)
+					ci.get_viewport_rect().size.x - origin.x - bw - right_room)
+				rect.position.y = maxf(rect.position.y, clampf(hair - 58.0, 84.0, 150.0)) + low
 				var a := minf(1.0, t / 5.0) * fade
 				var tip := Vector2(clampf(head.x, rect.position.x + 16.0, rect.end.x - 16.0), rect.end.y)
 				ci.draw_colored_polygon(PackedVector2Array([tip + Vector2(-10, 0), tip + Vector2(10, 0),

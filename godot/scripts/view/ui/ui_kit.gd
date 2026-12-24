@@ -78,6 +78,11 @@ static func theme() -> Theme:
 	return t
 
 
+## A button background in any colour (the menu's big buttons).
+static func panel(bg: Color, border: Color, w: int) -> StyleBoxFlat:
+	return _box(bg, border, w)
+
+
 static func _box(bg: Color, border: Color, w: int) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = bg
@@ -109,6 +114,21 @@ static func button(s: String, on_press: Callable, size := 30) -> Button:
 	b.add_theme_font_size_override("font_size", size)
 	b.custom_minimum_size = Vector2(380, 64)
 	b.pressed.connect(on_press)
+	return b
+
+
+## SKIP, pinned to the top right corner. Never takes keyboard focus, so A / Enter can't press it by accident.
+static func skip_button(on_press: Callable) -> Button:
+	var b := button("SKIP  ▶▶", on_press, 20)
+	b.theme = theme()
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(140, 48)
+	b.anchor_left = 1.0
+	b.anchor_right = 1.0
+	b.offset_left = -164
+	b.offset_right = -24
+	b.offset_top = 22
+	b.offset_bottom = 70
 	return b
 
 

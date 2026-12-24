@@ -23,3 +23,9 @@ store/trailer.mp4
 
 # Machine-specific notes for Claude (never shared)
 CLAUDE.local.md
+
+# Signing keys (never commit)
+/key/
+/keys/
+*.keystore
+*.jks

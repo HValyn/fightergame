@@ -5,8 +5,10 @@ extends RefCounted
 
 enum Phase { INTRO, FIGHT, OUTRO, MATCH_OVER }
 
-const P1_START_X := 300.0
-const P2_START_X := 900.0
+const P1_START_X := 440.0
+const P2_START_X := 760.0
+## The furthest the two can be apart: one camera size shows both (whoever moves away stops there).
+const MAX_GAP := 400.0
 
 var f1: FighterSim
 var f2: FighterSim
@@ -33,7 +35,7 @@ var match_winner := 0                 # 0 = drawn match (only meaningful once ma
 var match_over := false
 var round_end_reason := ""            # "ko" / "time" / "draw"
 var timer_enabled := true
-## Training (practice mode and the tutorial): no clock, nobody is KO'd (health stops at 1), and a fighter back in
+## Training (practice mode): no clock, nobody is KO'd (health stops at 1), and a fighter back in
 ## neutral for TRAINING_REFILL_FRAMES gets full health and a full super meter again.
 var training := false
 const TRAINING_REFILL_FRAMES := 60
@@ -96,6 +98,8 @@ func step(i1: InputFrame = null, i2: InputFrame = null) -> void:
 
 
 func _step_fight(i1: InputFrame, i2: InputFrame) -> void:
+	var from1 := f1.pos_x
+	var from2 := f2.pos_x
 	for f in fighters():
 		f.projectile_active = projectiles.any(func(p): return p.owner == f and p.alive)
 
@@ -113,6 +117,7 @@ func _step_fight(i1: InputFrame, i2: InputFrame) -> void:
 	_notify_ai(ai2, f2, 1)
 	_step_projectiles()
 	_resolve_pushboxes()
+	_hold_together(from1, from2)
 
 	if training:
 		_training_refill()
@@ -180,6 +185,21 @@ func _resolve_pushboxes() -> void:
 	for f in fighters():
 		var hw := f.character.width / 2.0
 		f.pos_x = clampf(f.pos_x, hw, FT.SCREEN_W - hw)
+
+
+## Keeps the gap within MAX_GAP: whoever moved apart this frame gives way, in proportion.
+func _hold_together(from1: float, from2: float) -> void:
+	var over := absf(f1.pos_x - f2.pos_x) - MAX_GAP
+	if over <= 0.0:
+		return
+	var moved1 := absf(f1.pos_x - from1)
+	var moved2 := absf(f2.pos_x - from2)
+	var share := 0.5 if moved1 + moved2 < 0.001 else moved1 / (moved1 + moved2)
+	var toward := 1.0 if f2.pos_x > f1.pos_x else -1.0
+	f1.pos_x += toward * over * share
+	f2.pos_x -= toward * over * (1.0 - share)
+	f1._update_boxes()
+	f2._update_boxes()
 
 
 func _check_round_end() -> void:

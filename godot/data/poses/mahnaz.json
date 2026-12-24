@@ -16,7 +16,7 @@
    "far_thigh": -20,
    "far_shin": -14,
    "pole_aim": 86,
-   "far_grip": 64
+   "far_grip": 36
   },
   "tide_ready": {
    "root_angle": -2,
@@ -32,13 +32,13 @@
    "far_thigh": -16,
    "far_shin": -14,
    "pole_aim": 86,
-   "far_grip": 64
+   "far_grip": 36
   },
   "tide_strike": {
    "root_angle": 6,
    "chest": 28,
    "head": -10,
-   "near_upper_arm": 92,
+   "near_upper_arm": 120,
    "near_forearm": 0,
    "near_hand": -25,
    "far_upper_arm": 80,
@@ -49,7 +49,7 @@
    "far_thigh": -34,
    "far_shin": -6,
    "pole_aim": 2,
-   "far_grip": 66
+   "far_grip": 32
   },
   "wave_gather": {
    "root_angle": -4,
@@ -66,13 +66,13 @@
    "far_thigh": -18,
    "far_shin": -20,
    "pole_aim": -10,
-   "far_grip": 56
+   "far_grip": 32
   },
   "wave_push": {
    "root_angle": 4,
    "chest": 22,
    "head": -8,
-   "near_upper_arm": 82,
+   "near_upper_arm": 106,
    "near_forearm": 4,
    "near_hand": -30,
    "far_upper_arm": 74,
@@ -83,7 +83,7 @@
    "far_thigh": -30,
    "far_shin": -8,
    "pole_aim": -6,
-   "far_grip": 64
+   "far_grip": 32
   },
   "spout_startup": {
    "chest": 18,
@@ -97,7 +97,7 @@
    "far_thigh": 50,
    "far_shin": -120,
    "pole_aim": 20,
-   "far_grip": 52
+   "far_grip": 32
   },
   "spout": {
    "root_angle": -28,
@@ -113,7 +113,7 @@
    "far_thigh": -10,
    "far_shin": -4,
    "pole_aim": 78,
-   "far_grip": 58
+   "far_grip": 32
   },
   "intro_1": {
    "chest": -4,
@@ -172,7 +172,7 @@
    "near_upper_arm": -6,
    "near_forearm": 72,
    "pole_aim": 8,
-   "far_grip": 58,
+   "far_grip": 32,
    "near_thigh": 22,
    "near_shin": -30,
    "far_thigh": -16,
@@ -181,10 +181,10 @@
   "oar_poke_active": {
    "chest": 16,
    "head": -8,
-   "near_upper_arm": 62,
-   "near_forearm": 22,
+   "near_upper_arm": 86,
+   "near_forearm": 16,
    "pole_aim": 2,
-   "far_grip": 64,
+   "far_grip": 30,
    "near_thigh": 34,
    "near_shin": -22,
    "far_thigh": -26,
@@ -197,7 +197,7 @@
    "near_upper_arm": -30,
    "near_forearm": 70,
    "pole_aim": 160,
-   "far_grip": 56,
+   "far_grip": 32,
    "near_thigh": 18,
    "near_shin": -30,
    "far_thigh": -14,
@@ -207,10 +207,10 @@
    "root_angle": 8,
    "chest": 28,
    "head": -14,
-   "near_upper_arm": 88,
-   "near_forearm": 4,
+   "near_upper_arm": 118,
+   "near_forearm": 2,
    "pole_aim": 4,
-   "far_grip": 62,
+   "far_grip": 30,
    "near_thigh": 46,
    "near_shin": -38,
    "far_thigh": -32,
@@ -223,7 +223,7 @@
    "near_upper_arm": 70,
    "near_forearm": 10,
    "pole_aim": -24,
-   "far_grip": 60,
+   "far_grip": 30,
    "near_thigh": 42,
    "near_shin": -36,
    "far_thigh": -28,
@@ -235,7 +235,7 @@
    "near_upper_arm": 150,
    "near_forearm": 40,
    "pole_aim": 118,
-   "far_grip": 58,
+   "far_grip": 32,
    "near_thigh": 16,
    "near_shin": -26,
    "far_thigh": -14,
@@ -244,10 +244,10 @@
   "oar_chop_active": {
    "chest": 26,
    "head": -14,
-   "near_upper_arm": 92,
-   "near_forearm": 6,
+   "near_upper_arm": 114,
+   "near_forearm": 4,
    "pole_aim": 2,
-   "far_grip": 60,
+   "far_grip": 30,
    "near_thigh": 36,
    "near_shin": -32,
    "far_thigh": -26,
@@ -258,7 +258,7 @@
    "near_upper_arm": -4,
    "near_forearm": 70,
    "pole_aim": -2,
-   "far_grip": 56,
+   "far_grip": 32,
    "near_thigh": 88,
    "near_shin": -122,
    "far_thigh": 55,
@@ -270,26 +270,352 @@
    "near_upper_arm": 46,
    "near_forearm": 16,
    "pole_aim": -12,
-   "far_grip": 64,
+   "far_grip": 32,
    "near_thigh": 92,
    "near_shin": -118,
    "far_thigh": 50,
    "far_shin": -125
   },
   "block_stand": {
-   "chest": -6,
-   "head": -10,
-   "near_upper_arm": 30,
-   "near_forearm": 80,
-   "pole_aim": 82,
-   "far_grip": 66
+   "chest": -8,
+   "head": -2,
+   "near_upper_arm": 36,
+   "near_forearm": 74,
+   "pole_aim": 84,
+   "far_grip": 34,
+   "near_thigh": 36,
+   "near_shin": -42,
+   "far_thigh": -16,
+   "far_shin": -34
   },
   "block_crouch": {
+   "chest": 6,
+   "near_upper_arm": 40,
+   "near_forearm": 70,
+   "pole_aim": 78,
+   "far_grip": 34
+  },
+  "guard": {
+   "chest": -4,
+   "head": 4,
+   "near_thigh": 44,
+   "near_shin": -46,
+   "far_thigh": -8,
+   "far_shin": -38,
+   "near_upper_arm": 0,
+   "near_forearm": 64,
+   "pole_aim": -16,
+   "far_grip": 30
+  },
+  "guard_breath": {
+   "chest": -2,
+   "head": 3,
+   "near_upper_arm": 2,
+   "near_forearm": 60,
+   "pole_aim": -20,
+   "far_grip": 30,
+   "near_thigh": 46,
+   "near_shin": -52,
+   "far_thigh": -8,
+   "far_shin": -44
+  },
+  "walk_1": {
+   "chest": 0,
+   "near_thigh": 34,
+   "near_shin": -26,
+   "far_thigh": -32,
+   "far_shin": -12,
+   "near_upper_arm": 0,
+   "near_forearm": 64,
+   "pole_aim": -16,
+   "far_grip": 30
+  },
+  "walk_2": {
+   "chest": 0,
+   "near_upper_arm": 3,
+   "near_forearm": 62,
+   "pole_aim": -12,
+   "far_grip": 30,
+   "near_thigh": 12,
+   "near_shin": -14,
+   "far_thigh": 10,
+   "far_shin": -56
+  },
+  "walk_3": {
+   "chest": 0,
+   "near_thigh": -28,
+   "near_shin": -12,
+   "far_thigh": 34,
+   "far_shin": -28,
+   "near_upper_arm": 0,
+   "near_forearm": 64,
+   "pole_aim": -16,
+   "far_grip": 30
+  },
+  "walk_4": {
+   "chest": 0,
+   "near_upper_arm": 3,
+   "near_forearm": 62,
+   "pole_aim": -12,
+   "far_grip": 30,
+   "near_thigh": 12,
+   "near_shin": -56,
+   "far_thigh": 10,
+   "far_shin": -14
+  },
+  "crouch": {
+   "near_upper_arm": 10,
+   "near_forearm": 66,
+   "pole_aim": -8,
+   "far_grip": 30
+  },
+  "jump_up": {
+   "plant": "none",
    "chest": 8,
-   "near_upper_arm": 35,
-   "near_forearm": 75,
-   "pole_aim": 74,
-   "far_grip": 62
+   "near_upper_arm": 30,
+   "near_forearm": 64,
+   "pole_aim": -34,
+   "far_grip": 30,
+   "near_thigh": 72,
+   "near_shin": -104,
+   "far_thigh": 34,
+   "far_shin": -96
+  },
+  "jump_fall": {
+   "plant": "none",
+   "chest": 12,
+   "near_upper_arm": 46,
+   "near_forearm": 54,
+   "pole_aim": -46,
+   "far_grip": 30,
+   "near_thigh": 36,
+   "near_shin": -40,
+   "far_thigh": -14,
+   "far_shin": -46
+  },
+  "dash_forward": {
+   "root_angle": 12,
+   "chest": 20,
+   "head": -20,
+   "near_upper_arm": -26,
+   "near_forearm": 54,
+   "pole_aim": -8,
+   "far_grip": 34,
+   "near_thigh": 60,
+   "near_shin": -52,
+   "far_thigh": -50,
+   "far_shin": -12
+  },
+  "dash_backward": {
+   "root_angle": -6,
+   "chest": -6,
+   "near_upper_arm": 14,
+   "near_forearm": 70,
+   "pole_aim": 10,
+   "far_grip": 30,
+   "near_thigh": 50,
+   "near_shin": -12,
+   "far_thigh": -12,
+   "far_shin": -50
+  },
+  "hit": {
+   "root_angle": -6,
+   "chest": -20,
+   "head": -14,
+   "near_upper_arm": 4,
+   "near_forearm": 50,
+   "pole_aim": 58,
+   "far_grip": 30,
+   "near_thigh": 18,
+   "near_shin": -42,
+   "far_thigh": -26,
+   "far_shin": -24
+  },
+  "knockdown": {
+   "near_upper_arm": 50,
+   "near_forearm": 30,
+   "pole_aim": 12,
+   "far_grip": 30,
+   "near_thigh": 26,
+   "near_shin": -50,
+   "far_thigh": 8,
+   "far_shin": -10
+  },
+  "swell_startup": {
+   "chest": 0,
+   "near_upper_arm": 40,
+   "near_forearm": 56,
+   "pole_aim": 86,
+   "far_grip": 34,
+   "near_thigh": 72,
+   "near_shin": -110,
+   "near_foot": 16,
+   "far_thigh": -6,
+   "far_shin": -24
+  },
+  "swell_active": {
+   "root_angle": -10,
+   "chest": -6,
+   "head": 12,
+   "near_upper_arm": 36,
+   "near_forearm": 46,
+   "pole_aim": 98,
+   "far_grip": 34,
+   "near_thigh": 86,
+   "near_shin": -6,
+   "near_foot": 54,
+   "far_thigh": 4,
+   "far_shin": -20
+  },
+  "sand_startup": {
+   "chest": 8,
+   "near_upper_arm": 30,
+   "near_forearm": 60,
+   "pole_aim": 70,
+   "far_grip": 34,
+   "near_thigh": 30,
+   "near_shin": -98,
+   "far_thigh": 20,
+   "far_shin": -66
+  },
+  "sand_active": {
+   "root_angle": -10,
+   "chest": 0,
+   "head": 8,
+   "near_upper_arm": 22,
+   "near_forearm": 56,
+   "pole_aim": 84,
+   "far_grip": 34,
+   "near_thigh": 46,
+   "near_shin": 0,
+   "near_foot": 30,
+   "far_thigh": 38,
+   "far_shin": -80
+  },
+  "light_startup": {
+   "root_angle": 4,
+   "chest": 14,
+   "head": -10,
+   "near_upper_arm": 20,
+   "near_forearm": 70,
+   "pole_aim": 60,
+   "far_grip": 34,
+   "near_thigh": 92,
+   "near_shin": -126,
+   "near_foot": 20,
+   "far_thigh": -4,
+   "far_shin": -28
+  },
+  "light_active": {
+   "root_angle": -22,
+   "chest": -20,
+   "head": 30,
+   "near_upper_arm": -34,
+   "near_forearm": 30,
+   "pole_aim": 146,
+   "far_grip": 34,
+   "near_thigh": 90,
+   "near_shin": -2,
+   "near_foot": 58,
+   "far_thigh": 18,
+   "far_shin": -14
+  },
+  "light_follow": {
+   "root_angle": -12,
+   "chest": -10,
+   "head": 16,
+   "near_upper_arm": -16,
+   "near_forearm": 46,
+   "pole_aim": 126,
+   "far_grip": 34,
+   "near_thigh": 80,
+   "near_shin": -70,
+   "near_foot": 40,
+   "far_thigh": 8,
+   "far_shin": -18
+  },
+  "under_startup": {
+   "chest": 30,
+   "head": -14,
+   "near_upper_arm": -30,
+   "near_forearm": 40,
+   "pole_aim": 170,
+   "far_grip": 34,
+   "near_thigh": 46,
+   "near_shin": -122,
+   "far_thigh": 62,
+   "far_shin": -130
+  },
+  "under_active": {
+   "root_angle": -12,
+   "chest": 34,
+   "head": -14,
+   "near_upper_arm": -50,
+   "near_forearm": 24,
+   "pole_aim": 172,
+   "far_grip": 34,
+   "near_thigh": 54,
+   "near_shin": 0,
+   "near_foot": 32,
+   "far_thigh": 78,
+   "far_shin": -140
+  },
+  "storm_startup": {
+   "root_angle": -12,
+   "chest": -26,
+   "head": 16,
+   "near_upper_arm": -50,
+   "near_forearm": 56,
+   "pole_aim": 150,
+   "far_grip": 32,
+   "near_thigh": 24,
+   "near_shin": -52,
+   "far_thigh": -14,
+   "far_shin": -54
+  },
+  "storm_active": {
+   "root_angle": 10,
+   "chest": 26,
+   "head": -26,
+   "near_upper_arm": 126,
+   "near_forearm": 0,
+   "pole_aim": 0,
+   "far_grip": 30,
+   "near_thigh": 68,
+   "near_shin": -66,
+   "far_thigh": -52,
+   "far_shin": 0
+  },
+  "storm_follow": {
+   "root_angle": 10,
+   "chest": 34,
+   "head": -30,
+   "near_upper_arm": 96,
+   "near_forearm": 12,
+   "pole_aim": -34,
+   "far_grip": 30,
+   "near_thigh": 70,
+   "near_shin": -70,
+   "far_thigh": -52,
+   "far_shin": -2
+  },
+  "hit_low": {
+   "near_upper_arm": 20,
+   "near_forearm": 60,
+   "pole_aim": -30,
+   "far_grip": 30
+  },
+  "hit_body": {
+   "near_upper_arm": 40,
+   "near_forearm": 50,
+   "pole_aim": -48,
+   "far_grip": 30
+  },
+  "launched": {
+   "near_upper_arm": 60,
+   "near_forearm": 30,
+   "pole_aim": 30,
+   "far_grip": 30
   }
  },
  "loops": {
@@ -346,6 +672,32 @@
    "startup": "oar_low_startup",
    "active": "oar_low_active",
    "base": "crouch"
+  },
+  "attack:mahnaz_lk_straight": {
+   "startup": "swell_startup",
+   "active": "swell_active",
+   "follow": "swell_startup"
+  },
+  "attack:mahnaz_lk_low": {
+   "startup": "sand_startup",
+   "active": "sand_active",
+   "follow": "sand_startup"
+  },
+  "attack:mahnaz_hk_straight": {
+   "startup": "light_startup",
+   "active": "light_active",
+   "follow": "light_follow"
+  },
+  "attack:mahnaz_hk_low": {
+   "startup": "under_startup",
+   "active": "under_active",
+   "follow": "under_startup",
+   "base": "crouch"
+  },
+  "attack:mahnaz_super": {
+   "startup": "storm_startup",
+   "active": "storm_active",
+   "follow": "storm_follow"
   }
  },
  "props": {

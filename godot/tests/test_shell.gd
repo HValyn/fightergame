@@ -11,7 +11,12 @@ func _main() -> Node:
 	var m: Node = load("res://scenes/main.tscn").instantiate()
 	tree.root.add_child(m)
 	m.save.path = TEST_SAVE
-	m.save.tutorial_done = true       # the machine's own save may say either; tests that want it set it
+	# the machine's own save may say anything; tests that want something set it
+	m.save.tutorial_done = true
+	m.save.story_at = {}
+	m.save.stickers = {}
+	m.save.fights = 0
+	m.save.endings_seen.clear()
 	return m
 
 
@@ -92,7 +97,7 @@ func test_results_rematch() -> void:
 
 func test_modes() -> void:
 	var m := _main()
-	m.sel["mode"] = m.MENU_MODES["VERSUS"]
+	m.sel["mode"] = m.MENU_MODES["2 PLAYERS"]
 	m.start_match()
 	check(m.sim.ai1 == null and m.sim.ai2 == null, "versus: two humans")
 	check(m.sim.f2.simple_controls)
@@ -134,7 +139,7 @@ func test_options_change_values() -> void:
 
 
 func test_versus_select_takes_two_picks_and_back_undoes() -> void:
-	var cs := CharacterSelect.new(null, ["hamza", "ali", "bashir"], "VERSUS")
+	var cs := CharacterSelect.new(null, ["hamza", "ali", "bashir"], "2 PLAYERS")
 	tree.root.add_child(cs)
 	var got: Array = []
 	cs.confirmed.connect(func(a: String, b: String): got.append_array([a, b]))
@@ -299,6 +304,9 @@ func test_save_round_trip() -> void:
 	s.stage = "karachi_street"
 	s.see_ending("ali")
 	s.see_ending("ali")
+	s.fights = 12
+	s.story_at = {"hamza": 3}
+	eq(s.give_sticker("sana"), "cricket")
 	s.save()
 	var back := SaveData.load_from(TEST_SAVE)
 	eq(back.music, 3)
@@ -307,6 +315,9 @@ func test_save_round_trip() -> void:
 	eq(back.cpu, 3)
 	eq(back.stage, "karachi_street")
 	eq(back.endings_seen, ["ali"] as Array[String], "seen once, stored once")
+	eq(back.fights, 12)
+	eq(back.story_at, {"hamza": 3})
+	eq(back.stickers, {"cricket": 1})
 	DirAccess.remove_absolute(TEST_SAVE)
 	var fresh := SaveData.load_from("user://does_not_exist.json")
 	eq(fresh.music, 8, "no file: defaults")
@@ -337,58 +348,199 @@ func test_every_release_fighter_has_a_portrait() -> void:
 		check(UiKit.portrait(id) != null, "%s has no assets/portraits/%s.jpg (tools/ui/import_portraits.py)" % [id, id])
 
 
-func test_first_launch_runs_the_tutorial() -> void:
+func test_fight_is_two_taps_away() -> void:
+	var m := _main()
+	m.to_menu()
+	var mm := m.current as MainMenu
+	eq(mm.buttons.keys()[0], "FIGHT", "the first button")
+	mm.chosen.emit("FIGHT")
+	eq((m.current as CharacterSelect).mode, "FIGHT")
+	(m.current as CharacterSelect).confirmed.emit("sana", "")
+	eq(m.screen, m.Screen.VS, "straight to the fight, no story")
+	check(m.arcade == null)
+	(m.current as VsScreen).finished.emit()
+	eq(m.sim.f1.character.id, "sana")
+	check(m.sim.f2.character.id != "sana", "somebody else")
+	eq(m.sim.f2.character.id, m.char_ids[m.sel["opponent"]], "the one the VS screen showed")
+	check(m.sim.ai2 != null and m.sim.ai2.skill < m.sel["cpu"], "somebody's first fight is easier than the CPU LEVEL")
+	for i in 5:                                     # NEXT FIGHT: the same fighter, always a new opponent
+		var last: String = m.sim.f2.character.id
+		m.sim.match_winner = 1
+		m._on_match_over()
+		(m.current as OverlayMenu).chosen.emit("NEXT FIGHT")
+		(m.current as VsScreen).finished.emit()
+		eq(m.sim.f1.character.id, "sana")
+		check(m.sim.f2.character.id != last and m.sim.f2.character.id != "sana", "a new opponent")
+	eq(m.save.fights, 5)
+	m.free()
+	DirAccess.remove_absolute(TEST_SAVE)
+
+
+func test_every_fight_gives_a_sticker() -> void:
+	var owned := {}
+	eq(Stickers.all().size(), 20)
+	for id in Stickers.all():
+		check(Stickers.texture(id) != null, "%s has a picture" % id)
+		check(Stickers.NAMES.has(id), "%s has a name" % id)
+		check(CharacterDB.get_character(Stickers.owner_of(id)) != null)
+	for id in CharacterDB.selectable_ids():
+		eq((Stickers.SETS[id] as Array).size(), 3, "%s gives three" % id)
+	for i in 3:
+		var got := Stickers.next_from("ali", owned)
+		check(not owned.has(got), "a new one while there is one")
+		owned[got] = 1
+	eq(Stickers.next_from("ali", owned), "black_belt", "then the first again")
+	eq(Stickers.next_from("titan", owned), "", "a test fighter has none")
+	var m := _main()
+	m.sel["opponent"] = m.char_ids.find("mahnaz")
+	m.start_match()
+	m.sim.match_winner = 2
+	m._on_match_over()
+	eq((m.current as OverlayMenu).sticker, "boat", "a lost fight gives one too")
+	check((m.current as OverlayMenu).sticker_new)
+	eq(SaveData.load_from(TEST_SAVE).stickers, {"boat": 1}, "saved at once")
+	m._on_menu("STICKERS")
+	eq((m.current as AlbumScreen).have(), 1)
+	m.current.back.emit()
+	eq(m.screen, m.Screen.MENU)
+	m.free()
+	DirAccess.remove_absolute(TEST_SAVE)
+
+
+## Play one story fight, leave, try somebody else, come back: every hero's story goes on where it stopped.
+func test_story_goes_on_where_it_stopped() -> void:
+	var m := _main()
+	m.sel["mode"] = m.MENU_MODES["STORY"]
+	for hero: String in ["hamza", "sana"]:
+		m.to_select()
+		(m.current as CharacterSelect).confirmed.emit(hero, "")
+		eq(m.screen, m.Screen.DIALOGUE, "%s: a new story opens with the intro" % hero)
+		m.start_match()
+		m.sim.match_winner = 1
+		m._on_match_over()
+		(m.current as OverlayMenu).chosen.emit("MAIN MENU")
+	eq(SaveData.load_from(TEST_SAVE).story_at, {"hamza": 1, "sana": 1}, "written to disk")
+	check((m.current as MainMenu).story_note.contains("HAMZA 1 / 7"), "the menu says so")
+	m.to_select()
+	var cs := m.current as CharacterSelect
+	check(cs._under_way("hamza") and not cs._under_way("ali"))
+	cs.confirmed.emit("hamza", "")
+	eq(m.screen, m.Screen.LADDER, "no intro again")
+	eq(m.arcade.fight, 1, "the second fight")
+	m.start_match()
+	m.sim.match_winner = 2
+	m._on_match_over()
+	eq(m.save.story_at["hamza"], 1, "a loss takes nothing away")
+	m.to_select()
+	(m.current as CharacterSelect).story_restarted.emit("hamza")
+	check(not m.save.story_at.has("hamza"), "START AGAIN forgets it")
+	m.save.story_at["sana"] = 7                     # quit between the last fight and the ending
+	m.to_select()
+	(m.current as CharacterSelect).confirmed.emit("sana", "")
+	eq(m.screen, m.Screen.ENDING)
+	(m.current as EndingScreen).finished.emit()
+	check(not m.save.story_at.has("sana"), "a finished story starts anew next time")
+	m.free()
+	DirAccess.remove_absolute(TEST_SAVE)
+
+
+func test_story_select_can_start_again() -> void:
+	var cs := CharacterSelect.new(null, ["hamza", "ali"], "STORY")
+	cs.story_at = {"hamza": 3}
+	tree.root.add_child(cs)
+	var forgotten: Array = []
+	cs.story_restarted.connect(func(h: String): forgotten.append(h))
+	cs._cards[0].grab_focus()
+	cs._process(0.01)
+	eq(cs._pick_btn.text, "GO ON")
+	check(cs._again_btn.visible)
+	eq(cs._cards[0].note, "3 / 7")
+	cs._start_again()
+	eq(forgotten, ["hamza"])
+	eq(cs.picks[0], "hamza")
+	cs.free()
+
+
+func test_first_launch_is_a_fight() -> void:
 	var m := _main()
 	m.save.tutorial_done = false
 	(m.current as TitleScreen).start.emit()
-	eq(m.screen, m.Screen.FIGHT, "first launch: straight into the tutorial")
-	check(m.fight.tutorial != null and m.sim.training, "a training fight with the tutorial")
+	eq(m.screen, m.Screen.FIGHT, "first launch: straight into the guided first fight")
+	check(m.fight.tutorial != null and m.skip_btn != null and m.skip_btn.visible, "SKIP is on screen all the time")
 	m._pause()
 	var om := m.current as OverlayMenu
-	check(om.items.has("SKIP TUTORIAL"), "the pause menu can skip it: %s" % str(om.items))
-	om.chosen.emit("SKIP TUTORIAL")
+	check(om.items.has("SKIP TO THE MENU"), "the pause menu can skip it too: %s" % str(om.items))
+	om.chosen.emit("RESUME")
+	check(m.skip_btn.visible)
+	m.skip_btn.pressed.emit()
 	eq(m.screen, m.Screen.MENU)
-	check(m.save.tutorial_done, "leaving the tutorial counts as done")
-	check(m.fight.tutorial == null, "the tutorial is cleared with the fight")
-	(m.current as MainMenu).chosen.emit("TUTORIAL")
+	check(m.save.tutorial_done, "leaving it counts as done")
+	check(m.fight.tutorial == null and m.skip_btn == null, "all cleared with the fight")
+	(m.current as MainMenu).chosen.emit("HOW TO PLAY")
 	eq(m.screen, m.Screen.FIGHT, "the menu replays it")
 	m.fight.tutorial_done.emit()
 	eq(m.screen, m.Screen.RESULTS)
-	(m.current as OverlayMenu).chosen.emit("PLAY STORY")
+	eq((m.current as OverlayMenu).sticker, "mace", "Bashir's first sticker")
+	(m.current as OverlayMenu).chosen.emit("FIGHT")
 	eq(m.screen, m.Screen.SELECT)
-	eq((m.current as CharacterSelect).mode, "STORY")
+	eq((m.current as CharacterSelect).mode, "FIGHT")
 	m.queue_free()
+	DirAccess.remove_absolute(TEST_SAVE)
 
 
-## Plays the tutorial with scripted presses, the way a player would, and checks every step can be finished.
-func test_tutorial_steps_can_all_be_done() -> void:
-	var m := MatchSim.new(ch("hamza"), ch("bashir"))
-	m.training = true
-	m.f1.simple_controls = true
+## The guided first fight must never hold anybody up. Robots that play it badly in different ways: every one that
+## presses anything at all wins, and following the hand shows all four things.
+func test_first_fight_never_blocks() -> void:
+	for kind: String in ["slow_tap", "stick_held", "random", "runs_away", "follows_the_hand"]:
+		var m := Tutorial.make_match(ch("hamza"), ch("bashir"))
+		var tut := Tutorial.new()
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 5
+		var held := InputFrame.new()
+		var f := 0
+		while m.phase != MatchSim.Phase.MATCH_OVER and f < 60 * 80:
+			var i := InputFrame.new()
+			var right := m.f2.pos_x > m.f1.pos_x
+			match kind:
+				"slow_tap": i.punch = f % 45 < 6                  # 1.3 taps a second
+				"stick_held":                                     # a thumb resting on the stick
+					i.right = true
+					i.punch = f % 30 < 5
+				"runs_away":
+					i.left = right
+					i.right = not right
+					i.punch = f % 60 < 5
+				"random":
+					if f % 12 == 0:
+						held = InputFrame.new()
+						held.set(["left", "right", "up", "down", "punch", "special", "super_btn"][rng.randi() % 7], true)
+					i = held
+				"follows_the_hand":
+					match tut.current():
+						Tutorial.Hint.ATTACK:
+							i.right = tut.too_far
+							i.punch = not tut.too_far and f % 24 < 5
+						Tutorial.Hint.SPECIAL: i.special = f % 30 < 5
+						Tutorial.Hint.BLOCK:
+							i.left = right
+							i.right = not right
+						Tutorial.Hint.SUPER: i.super_btn = f % 30 < 5
+						_: i.punch = tut.hint == Tutorial.Hint.NONE and f % 24 < 5
+			m.step(i, tut.partner_input(m))
+			tut.observe(m, i)
+			f += 1
+		check(m.phase == MatchSim.Phase.MATCH_OVER and m.match_winner == 1, "%s: won after %.0f s" % [kind, f / 60.0])
+		if kind == "follows_the_hand":
+			for h: int in [Tutorial.Hint.ATTACK, Tutorial.Hint.SPECIAL, Tutorial.Hint.BLOCK, Tutorial.Hint.SUPER]:
+				check(tut.did(h), "the hand taught hint %d" % h)
+	# nobody at the controls: every hint still moves on, and nobody is knocked out
+	var m := Tutorial.make_match(ch("hamza"), ch("bashir"))
 	var tut := Tutorial.new()
-	var frames := 0
-	while not tut.finished() and frames < 60 * 90:
-		var i := InputFrame.new()
-		var tap := frames % 2 == 0
-		match tut.step:
-			Tutorial.Step.WALK: i.right = true
-			Tutorial.Step.ATTACK:
-				i.punch = true
-				i.right = absf(m.f1.pos_x - m.f2.pos_x) > 110.0     # step in if knocked out of range
-			Tutorial.Step.SPECIAL: i.special = tap
-			Tutorial.Step.SPECIAL_DIR:
-				i.special = tap
-				i.down = true
-			Tutorial.Step.BLOCK:
-				i.left = m.f1.pos_x < m.f2.pos_x
-				i.right = not i.left
-			Tutorial.Step.SUPER: i.super_btn = tap
-		m.step(i, tut.partner_input(m))
-		tut.observe(m)
-		frames += 1
-	check(tut.finished(), "stuck at step %d after %d frames" % [tut.step, frames])
-	check(frames < 60 * 60, "a scripted player takes %.1f s; a new player needs a minute or so" % (frames / 60.0))
-	check(m.f1.health > 0 and m.f2.health > 0 and m.phase == MatchSim.Phase.FIGHT, "training: nobody is KO'd")
+	for f in 60 * 60:
+		m.step(InputFrame.new(), tut.partner_input(m))
+		tut.observe(m, InputFrame.new())
+	eq(tut.hint, Tutorial.Hint.NONE)
+	check(m.f1.health > m.f1.max_health * 0.3, "a player who does nothing is not beaten up")
 
 
 func test_training_never_ends_and_refills() -> void:

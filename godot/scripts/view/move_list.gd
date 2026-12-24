@@ -12,7 +12,14 @@ static func rows(c: CharacterData) -> Array:
 	var out: Array = []
 	out.append(["", "ATTACK", ""])
 	out.append(["ATTACK", _chain(c, c.auto_combo), "hold or mash: a combo while it keeps hitting"])
+	if not c.auto_combo_2.is_empty():
+		out.append(["then ATTACK", _chain(c, c.auto_combo_2), "the two combos take turns"])
 	out.append(["↓ + ATTACK", _chain(c, c.auto_combo_low), "low: block it crouching"])
+	if not c.auto_combo_low_2.is_empty():
+		out.append(["then ↓ + ATTACK", _chain(c, c.auto_combo_low_2), "ends in a sweep"])
+	var dash_move := c.find_attack(c.dash_attack)
+	if dash_move:
+		out.append(["→→ + ATTACK", dash_move.name, "out of a dash: can't be blocked crouching"])
 	out.append(["", "SPECIALS", ""])
 	for d: String in DIR_ORDER:
 		for sp in c.specials:

@@ -1,6 +1,7 @@
 # Testing
 
 What runs, where, and what it found. Godot not on PATH? `GODOT=/path/to/godot scripts/run_godot_tests.sh`.
+Everything at once, three processes in parallel (about 3 minutes): `scripts/run_tests_parallel.sh`.
 
 ## What runs on every push / pull request (GitHub Actions, `.github/workflows/tests.yml`)
 
@@ -140,9 +141,9 @@ two: see above.)
 4. Fighters with an odd width (Titan, 75 px) are clamped at a whole-number half width by `fighter_sim.gd` and a
    fractional one by the pushbox code: half a pixel, harmless, noted so nobody chases it.
 
-5. *(Fixed 2026-12-11, D4.)* **CPU balance** was Ali 77 % … Hamza 29 %. Now (48 seeds): Ali 58 %, Palwasha 54 %,
-   Mahnaz 54 %, Hamza 53 %, Bashir 40 %, Sana 40 %. What was wrong and what changed is in `docs/RELEASE_PLAN.md`
-   (D4). Bashir and Sana sit at the bottom edge; Ali still beats Bashir and Sana ~75 %.
+5. **CPU balance** (HARD, 16 seeds = 480 matches, 2026-12-24, after 0.3.0's second combos): Mahnaz 58 %, Sana 57 %,
+   Palwasha 50 %, Hamza 46 %, Bashir 45 %, Ali 44 %. The widest pair is Sana beating Ali 72 %. With 6 seeds the table
+   swings by about 10 points, so use at least 16 before changing a number.
 
 `frame_audit.gd --allow-infinites` still exists for experiments, but CI no longer uses it: any infinite fails.
 
@@ -165,7 +166,8 @@ walks in, mashes ATTACK, specials now and then, SUPER when ready, blocks a third
 skill, with the adaptive CPU off and on, and prints the human win rate. Target: easy levels lose to it, hard ones
 beat it. D4 target: a masher must not beat HARD (skill 2). Before D4 it won 73 %, because the CPU never
 turned its own hits into combos; now 53 % (coin flip; 83 % with the adaptive CPU, which eases off once it wins
-rounds). MEDIUM and below: the masher wins 90–100 %.
+rounds). MEDIUM and below: the masher wins 90–100 %. 0.3.0 (16 matches a row, so +-12 points):
+63 % against HARD, 69 % with the adaptive CPU, MEDIUM 88 %; 79 % of basic attacks missed, as before.
 It also prints how many of the bot's basic attacks missed. `--step-in=N` tries another step-in distance (0 = off),
 `--step-always` steps even when the step can't reach (2026-12-15, 24 matches: off 96 % missed and HARD 50 %;
 always-step 34 % missed but HARD 63 %; the shipped "only if it reaches" 79 % missed, since the bot mashes from up to

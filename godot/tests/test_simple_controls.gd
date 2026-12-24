@@ -48,10 +48,10 @@ func test_low_auto_combo() -> void:
 func test_whiffed_attacks_restart_the_combo() -> void:
 	var m := _fight("hamza", "ryokan", 200.0, 1000.0)
 	var got := _moves_started(m, "punch", 80)
-	var first := ch("hamza").auto_combo[0]
+	var firsts := [ch("hamza").auto_combo[0], ch("hamza").auto_combo_2[0]]     # the two combos take turns
 	check(got.size() >= 2, "holding ATTACK should keep attacking: %s" % [got])
 	for g in got:
-		eq(g, first, "a whiff must not advance the combo")
+		check(firsts.has(g), "a whiff must not advance the combo (%s)" % g)
 
 func test_special_direction_picks_the_special() -> void:
 	# facing right (P1 on the left): right = forward, left = back
@@ -180,3 +180,47 @@ func test_no_step_in_between_cpus() -> void:
 	var m := _tap_attack_at("hamza", 15.0, false)
 	eq(m.f1.pos_x, 400.0)
 	eq(m.f2.health, m.f2.max_health)
+
+
+# --- two people on one phone ---------------------------------------------------
+func _finger(t: TouchControls, index: int, pos: Vector2, down := true) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = index
+	e.position = pos
+	e.pressed = down
+	t._input(e)
+
+func test_a_shared_phone_keeps_the_players_apart() -> void:
+	var a := TouchControls.new()
+	var b := TouchControls.new()
+	for t: TouchControls in [a, b]:
+		tree.root.add_child(t)
+	a.side = 1
+	b.side = 2
+	# P1 pushes the stick right with one finger while P2 attacks and P1 uses SPECIAL: three fingers at once
+	var fingers := [a.stick_home(), b.btn_pos("punch"), a.btn_pos("special")]
+	for i in fingers.size():
+		var at: Vector2 = fingers[i]
+		for t: TouchControls in [a, b]:
+			_finger(t, i, at)
+	var slide := InputEventScreenDrag.new()
+	slide.index = 0
+	slide.position = a.stick_home() + Vector2(55, 0)
+	for t: TouchControls in [a, b]:
+		t._input(slide)
+	var i1 := InputFrame.new()
+	var i2 := InputFrame.new()
+	a.apply_to(i1)
+	b.apply_to(i2)
+	check(i1.right and i1.special and not i1.punch, "P1: stick right + SPECIAL")
+	check(i2.punch and not i2.right and not i2.special, "P2: only ATTACK")
+	for t: TouchControls in [a, b]:
+		_finger(t, 1, fingers[1], false)
+	i2 = InputFrame.new()
+	b.apply_to(i2)
+	check(not i2.has_attack(), "P2 let go")
+	i1 = InputFrame.new()
+	a.apply_to(i1)
+	check(i1.right and i1.special, "P1 still holds on")
+	for t: TouchControls in [a, b]:
+		t.queue_free()

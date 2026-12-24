@@ -11,6 +11,8 @@ var portrait: Texture2D
 var rig: FighterRig
 var cursor_color := UiKit.GOLD      # P1 gold, P2 blue (set by the select screen)
 var taken := false                  # P1's pick while P2 chooses
+var note := ""                      # story progress, top right ("3 / 7")
+var done := false                   # story finished: a gold star
 var _t := 0
 
 
@@ -63,6 +65,16 @@ func _draw() -> void:
 		fs -= 1                                         # long names (BASHIR PEHLWAN) shrink to fit
 	UiKit.text(self, label, Vector2(0, size.y - 9), fs,
 		Color.WHITE if focused else Color(1, 1, 1, 0.8), HORIZONTAL_ALIGNMENT_CENTER, size.x)
+	if note != "":
+		draw_rect(Rect2(size.x - 62, 6, 56, 26), Color(0, 0, 0, 0.75))
+		UiKit.text(self, note, Vector2(size.x - 62, 26), 17, UiKit.GOLD, HORIZONTAL_ALIGNMENT_CENTER, 56, 3)
+	if done:
+		var star := PackedVector2Array()
+		for i in 10:
+			star.append(Vector2(22, 24) + Vector2.UP.rotated(i * TAU / 10.0) * (17.0 if i % 2 == 0 else 7.5))
+		draw_colored_polygon(star, UiKit.GOLD)
+		star.append(star[0])
+		draw_polyline(star, Color(0, 0, 0, 0.8), 2.0)
 	if taken:
 		draw_rect(r, Color(UiKit.GOLD, 0.25))
 		UiKit.text(self, "P1", Vector2(8, 26), 22, UiKit.GOLD, HORIZONTAL_ALIGNMENT_LEFT, -1, 4)

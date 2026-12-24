@@ -7,7 +7,7 @@
  "stats": {
   "max_health": 90,
   "walk_speed": 5.2,
-  "jump_force": -18.0,
+  "jump_force": -14.1,
   "gravity": 0.8,
   "forward_dash_speed": 12.0,
   "back_dash_speed": 8.0,
@@ -269,6 +269,9 @@
   "ali_hp_straight",
   "ali_hanna_whirlwind"
  ],
+ "auto_combo_2": ["ali_lk_straight", "ali_hk_straight", "ali_kiai_wave"],
+ "auto_combo_low_2": ["ali_lp_low", "ali_lk_low", "ali_hk_low"],
+ "dash_attack": "ali_hp_high",
  "specials": [
   {
    "name": "Kiai Wave",

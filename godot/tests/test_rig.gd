@@ -71,11 +71,11 @@ func test_attack_timing_follows_frame_data() -> void:
 	f.state = FT.State.ATTACK_RECOVERY
 	f.attack_frame = a.startup + a.active + a.recovery - 1
 	var end := float(RigPoses.pose_for(f, "bashir")["near_upper_arm"])
-	check(absf(end - float(RigPoses.named("guard")["near_upper_arm"])) < 0.01, "recovery ends in guard")
+	check(absf(end - float(RigPoses.named("guard", "bashir")["near_upper_arm"])) < 0.01, "recovery ends in guard")
 	f.state = FT.State.ATTACK_STARTUP
 	f.attack_frame = 0
 	var first := float(RigPoses.pose_for(f, "bashir")["near_upper_arm"])
-	check(absf(first - float(RigPoses.named("guard")["near_upper_arm"])) < 15.0, "startup eases out of guard")
+	check(absf(first - float(RigPoses.named("guard", "bashir")["near_upper_arm"])) < 15.0, "startup eases out of guard")
 
 
 func test_per_fighter_override_changes_only_its_rig() -> void:

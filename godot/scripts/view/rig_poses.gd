@@ -189,7 +189,7 @@ static func smooth(t: float) -> float:
 
 
 ## Cycle through a loop's key poses; `t` in sim frames.
-static func loop(name: String, t: int, rig_id := "") -> Dictionary:
+static func loop(name: String, t: float, rig_id := "") -> Dictionary:
 	var loops: Dictionary = library(rig_id)["loops"]
 	if not loops.has(name):
 		return named("guard", rig_id)
@@ -202,7 +202,7 @@ static func loop(name: String, t: int, rig_id := "") -> Dictionary:
 	for k in keys.size():
 		poses.append(named(str(keys[k]), rig_id))
 		times.append(k * per)
-	return curve(poses, times, float(t), true, float(frames))
+	return curve(poses, times, t, true, float(frames))
 
 
 static func _attack_spec(a: AttackData, rig_id: String) -> Dictionary:
@@ -257,9 +257,9 @@ static func pose_for(f: FighterSim, rig_id := "", ctx := {}) -> Dictionary:
 	else:
 		match f.state:
 			S.WALK_FORWARD:
-				p = loop("walk_forward", f.state_timer, rig_id)
+				p = _walk("walk_forward", f, rig_id)
 			S.WALK_BACKWARD:
-				p = named("block_stand", rig_id) if f.is_blocking else loop("walk_backward", f.state_timer, rig_id)
+				p = _walk("walk_backward", f, rig_id)
 			S.JUMP:
 				p = blend(named("jump_up", rig_id), named("jump_fall", rig_id), smooth(clampf((f.vel_y + 6.0) / 12.0, 0.0, 1.0)))
 			S.CROUCH:
@@ -267,9 +267,11 @@ static func pose_for(f: FighterSim, rig_id := "", ctx := {}) -> Dictionary:
 			S.BLOCKSTUN:
 				p = named("block_crouch", rig_id) if f.block_crouching else named("block_stand", rig_id)
 			S.HITSTUN:
-				p = blend(named("guard", rig_id), named("hit", rig_id), smooth(f.state_timer / 4.0))
+				p = named("launched", rig_id) if airborne else _hurt_pose(f, rig_id)
 			S.KNOCKDOWN:
-				p = named("knockdown", rig_id) if f.is_grounded else blend(named("hit", rig_id), named("knockdown", rig_id), 0.4)
+				# thrown back with the limbs trailing, then flat before the ground
+				p = named("knockdown", rig_id) if f.is_grounded else blend(named("launched", rig_id),
+					named("knockdown", rig_id), smooth(clampf((f.vel_y - 1.0) / 7.0, 0.0, 1.0)))
 			S.DASH_FORWARD:
 				p = named("dash_forward", rig_id)
 			S.DASH_BACKWARD:
@@ -279,6 +281,67 @@ static func pose_for(f: FighterSim, rig_id := "", ctx := {}) -> Dictionary:
 	if airborne and p.get("plant", "feet") != "body":
 		p["plant"] = "none"
 	return p
+
+
+## Walking: the arms and body from the loop's key poses (or the guard, when holding back blocks), the legs computed so
+## that the standing foot stays where it is on the floor while the other one swings over it. A cycle covers two steps
+## of STEP x the leg's length; never faster than STEP_FRAMES_MIN, so the quickest walkers still slide a little.
+const STEP := 0.98
+const STEP_LIFT := 0.2                  # x the leg's length
+const STEP_KNEES := 0.84                # how far down the hips ride (1 = straight legs)
+const STEP_FRAMES_MIN := 22.0
+static var _leg_len: Dictionary = {}    # rig id -> Vector2(thigh, shin) in world px
+
+static func _walk(name: String, f: FighterSim, rig_id: String) -> Dictionary:
+	if not _leg_len.has(rig_id):
+		var rig := FighterRig.for_character(f.character.id, f.player_id)
+		_leg_len[rig_id] = Vector2(26.0, 26.0) if rig == null else Vector2(rig.length[rig.index["near_thigh"]],
+			rig.length[rig.index["near_shin"]]) * rig.scale
+	var leg: Vector2 = _leg_len[rig_id]
+	var reach := leg.x + leg.y
+	var step := reach * STEP
+	var frames := maxf(STEP_FRAMES_MIN, 2.0 * step / maxf(1.0, f.character.walk_speed))
+	var phase := f.state_timer / frames
+	var spec: Dictionary = library(rig_id)["loops"][name]
+	var p := named("block_stand", rig_id) if f.is_blocking else loop(name, phase * float(spec.get("frames", 36)), rig_id)
+	if name == "walk_backward":
+		phase = -phase
+	for side: String in ["near", "far"]:
+		var u := fposmod(phase + (0.0 if side == "near" else 0.5), 1.0)
+		var foot := Vector2(0.0, reach * STEP_KNEES)
+		if u < 0.5:
+			foot.x = step * (0.5 - u * 2.0)                     # standing: carried back at walking speed
+		else:
+			var swing := u * 2.0 - 1.0
+			foot.x = step * (smooth(swing) - 0.5)
+			foot.y -= reach * STEP_LIFT * sin(swing * PI)
+		var bend := _leg_to(foot, leg)
+		p[side + "_thigh"] = bend.x
+		p[side + "_shin"] = bend.y
+		p.erase(side + "_foot")
+	return p
+
+
+## Two-bone IK: the pose angles (thigh, shin) that put the ankle at `foot` (x forward, y down, from the hip).
+static func _leg_to(foot: Vector2, leg: Vector2) -> Vector2:
+	var d := clampf(foot.length(), absf(leg.x - leg.y) + 0.1, leg.x + leg.y - 0.1)
+	var knee := acos(clampf((leg.x * leg.x + leg.y * leg.y - d * d) / (2.0 * leg.x * leg.y), -1.0, 1.0))
+	var hip := acos(clampf((leg.x * leg.x + d * d - leg.y * leg.y) / (2.0 * leg.x * d), -1.0, 1.0))
+	return Vector2(rad_to_deg(atan2(foot.x, foot.y) + hip), rad_to_deg(knee) - 180.0)
+
+
+## Which reaction a hit gets: low = the knees buckle, a heavy or an overhead = folded over it, else the head snaps back.
+static func hurt_name(f: FighterSim) -> String:
+	if f.hurt_height == FT.Height.LOW:
+		return "hit_low"
+	return "hit_body" if f.hurt_heavy or f.hurt_height == FT.Height.OVERHEAD else "hit"
+
+
+## Into the reaction at once, back towards the guard at its end.
+static func _hurt_pose(f: FighterSim, rig_id: String) -> Dictionary:
+	var guard := named("guard", rig_id)
+	var p := blend(guard, named(hurt_name(f), rig_id), smooth(0.45 + f.state_timer / 6.0))
+	return blend(p, guard, 0.6 * smooth(1.0 - f.hitstun_frames / 8.0))
 
 
 static func _attack_pose(f: FighterSim, rig_id: String) -> Dictionary:

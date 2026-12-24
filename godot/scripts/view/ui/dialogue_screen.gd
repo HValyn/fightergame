@@ -1,6 +1,7 @@
 ## Story dialogue (Story, data/story/story.json): one line at a time in a text box, the hero's portrait on the
 ## left, whoever else speaks on the right; the speaker is lit, the other dimmed. Scene lines (stage directions) are
-## shown in italics with no speaker. Accept or a tap shows the whole line, then the next; back skips the rest.
+## shown in italics with no speaker. Accept or a tap shows the whole line, then the next; SKIP or back
+## skips the rest.
 class_name DialogueScreen
 extends UiScreen
 
@@ -36,6 +37,13 @@ func _init(sound_director: SoundDirector, hero_id: String, dialogue: Array, back
 func _ready() -> void:
 	if lines.is_empty():
 		_finish.call_deferred()
+		return
+	add_child(UiKit.skip_button(_skip))
+
+
+func _skip() -> void:
+	click("menu_back")
+	_finish()
 
 
 func _first_other(from: int) -> String:
@@ -90,8 +98,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
-		click("menu_back")
-		_finish()                       # back skips the scene, it never leaves the story
+		_skip()                         # back skips the scene, it never leaves the story
 
 
 func _gui_input(event: InputEvent) -> void:

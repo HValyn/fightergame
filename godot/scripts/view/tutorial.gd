@@ -1,129 +1,116 @@
-## The first-launch tutorial: six short steps in a training fight against a sparring partner. Each step is done
-## when the sim shows the player actually did it (read from sim state and FighterSim.events, view-side only).
-## The partner stands still, except in the BLOCK step, where `partner_input` walks it in and swings.
-## Steps: walk in, ATTACK combo, SPECIAL, SPECIAL + direction, block, SUPER. ~60 seconds for a new player.
+## The first fight (runs by itself on the first launch, and from HOW TO PLAY): a real one-round fight against an
+## easy partner, with a pointing hand (GuideHand) that shows the next thing to try. Nothing here blocks: every hint
+## goes away once it's done or after TRY_FRAMES, the partner comes to a player who doesn't move, and it always ends
+## in a win (the partner stops swinging when the player is low).
+## View-side: it reads the sim's state and FighterSim.events, and only returns the partner's input.
 class_name Tutorial
 extends RefCounted
 
-enum Step { WALK, ATTACK, SPECIAL, SPECIAL_DIR, BLOCK, SUPER, DONE }
+enum Hint { ATTACK, SPECIAL, BLOCK, SUPER, NONE }
 
-const COMBO_HITS := 3
-const BLOCKS_NEEDED := 3
-const WALK_CLOSE := 120.0              # centre-to-centre distance that counts as "walked over" (in jab range)
-const NICE_FRAMES := 50                # the "NICE!" pause between steps
-const PARTNER_SWING_EVERY := 55        # frames between the partner's punches in the BLOCK step
-const PARTNER_RANGE := 100.0           # the partner walks in until this close, inside its jab's reach
+const HITS_WANTED := 3                 # hits landed that count as "found ATTACK"
+const TRY_FRAMES := 480                # a hint nobody follows is dropped after 8 s on screen
+const PAUSE_FRAMES := 45               # nothing shown between two hints
+const REACH := 120.0                   # centre-to-centre: closer than this, ATTACK connects
+const PARTNER_RANGE := 100.0           # the partner walks up to here, inside its own jab's reach
+const PARTNER_WAITS := 180             # frames before it comes over by itself
+const PARTNER_SWING_EVERY := 80        # frames between its punches (from the BLOCK hint on)
+const PARTNER_STOPS := 0.45            # it leaves a player under this share of health alone
+const PARTNER_HEALTH := 1.5            # x its normal health, so there's time to try things
 
-var step: int = Step.WALK
-var touch := false                     # word the prompts for the on-screen controls
-var nice := 0                          # frames of "NICE!" left; the next step starts when it runs out
-var _count := 0
+var hint: int = Hint.ATTACK
+var too_far := false                   # the hand shows "walk over" first
+var toward := 1                        # which way the partner is (+1 = right)
+var shown := 0                         # frames the current hint has been up
+var pause := 0
+var _hits := 0
+var _done := {}                        # Hint -> true
+var _frames := 0
 var _swing_timer := 0
-var _super_started := false
 
 
-func _init(on_touch := false) -> void:
-	touch = on_touch
+## The match it runs in: one round, no clock, the player's super ready from the start.
+static func make_match(player: CharacterData, partner: CharacterData) -> MatchSim:
+	var m := MatchSim.new(player, partner)
+	m.timer_enabled = false
+	m.p1_score = FT.ROUNDS_TO_WIN - 1
+	m.f1.simple_controls = true
+	m.f1.super_meter = FT.MAX_SUPER_METER
+	m.f2.max_health = int(m.f2.max_health * PARTNER_HEALTH)
+	m.f2.health = m.f2.max_health
+	return m
 
 
-func finished() -> bool:
-	return step == Step.DONE and nice == 0
+## The hint to show now (NONE between hints and after the last).
+func current() -> int:
+	return Hint.NONE if pause > 0 else hint
 
 
-## Big line and small line for the banner.
-func prompt(sim: MatchSim) -> Array[String]:
-	var f := sim.f1
-	match step:
-		Step.WALK:
-			return ["Walk over to your sparring partner",
-				"Slide your thumb on the left side of the screen" if touch else "Hold → (arrow keys or stick)"]
-		Step.ATTACK:
-			return ["Press ATTACK. Keep pressing or hold it",
-				"Hit %d times in a row for a combo  (%d/%d)" % [COMBO_HITS, mini(_count, COMBO_HITS), COMBO_HITS]]
-		Step.SPECIAL:
-			return ["Press SPECIAL", "%s: your special move" % _special_name(f.character, "neutral")]
-		Step.SPECIAL_DIR:
-			return ["Hold a direction and press SPECIAL",
-				"→ or ↓ with SPECIAL gives a different move" + ("" if touch else "  (S key)")]
-		Step.BLOCK:
-			return ["Now they fight back! Hold AWAY from them to block",
-				"Blocked %d/%d  ·  ↓ + away blocks low attacks" % [mini(_count, BLOCKS_NEEDED), BLOCKS_NEEDED]]
-		Step.SUPER:
-			return ["Your super bar is full. Press SUPER!",
-				"The bar under your health fills as you fight" + ("" if touch else "  (D key)")]
-	return ["You're ready!", "That's all you need. The rest is practice."]
+func did(h: int) -> bool:
+	return _done.has(h)
 
 
-## Call after every sim.step(). Returns true when a step was just completed.
-func observe(sim: MatchSim) -> bool:
-	if nice > 0:
-		nice -= 1
-		if nice == 0 and step != Step.DONE:
-			_count = 0
+## Call after every sim.step() with the player's input. Returns true when they just did what the hand showed.
+func observe(sim: MatchSim, inp: InputFrame) -> bool:
+	if sim.phase != MatchSim.Phase.FIGHT:
+		pause = maxi(pause, 1)
 		return false
-	if step == Step.DONE:
-		return false
+	_frames += 1
 	var me := sim.f1
 	var partner := sim.f2
-	var done := false
-	match step:
-		Step.WALK:
-			done = absf(me.pos_x - partner.pos_x) < WALK_CLOSE
-		Step.ATTACK:
-			for e in partner.events:
-				if e["type"] == "hit":
-					_count = me.combo_count
-			done = _count >= COMBO_HITS
-		Step.SPECIAL:
-			done = _started_special(me, "neutral")
-		Step.SPECIAL_DIR:
-			done = _started_special(me, "forward") or _started_special(me, "down") or _started_special(me, "back")
-		Step.BLOCK:
-			for e in me.events:
-				if e["type"] == "block":
-					_count += 1
-			done = _count >= BLOCKS_NEEDED
-		Step.SUPER:
-			var a := me.current_attack
-			if a and a.move_type == FT.MoveType.SUPER:
-				_super_started = true
-			done = _super_started and not me.in_attack
-	if done:
-		step += 1
-		nice = NICE_FRAMES
-	return done
+	toward = 1 if partner.pos_x >= me.pos_x else -1
+	too_far = absf(me.pos_x - partner.pos_x) > REACH
+	# what the player has found, asked for or not
+	for e in partner.events:
+		if e["type"] == "hit":
+			_hits += 1
+	for e in me.events:
+		if e["type"] == "block" or e["type"] == "parry":
+			_done[Hint.BLOCK] = true
+	if _hits >= HITS_WANTED:
+		_done[Hint.ATTACK] = true
+	if inp.special and me.current_attack and me.current_attack.move_type == FT.MoveType.SPECIAL:   # (ATTACK combos end in one too)
+		_done[Hint.SPECIAL] = true
+	if me.current_attack and me.current_attack.move_type == FT.MoveType.SUPER:
+		_done[Hint.SUPER] = true
+	if pause > 0:
+		pause -= 1
+		return false
+	if hint == Hint.NONE:
+		return false
+	shown += 1
+	var ok := _done.has(hint)
+	if ok or shown >= TRY_FRAMES:
+		_next()
+	return ok
 
 
-## The partner's input: nothing, except in the BLOCK step (walk in, then a punch every PARTNER_SWING_EVERY frames).
+func _next() -> void:
+	while hint != Hint.NONE:
+		hint += 1
+		if not _done.has(hint):
+			break
+	shown = 0
+	pause = PAUSE_FRAMES
+
+
+## The partner stands still, comes over after a while, and swings slowly once it's time to learn blocking.
 func partner_input(sim: MatchSim) -> InputFrame:
 	var inp := InputFrame.new()
-	if step != Step.BLOCK or nice > 0:
-		return inp
+	if sim.phase != MatchSim.Phase.FIGHT or FT.stunned(sim.f2.state):
+		return inp            # (an attack press while reeling would be a JAWAB: not against a beginner)
 	var me := sim.f2
-	var toward_right := sim.f1.pos_x > me.pos_x
-	if absf(sim.f1.pos_x - me.pos_x) > PARTNER_RANGE:     # holding away walks back: follow (the wall stops them)
-		inp.right = toward_right
-		inp.left = not toward_right
+	var player := sim.f1
+	var fights_back := hint >= Hint.BLOCK
+	if absf(player.pos_x - me.pos_x) > PARTNER_RANGE:
+		if _frames > PARTNER_WAITS or fights_back:
+			inp.right = player.pos_x > me.pos_x
+			inp.left = not inp.right
+		return inp
+	if not fights_back or player.health < player.max_health * PARTNER_STOPS:
 		return inp
 	_swing_timer += 1
 	if _swing_timer >= PARTNER_SWING_EVERY:
 		_swing_timer = 0
 		inp.punch = true
 	return inp
-
-
-func _started_special(f: FighterSim, dir: String) -> bool:
-	var a := f.current_attack
-	if a == null or a.move_type != FT.MoveType.SPECIAL:
-		return false
-	for sp in f.character.specials:
-		if sp.attack.id == a.id:
-			return sp.simple_dir == dir
-	return false
-
-
-static func _special_name(c: CharacterData, dir: String) -> String:
-	for sp in c.specials:
-		if not sp.is_super and sp.simple_dir == dir:
-			return sp.name
-	return "Your special"
