@@ -166,8 +166,8 @@ walks in, mashes ATTACK, specials now and then, SUPER when ready, blocks a third
 skill, with the adaptive CPU off and on, and prints the human win rate. Target: easy levels lose to it, hard ones
 beat it. D4 target: a masher must not beat HARD (skill 2). Before D4 it won 73 %, because the CPU never
 turned its own hits into combos; now 53 % (coin flip; 83 % with the adaptive CPU, which eases off once it wins
-rounds). MEDIUM and below: the masher wins 90–100 %. 0.3.0 (24 matches, adaptive CPU off): 71 % against HARD, over the
-target; decide after the owner's play test.
+rounds). MEDIUM and below: the masher wins 90–100 %. 0.3.0 (16 matches a row, so +-12 points):
+63 % against HARD, 69 % with the adaptive CPU, MEDIUM 88 %; 79 % of basic attacks missed, as before.
 It also prints how many of the bot's basic attacks missed. `--step-in=N` tries another step-in distance (0 = off),
 `--step-always` steps even when the step can't reach (2026-12-15, 24 matches: off 96 % missed and HARD 50 %;
 always-step 34 % missed but HARD 63 %; the shipped "only if it reaches" 79 % missed, since the bot mashes from up to
