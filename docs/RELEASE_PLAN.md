@@ -102,9 +102,9 @@ bending meshes at the joints and mocap-based poses.
 ## Progress log (newest first; older entries in the archive)
 - 2026-12-24: **0.3.0, "everybody gets a turn"**, after the first real play test (people stuck in the tutorial; whoever
   started a combo finished the fight; moves felt repetitive; the camera zoomed out on jumps). Phase T above lists what
-  was built; rules in `docs/GAME_RULES.md`. A mashing robot against MEDIUM: longest beating 60 % -> 37 % of a health
+  was built; rules in `docs/GAME_RULES.md`. A mashing robot against MEDIUM: longest beating 60 % -> 38 % of a health
   bar, the fight changes hands 9 times a round instead of 5, 8 different moves instead of 6. Rounds are still short
-  for a masher (about 14 s). The new combos moved the balance (Mahnaz 72 %, Sana 38 %); retuned to 44-58 % (TESTING.md).
+  for a masher (about 13 s), who now also beats HARD in 17 of 24 matches. The new combos moved the balance (Mahnaz 72 %, Sana 38 %); retuned to 44-58 % (TESTING.md).
   **Next:** the owner plays it on the phone and says what to keep.
 - 2026-12-18: Docs made lean: CLAUDE.md rewritten short; game rules, art and audio notes moved to
   `docs/GAME_RULES.md` and `docs/ART.md`; finished phases and the old log archived; machine-specific notes moved to
