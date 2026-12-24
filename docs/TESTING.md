@@ -1,6 +1,7 @@
 # Testing
 
 What runs, where, and what it found. Godot not on PATH? `GODOT=/path/to/godot scripts/run_godot_tests.sh`.
+Everything at once, three processes in parallel (about 3 minutes): `scripts/run_tests_parallel.sh`.
 
 ## What runs on every push / pull request (GitHub Actions, `.github/workflows/tests.yml`)
 

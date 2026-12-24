@@ -54,6 +54,7 @@ func _draw_bars(sim: MatchSim) -> void:
 			f.character.color("accent", Color.CYAN), side == 1)
 		var align := HORIZONTAL_ALIGNMENT_LEFT if side == 0 else HORIZONTAL_ALIGNMENT_RIGHT
 		_text(f.character.display_name.to_upper(), Vector2(x, 24), 18, Color.WHITE, align, bar_w, 4)
+		_jawab_badge(f, Vector2(x + 318.0 if side == 0 else x + bar_w - 318.0, 80.0))
 		# round pips
 		var score := sim.p1_score if side == 0 else sim.p2_score
 		for i in FT.ROUNDS_TO_WIN if view.tutorial == null else 0:
@@ -73,6 +74,22 @@ func _draw_bars(sim: MatchSim) -> void:
 		return
 	_text(str(sim.time_left()), Vector2(0, 62), 38, Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, -1, 0, "display")
 	_text("ROUND %d" % sim.current_round, Vector2(0, 92), 14, UiKit.GOLD, HORIZONTAL_ALIGNMENT_CENTER, -1, 3)
+
+
+## JAWAB (FighterSim): the badge fills with the health lost and shines when a beating can be answered.
+func _jawab_badge(f: FighterSim, c: Vector2) -> void:
+	if f.jawab <= 0.0:
+		return
+	var col := f.character.color("accent", Color.CYAN).lightened(0.2)
+	var ready := f.jawab_ready()
+	var pulse := 0.5 + 0.5 * sin(view.tick * 0.25)
+	if ready:
+		draw_circle(c, 17.0 + 5.0 * pulse, Color(col, 0.35))
+	draw_circle(c, 13.0, Color(0, 0, 0, 0.7))
+	draw_arc(c, 10.0, -PI / 2.0, -PI / 2.0 + TAU * f.jawab, 28, col if not ready else Color.WHITE, 5.0)
+	if ready:
+		draw_colored_polygon(PackedVector2Array([c + Vector2(2, -9), c + Vector2(-5, 1), c + Vector2(-1, 1),
+			c + Vector2(-2, 9), c + Vector2(5, -1), c + Vector2(1, -1)]), UiKit.GOLD)      # a lightning bolt
 
 
 func _draw_round_calls(sim: MatchSim) -> void:

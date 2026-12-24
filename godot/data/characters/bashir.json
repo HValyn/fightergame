@@ -7,7 +7,7 @@
  "stats": {
   "max_health": 125,
   "walk_speed": 3.9,
-  "jump_force": -16.5,
+  "jump_force": -13.6,
   "gravity": 0.8,
   "forward_dash_speed": 9.0,
   "back_dash_speed": 8.0,
@@ -280,6 +280,9 @@
   "bashir_lk_low",
   "bashir_hp_straight"
  ],
+ "auto_combo_2": ["bashir_lk_straight", "bashir_lp_high", "bashir_kushti_charge"],
+ "auto_combo_low_2": ["bashir_lk_low", "bashir_lp_low", "bashir_hk_low"],
+ "dash_attack": "bashir_hp_high",
  "specials": [
   {
    "name": "Dhobi Pachhar",

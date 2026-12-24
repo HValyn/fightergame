@@ -41,6 +41,10 @@
    "text": "KHEL KHATAM!",
    "means": "game over"
   },
+  "jawab": {
+   "text": "JAWAB!",
+   "means": "the answer (broke out of a beating and hit back)"
+  },
   "parry": {
    "text": "PALAT WAAR!",
    "means": "counter-strike (the blow turned back on them)"

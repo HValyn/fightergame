@@ -259,7 +259,7 @@ func _draw_fighter(side: int) -> void:
 	UiKit.text(self, c.subtitle, Vector2(cx - 260, feet_y + 82), 20, Color(1, 1, 1, 0.8),
 		HORIZONTAL_ALIGNMENT_CENTER, 520, 4)
 	var tag := ("P2" if mode == "2 PLAYERS" else "PARTNER") if side == 1 else ("P1" if mode == "2 PLAYERS" else "YOU")
-	UiKit.text(self, tag, Vector2(cx - 260, 110), 24, P2_COLOR if side == 1 else UiKit.GOLD,
+	UiKit.text(self, tag, Vector2(cx - 260, 92), 24, P2_COLOR if side == 1 else UiKit.GOLD,
 		HORIZONTAL_ALIGNMENT_CENTER, 520, 5)
 
 

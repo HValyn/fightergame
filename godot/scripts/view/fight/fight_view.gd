@@ -19,13 +19,18 @@ const STAGE_WASH := Color(0.06, 0.05, 0.10, 0.22)
 ## Hit spark size, lifetime and screen shake per tier (SoundDirector.hit_tier): light, medium, heavy.
 const HIT_FX := [{"size": 26.0, "life": 9, "shake": 3.0}, {"size": 36.0, "life": 11, "shake": 6.0},
 	{"size": 54.0, "life": 15, "shake": 10.0}]
-# Camera (2026-12-18, closer, after a friend's "v4 fighter feel" APK: the art reads better big; was 2.2/360/115/70/235)
-const CAM_MAX_ZOOM := 3.0            # close fighters fill ~60 % of the screen height (the rigs are ~120 world px tall)
-const CAM_SIDE_ROOM := 220.0         # world width kept around the two fighters
-const CAM_HUD_ROOM := 95.0           # screen height kept free for the HUD above the highest fighter
-const CAM_GROUND_ROOM := 48.0        # screen height of floor below the ground line (feet and shadow clear the hint)
-const FIGHTER_TOP := 185.0           # how far a drawn fighter reaches above its feet (rigs are taller than hurtboxes)
+# Camera (2026-12-24): one size for the whole fight. It slides with the fighters, sideways and a little up with a
+# jump, and never zooms out; only a KO or a super punches in. The sim keeps the two within MatchSim.MAX_GAP and
+# under FT.CEILING so that they always fit.
+const CAM_ZOOM := 2.65               # a fighter fills nearly half the screen height, and the highest jump still fits
+const CAM_ZOOM_SHARED := 2.4         # two people on one phone: the fight sits above their controls (strip)
+const CAM_SIDE_ROOM := 130.0         # world width around the two at MAX_GAP; a narrow screen zooms less to keep it
+const CAM_GROUND_ROOM := 48.0        # screen height of floor below the ground line
+const CAM_GROUND_ROOM_MIN := 8.0     # ... and at the top of a jump, when the camera has slid up
+const CAM_HEAD_ROOM := 26.0          # screen height kept above the highest head
+const HEAD_HEIGHT := 113.0           # world height of a fighter's head above the feet
 const CAM_EASE := 0.12
+const CAM_EASE_UP := 0.25            # a jump is quicker than a walk
 
 var sim: MatchSim
 var stage: StageArt = null
@@ -33,6 +38,8 @@ var running := false                 # false while paused or before begin()
 var tick := 0
 var sound: SoundDirector
 var touch: TouchControls
+var touch2: TouchControls              # player 2's, on a shared phone
+var strip := 0.0                       # px at the bottom of the screen taken by the shared phone's controls
 var hype := Hype.new()               # praise words, taunt bubbles, super banner (data/hype.json)
 var adv_meter := AdvantageMeter.new()
 var debug_overlay := false
@@ -66,9 +73,10 @@ class WorldView extends Node2D:
 		view._draw_world()
 
 
-func _init(sound_director: SoundDirector, touch_controls: TouchControls) -> void:
+func _init(sound_director: SoundDirector, touch_controls: TouchControls, touch_controls_2: TouchControls) -> void:
 	sound = sound_director
 	touch = touch_controls
+	touch2 = touch_controls_2
 	world = WorldView.new()
 	world.view = self
 	add_child(world)
@@ -81,6 +89,7 @@ func _init(sound_director: SoundDirector, touch_controls: TouchControls) -> void
 ## Starts showing and stepping `m` on `stage_art` (null = the procedural arena).
 func begin(m: MatchSim, stage_art: StageArt) -> void:
 	sim = m
+	tutorial = null
 	stage = stage_art
 	sparks.clear()
 	ghosts.clear()
@@ -126,14 +135,16 @@ func _physics_process(_delta: float) -> void:
 
 
 func _step() -> void:
+	touch2.pause_pressed = false
 	if touch.pause_pressed:
 		touch.pause_pressed = false
 		pause_requested.emit()
 		return
 	touch.super_ready = super_ready(sim.f1)
+	touch2.super_ready = super_ready(sim.f2)
 	hype.tick()
 	var i1 := GameInput.read(1, touch)
-	var i2 := InputFrame.new() if p2_idle else GameInput.read(2)
+	var i2 := InputFrame.new() if p2_idle else GameInput.read(2, touch2)
 	if tutorial:
 		i2 = tutorial.partner_input(sim)
 	# KO slow motion: for the first frames after a knockout the sim only steps every third physics frame
@@ -178,46 +189,48 @@ func _step() -> void:
 			match_over.emit()
 
 
-## Centres the 1200x700 design on the screen and moves the camera: it follows the two fighters and zooms in
-## (up to CAM_MAX_ZOOM) when they're close, backs off when they're far apart or high up, never shows past
-## the stage, and punches in on a knockout or a super. View only: the sim never sees any of this.
+## The one zoom of the fight: CAM_ZOOM, or less on a screen too narrow to show both fighters at MAX_GAP.
+static func fight_zoom(vs: Vector2) -> float:
+	var zmin := maxf(vs.x / FT.SCREEN_W, vs.y / FT.SCREEN_H)     # the stage always fills the screen
+	return maxf(minf(CAM_ZOOM, vs.x / (MatchSim.MAX_GAP + CAM_SIDE_ROOM)), zmin)
+
+
+## Centres the 1200x700 design on the screen and slides the camera along with the fight (constants above). View
+## only: the sim never sees any of this.
 func _update_camera(snap := false) -> void:
 	var vs := get_viewport_rect().size
 	position = ((vs - Vector2(FT.SCREEN_W, FT.SCREEN_H)) / 2.0).floor()
 	if sim == null:
 		return
-	var zmin := maxf(vs.x / FT.SCREEN_W, vs.y / FT.SCREEN_H)     # the stage always fills the screen
 	var a := sim.f1
 	var b := sim.f2
 	var focus := (a.pos_x + b.pos_x) / 2.0
-	var gap := absf(a.pos_x - b.pos_x)
-	var top := minf(a.pos_y, b.pos_y) - FIGHTER_TOP
-	var ground_screen := vs.y - CAM_GROUND_ROOM
-	var z := minf(vs.x / (gap + CAM_SIDE_ROOM), maxf(CAM_MAX_ZOOM, zmin))
-	z = minf(z, (ground_screen - CAM_HUD_ROOM) / maxf(FT.GROUND_Y - top, 1.0))
+	var z := fight_zoom(vs)
+	if strip > 0.0:
+		z = minf(z, CAM_ZOOM_SHARED)
+	var floor_y := vs.y - strip              # the ground line stays above the shared controls
 	# punch in: the KO (on the loser) and a super's start (on the attacker)
 	if sim.phase == MatchSim.Phase.OUTRO and sim.round_end_reason == "ko" \
 			and sim.phase_timer > FT.ROUND_OUTRO_FRAMES - KO_SLOWMO_FRAMES - 20 and sim.round_winner > 0:
 		var loser := sim.f2 if sim.round_winner == 1 else sim.f1
 		focus = lerpf(focus, loser.pos_x, 0.6)
-		z *= 1.25
+		z *= 1.2
 	else:
 		for f in sim.fighters():
 			if f.in_attack and f.current_attack and f.current_attack.move_type == FT.MoveType.SUPER \
 					and f.state == FT.State.ATTACK_STARTUP:
-				focus = lerpf(focus, f.pos_x, 0.5)
-				z *= 1.15
-	z = clampf(z, zmin, maxf(CAM_MAX_ZOOM * 1.25, zmin))
+				focus = lerpf(focus, f.pos_x, 0.35)
+				z *= 1.08
 	var k := 1.0 if snap else CAM_EASE
 	cam_zoom = lerpf(cam_zoom, z, k)
 	var view := vs / cam_zoom
-	var want := Vector2(focus - view.x / 2.0,
-		minf(FT.GROUND_Y - ground_screen / cam_zoom, top - CAM_HUD_ROOM / cam_zoom))
-	cam_pos = cam_pos.lerp(want, k)
-	# the feet stay on screen while the zoom eases in (the eased y lags the eased zoom; it cut feet off)
-	cam_pos.y = maxf(cam_pos.y, FT.GROUND_Y - ground_screen / cam_zoom)
-	cam_pos.x = clampf(cam_pos.x, 0.0, FT.SCREEN_W - view.x)
-	cam_pos.y = clampf(cam_pos.y, 0.0, FT.SCREEN_H - view.y)
+	# the ground line rests CAM_GROUND_ROOM above the bottom edge; a jump slides the camera up until the head fits
+	var rest_y := FT.GROUND_Y - (floor_y - CAM_GROUND_ROOM) / cam_zoom
+	var top_y := FT.GROUND_Y - (floor_y - CAM_GROUND_ROOM_MIN) / cam_zoom
+	var head := minf(a.pos_y, b.pos_y) - HEAD_HEIGHT
+	var want_y := clampf(head - CAM_HEAD_ROOM / cam_zoom, top_y, rest_y)
+	cam_pos.x = clampf(lerpf(cam_pos.x, focus - view.x / 2.0, k), 0.0, FT.SCREEN_W - view.x)
+	cam_pos.y = clampf(lerpf(cam_pos.y, want_y, 1.0 if snap else CAM_EASE_UP), 0.0, FT.SCREEN_H - view.y)
 	world.transform = Transform2D(0.0, Vector2(cam_zoom, cam_zoom), 0.0, -cam_pos * cam_zoom - position)
 
 
@@ -339,6 +352,15 @@ func _spawn_effect(e: Dictionary, victim: FighterSim) -> void:
 				"dir": -_away_from_attacker(victim)})
 			shake = maxf(shake, 5.0)
 			flash = maxf(flash, 0.25)
+		"jawab":
+			# broke out of a beating: a big flash of the fighter's colour
+			var c := victim.character.color("accent", Color.WHITE).lightened(0.2)
+			for ring: Array in [[60.0, 14], [120.0, 20], [190.0, 26]]:
+				sparks.append({"pos": pos, "t": 0, "life": ring[1], "color": c, "size": ring[0], "kind": "ring"})
+			sparks.append({"pos": pos, "t": 0, "life": 18, "color": Color.WHITE, "size": 80.0, "kind": "burst",
+				"dir": -_away_from_attacker(victim)})
+			shake = maxf(shake, 9.0)
+			flash = maxf(flash, 0.35)
 		"armor":
 			sparks.append({"pos": pos, "t": 0, "life": 12, "color": victim.character.color("accent"),
 				"size": 40.0, "kind": "ring"})

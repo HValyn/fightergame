@@ -19,7 +19,7 @@ func _init(c: CharacterData) -> void:
 static func _key(button: String, height: int, heavy: bool) -> String:
 	return "%s|%d|%s" % [button, height, heavy]
 
-## ctx: {facing_right, grounded, meter, projectile_active, simple, current (move id or "")}
+## ctx: {facing_right, grounded, meter, projectile_active, simple, current (move id or ""), route, dashing}
 func resolve(inp: InputFrame, motion: MotionDetector, ctx: Dictionary) -> AttackData:
 	if not inp.has_attack():
 		return null
@@ -62,7 +62,8 @@ func resolve(inp: InputFrame, motion: MotionDetector, ctx: Dictionary) -> Attack
 	return null
 
 ## Simple controls (the player's scheme): SUPER = the super, SPECIAL + stick direction = a special (no motions),
-## ATTACK = the next step of the auto combo (down + ATTACK: the low combo). In the air ATTACK is a jump attack.
+## ATTACK = the next step of the auto combo (down + ATTACK: the low combo). In the air ATTACK is a jump attack,
+## during a forward dash the dash attack.
 ## Priority when several are pressed on one frame: SUPER, SPECIAL, ATTACK.
 func resolve_simple(inp: InputFrame, ctx: Dictionary) -> AttackData:
 	var meter: int = ctx.get("meter", 0)
@@ -81,10 +82,16 @@ func resolve_simple(inp: InputFrame, ctx: Dictionary) -> AttackData:
 	if not grounded:
 		var air := _lookup("kick", FT.Height.MID, true)
 		return air if air else _lookup("punch", FT.Height.MID, false)
-	var combo: Array[String] = character.auto_combo_low if inp.down else character.auto_combo
+	if ctx.get("dashing", false) and character.dash_attack != "":
+		return character.find_attack(character.dash_attack)
+	var route: int = ctx.get("route", 0)
+	var current: String = ctx.get("current", "")
+	var combo := character.combo_route(inp.down, route)
+	if current != "" and combo.find(current) < 0:
+		combo = character.combo_route(inp.down, route + 1)     # the stick moved mid-combo: the other route may go on
 	if combo.is_empty():
 		return null
-	var i := combo.find(ctx.get("current", ""))
+	var i := combo.find(current)
 	var nxt: AttackData = character.find_attack(combo[i + 1] if i >= 0 and i + 1 < combo.size() else combo[0])
 	if nxt and nxt.is_projectile() and projectile_active:
 		return null

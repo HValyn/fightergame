@@ -7,15 +7,17 @@ extends RefCounted
 const SCREEN_W := 1200
 const SCREEN_H := 700
 const GROUND_Y := 550.0
+## Nobody's feet go higher than this above the ground (jumps, double jumps, launches): the fight fits one camera size.
+const CEILING := 140.0
 const FPS := 60
 
 const INPUT_HISTORY := 15
 const INPUT_BUFFER_FRAMES := 10        # an early press is remembered this long
 const COMBO_DECAY_WINDOW := 40
-const COMBO_SCALING_STEP := 0.08
+const COMBO_SCALING_STEP := 0.25     # every further hit of a combo does this much less: rounds stay longer
 const MIN_COMBO_SCALING := 0.3
 const MAX_SUPER_METER := 100
-const ROUND_TIME_SECONDS := 99
+const ROUND_TIME_SECONDS := 60
 const ROUNDS_TO_WIN := 2
 const ROUND_INTRO_FRAMES := 60
 const ROUND_OUTRO_FRAMES := 120

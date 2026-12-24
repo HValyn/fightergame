@@ -97,8 +97,8 @@ func _next() -> void:
 ## The partner stands still, comes over after a while, and swings slowly once it's time to learn blocking.
 func partner_input(sim: MatchSim) -> InputFrame:
 	var inp := InputFrame.new()
-	if sim.phase != MatchSim.Phase.FIGHT:
-		return inp
+	if sim.phase != MatchSim.Phase.FIGHT or FT.stunned(sim.f2.state):
+		return inp            # (an attack press while reeling would be a JAWAB: not against a beginner)
 	var me := sim.f2
 	var player := sim.f1
 	var fights_back := hint >= Hint.BLOCK

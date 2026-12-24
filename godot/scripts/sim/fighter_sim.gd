@@ -10,9 +10,15 @@ const LUNGE_SPEED := 8.0
 ## Step-in (players only, `simple_controls`): a basic attack (a normal started from neutral, on the ground) that would
 ## fall short by at most STEP_IN_MAX px slides forward during its startup to close the gap, unless the opponent is reeling
 ## (stepping after the knockback made jab infinites). Casual players attack from too far: a masher missed 96 % of its
-## basic attacks before this, 34 % after. Combos (cancels) never step: they connect already. The CPU spaces its attacks
-## itself; giving it step-in too reshuffled the whole balance table (it helps short-range fighters most).
+## basic attacks before this, 34 % after. The CPU spaces its attacks itself; giving it step-in too reshuffled the whole
+## balance table (it helps short-range fighters most).
 const STEP_IN_MAX := 30.0
+## The later hits of an ATTACK combo follow the reeling opponent (px at most, px per frame at least): without it the second hit
+## missed whenever the first one landed from a bit further away. Safe, since APART_HITS ends every combo.
+## A dash attack keeps running the same way.
+const FOLLOW_MAX := 90.0
+const FOLLOW_SPEED := 9.0
+const DASH_FOLLOW_MAX := 110.0
 ## Tools only (casual_check --step-in=N measures other values; 0 turns it off). Never changed by the game.
 static var step_in_max := STEP_IN_MAX
 static var step_in_only_reaching := true
@@ -34,6 +40,24 @@ const AIRBORNE_HOP_VX := 4.0
 const CORNER_RANGE := 40.0            # defender this close to the wall counts as cornered
 const CORNER_PUSHBACK := 1.5          # x the move's knockback_x, initial attacker speed
 const PUSHBACK_DECAY := 0.85
+## Everybody gets a turn (2026-12-24). Three rules against one long beating:
+## JAWAB ("answer"): every JAWAB_HEALTH share of health lost fills it; then any attack press while reeling breaks out
+## and knocks the attacker down and away for JAWAB_DAMAGE of their health (never the KO). Mashing finds it.
+const JAWAB_HEALTH := 0.25
+const JAWAB_DAMAGE := 0.06
+const JAWAB_REACH := 260.0            # centre to centre: a further attacker (a projectile) isn't thrown
+const JAWAB_FREEZE := 6
+const JAWAB_STUN := 22
+const JAWAB_KNOCKBACK := Vector2(11.0, -5.0)
+## Getting up: no hit lands on a fighter lying on the ground, nor for SAFE_FRAMES after (over once they attack).
+const SAFE_FRAMES := 30
+const FLOOR_FRAMES := 3               # frames into a knockdown before the ground protects
+## Knocked apart: the APART_HITS-th hit of a combo sends the victim flying, so both walk in again.
+const APART_HITS := 3
+const APART_KNOCKBACK := Vector2(13.0, -7.0)
+const APART_STUN := 26
+## The pushbox is this share of the body's height, so the low jumps (FT.CEILING) still go over everybody.
+const PUSHBOX_HEIGHT := 0.75
 
 var character: CharacterData
 var player_id := 1
@@ -65,21 +89,31 @@ var armor_hits_remaining := 0
 var projectile_spawned := false
 var projectile_active := false        # set by MatchSim: do I own a live projectile?
 var pending_projectile: AttackData = null   # MatchSim collects this after update()
+var attack_route := 0                 # which ATTACK combo is running (CharacterData.combo_route) ...
+var next_route := 0                   # ... and which one the next combo from neutral takes
+var opponent_gap := 0.0               # px between my centre and the edge of the opponent's body, this frame
 var chain_used: Array[String] = []    # moves used in the current chain: a chain can't reuse one
 var step_in_left := 0.0               # px of step-in still to travel (see STEP_IN_MAX)
 var step_in_speed := 0.0
+var follow_left := 0.0                # px this attack may still follow the opponent (see FOLLOW_MAX)
 
 # stun
 var hitstop_frames := 0
 var hitstun_frames := 0
 var blockstun_frames := 0
 var hitstun_direction := 0
+var hurt_height: int = FT.Height.MID   # what the last hit on me was (the view picks the reaction)
+var hurt_heavy := false
 var knockdown_timer := 0
 
 # guard. block_direction = SCREEN direction held away (-1 left, +1 right, 0 none)
 var is_blocking := false
 var block_direction := 0
 var block_crouching := false
+
+# comeback (JAWAB, safe get-up)
+var jawab := 0.0                      # 0..1, ready at 1
+var safe_frames := 0
 
 # combo / feedback
 var combo_count := 0
@@ -170,7 +204,12 @@ func update(opponent: FighterSim, frame: int, inp: InputFrame) -> void:
 		combo_count = 0
 		combo_damage = 0
 
+	opponent_gap = absf(opponent.pos_x - pos_x) - (opponent.character.width / 2.0 - 5.0)
 	input.push(inp, facing)
+	if safe_frames > 0: safe_frames -= 1
+	if jawab_ready() and FT.stunned(state) and health > 0 and hitstop_frames <= JAWAB_FREEZE and inp.has_attack():
+		_answer(opponent)
+		return
 
 	# Hitstop freeze: no state, no physics (knockback applies after the freeze)
 	if hitstop_frames > 0:
@@ -187,6 +226,43 @@ func update(opponent: FighterSim, frame: int, inp: InputFrame) -> void:
 	shake_x *= 0.88
 
 
+func jawab_ready() -> bool:
+	return jawab >= 1.0
+
+
+## JAWAB: out of the combo, the attacker down and away.
+func _answer(o: FighterSim) -> void:
+	jawab = 0.0
+	input.consume_buffered()
+	hitstop_frames = JAWAB_FREEZE
+	hitstun_frames = 0
+	knockdown_timer = 0
+	vel_x = 0.0
+	_set_state(FT.State.IDLE if is_grounded else FT.State.JUMP)
+	safe_frames = SAFE_FRAMES
+	events.append({"type": "jawab", "x": pos_x, "y": pos_y - current_height * 0.6})
+	if absf(o.pos_x - pos_x) > JAWAB_REACH or o.health <= 0:
+		return
+	var dir := 1 if o.pos_x >= pos_x else -1
+	facing = dir
+	var damage := mini(maxi(1, int(o.max_health * JAWAB_DAMAGE)), o.health - 1)
+	o.current_attack = null
+	o.active_hitbox = null
+	o.can_cancel_attack = false
+	o.is_blocking = false
+	o.block_direction = 0
+	o.pushback_vel = 0.0
+	o.hitstop_frames = JAWAB_FREEZE
+	o.hitstun_frames = JAWAB_STUN
+	o.hitstun_direction = dir
+	o.vel_x = JAWAB_KNOCKBACK.x * dir
+	o.vel_y = JAWAB_KNOCKBACK.y
+	o._set_state(FT.State.KNOCKDOWN)
+	o.health -= damage
+	o.hit_flash = 6
+	o.events.append({"type": "hit", "x": o.pos_x, "y": o.pos_y - o.current_height * 0.6, "damage": damage, "heavy": true})
+
+
 func _update_state(inp: InputFrame, opponent: FighterSim, frame: int) -> void:
 	match state:
 		FT.State.HITSTUN:
@@ -195,6 +271,8 @@ func _update_state(inp: InputFrame, opponent: FighterSim, frame: int) -> void:
 			_update_blockstun(inp)
 		FT.State.KNOCKDOWN:
 			_update_knockdown()
+		FT.State.DASH_FORWARD when _dash_attack(inp):
+			pass
 		FT.State.DASH_FORWARD, FT.State.DASH_BACKWARD:
 			_update_dash()
 		_:
@@ -352,15 +430,44 @@ func resolve_attack(inp: InputFrame) -> AttackData:
 		"facing_right": facing_right, "grounded": is_grounded,
 		"meter": super_meter, "projectile_active": projectile_active,
 		"simple": simple_controls, "current": current_attack.id if current_attack else "",
+		"route": attack_route if in_attack else next_route, "dashing": state == FT.State.DASH_FORWARD,
 	})
 
 
 func _resolve_and_start(inp: InputFrame) -> bool:
 	var a := resolve_attack(inp)
-	if a:
-		start_attack(a)
-		return true
-	return false
+	if a == null:
+		return false
+	if simple_controls and is_grounded and inp.punch and a.id == character.combo_route(inp.down, next_route)[0]:
+		# The two ATTACK combos take turns, but from further away the one that reaches goes first.
+		var other := character.find_attack(character.combo_route(inp.down, next_route + 1)[0])
+		attack_route = next_route
+		if _falls_short(a) > step_in_max and _falls_short(other) <= step_in_max:
+			attack_route = 1 - next_route
+			a = other
+		next_route = 1 - attack_route
+	start_attack(a)
+	return true
+
+
+## How far (px) `a` has to travel to land inside the opponent's body (0 or less: it reaches from here).
+func _falls_short(a: AttackData) -> float:
+	return opponent_gap - (character.width / 2.0 - 5.0 + a.hitbox_x + a.hitbox_w) + STEP_IN_MARGIN
+
+
+## Simple controls: ATTACK during a forward dash = the fighter's dash attack, with some of the dash's speed.
+func _dash_attack(inp: InputFrame) -> bool:
+	if not simple_controls or character.dash_attack == "" or not is_grounded:
+		return false
+	if not (inp.punch and input.fresh_press(inp)):
+		return false
+	var a := resolve_attack(inp)
+	if a == null or a.id != character.dash_attack:
+		return false
+	start_attack(a)
+	follow_left = DASH_FOLLOW_MAX
+	dash_timer = 0
+	return true
 
 
 func start_attack(a: AttackData, from_cancel := false) -> void:
@@ -370,6 +477,7 @@ func start_attack(a: AttackData, from_cancel := false) -> void:
 		chain_used = [a.id]
 	current_attack = a
 	attack_frame = 0
+	safe_frames = 0
 	_set_state(FT.State.ATTACK_STARTUP)
 	has_hit_opponent = false
 	attack_was_blocked = false
@@ -378,6 +486,7 @@ func start_attack(a: AttackData, from_cancel := false) -> void:
 	armor_hits_remaining = character.armor_hits if a.has("armor") else 0
 	step_in_left = 0.0
 	step_in_speed = 0.0
+	follow_left = 0.0
 	attack_started_airborne = not is_grounded
 	if is_grounded:
 		vel_x = 0.0          # keep air momentum for jump-ins
@@ -410,8 +519,11 @@ func _update_attack(opponent: FighterSim, _frame: int) -> void:
 	var startup_end := a.startup
 	var active_end := startup_end + a.active
 	var recovery_end := active_end + a.recovery
-	if attack_frame == 1 and chain_used.size() == 1:
-		_plan_step_in(opponent)
+	if attack_frame == 1:
+		if chain_used.size() == 1:
+			_plan_step_in(opponent)
+		elif simple_controls and _can_follow(a):
+			follow_left = FOLLOW_MAX
 
 	if attack_frame < startup_end:
 		state = FT.State.ATTACK_STARTUP
@@ -433,6 +545,13 @@ func _update_attack(opponent: FighterSim, _frame: int) -> void:
 		# a charging move travels through startup and active, and stops once it connects (or is blocked)
 		var moving := state != FT.State.ATTACK_RECOVERY and not has_hit_opponent and not attack_was_blocked
 		vel_x = LUNGE_SPEED * facing if moving else 0.0
+	elif follow_left > 0.0:
+		var on := state != FT.State.ATTACK_RECOVERY and not has_hit_opponent and not attack_was_blocked
+		var short := _falls_short(a)
+		var speed := maxf(FOLLOW_SPEED, short / maxf(1.0, a.startup - attack_frame + 1))      # there when it strikes
+		var step := clampf(short, 0.0, minf(speed, follow_left)) if on else 0.0
+		follow_left = follow_left - step if on else 0.0
+		vel_x = step * facing
 	elif step_in_speed > 0.0:
 		if step_in_left <= 0.0 or state == FT.State.ATTACK_RECOVERY or has_hit_opponent or attack_was_blocked:
 			step_in_left = 0.0
@@ -476,20 +595,24 @@ func _plan_step_in(opponent: FighterSim) -> void:
 	# Never chase a reeling opponent: stepping after the knockback would turn a plus-on-hit jab into an infinite.
 	if FT.stunned(opponent.state) or opponent.state == FT.State.BLOCKSTUN:
 		return
-	var reach := character.width / 2.0 - 5.0 + a.hitbox_x + a.hitbox_w
-	var body := opponent.character.width / 2.0 - 5.0
-	var gap := absf(opponent.pos_x - pos_x) - reach - body
+	var gap := _falls_short(a)
 	# Only a step that reaches: out of range, the attack stays put (mashing from afar must not walk you in).
-	if gap <= -STEP_IN_MARGIN or step_in_max <= 0.0 or (step_in_only_reaching and gap + STEP_IN_MARGIN > step_in_max):
+	if gap <= 0.0 or step_in_max <= 0.0 or (step_in_only_reaching and gap > step_in_max):
 		return
-	step_in_left = minf(gap + STEP_IN_MARGIN, step_in_max)
+	step_in_left = minf(gap, step_in_max)
 	step_in_speed = step_in_left / maxf(1.0, a.startup - 1)
+
+
+func _can_follow(a: AttackData) -> bool:
+	return not (attack_started_airborne or a.is_projectile() or a.has("lunge") or a.has("airborne") or a.teleport_behind
+		or a.move_type == FT.MoveType.SUPER)
 
 
 func _end_attack() -> void:
 	_set_state(FT.State.IDLE)
 	step_in_left = 0.0
 	step_in_speed = 0.0
+	follow_left = 0.0
 	current_attack = null
 	attack_frame = 0
 	active_hitbox = null
@@ -543,6 +666,8 @@ func _after_contact(opponent: FighterSim, a: AttackData, r: Dictionary) -> void:
 			combo_count += 1
 			combo_damage += int(r["damage"])
 			last_hit_frame = input.frame
+			if combo_count >= APART_HITS and not a.is_throw():
+				opponent._knock_apart(1 if opponent.pos_x >= pos_x else -1)
 			add_meter(5 + int(r["damage"]) / 4)
 			opponent.add_meter(4)               # taking hits builds meter too: a comeback tool
 		FT.HitResult.BLOCK:
@@ -556,6 +681,14 @@ func _after_contact(opponent: FighterSim, a: AttackData, r: Dictionary) -> void:
 			last_frame_advantage = 0
 			add_meter(2)
 	frame_adv_timer = 60
+
+
+## The last hit of a combo on me: down and away.
+func _knock_apart(dir: int) -> void:
+	vel_x = maxf(absf(vel_x), APART_KNOCKBACK.x) * dir
+	vel_y = minf(vel_y, APART_KNOCKBACK.y)
+	hitstun_frames = maxi(hitstun_frames, APART_STUN)
+	_set_state(FT.State.KNOCKDOWN)
 
 
 func _corner_pushback(opponent: FighterSim, a: AttackData) -> void:
@@ -584,8 +717,10 @@ func add_meter(n: int) -> void:
 # ---------------------------------------------------------------------------
 # defender side
 # ---------------------------------------------------------------------------
-## Is this fighter immune to `a` right now (invincibility / low profile / high over crouch)?
+## Is this fighter immune to `a` right now (getting up / invincibility / low profile / high over crouch)?
 func evades(a: AttackData) -> bool:
+	if safe_frames > 0 or (state == FT.State.KNOCKDOWN and is_grounded and vel_y >= 0.0 and state_timer > FLOOR_FRAMES):
+		return true
 	if a.height == FT.Height.HIGH and is_crouching:
 		return true
 	if state == FT.State.DASH_BACKWARD and \
@@ -664,6 +799,7 @@ func receive_attack(a: AttackData, source_x: float, source_facing: int, scaling:
 	is_blocking = false
 	block_direction = 0
 	health = maxi(0, health - damage)
+	jawab = minf(1.0, jawab + damage / float(max_health) / JAWAB_HEALTH)
 	hitstun_frames = a.hitstun
 	hitstun_direction = dir_from_source
 	hitstop_frames = a.hitstop
@@ -677,6 +813,8 @@ func receive_attack(a: AttackData, source_x: float, source_facing: int, scaling:
 	current_attack = null
 	active_hitbox = null
 	shake_x = a.knockback_x * 0.5
+	hurt_height = a.height
+	hurt_heavy = a.heavy or a.is_special()
 	hit_flash = 6
 	events.append({"type": "hit", "x": pos_x, "y": pos_y - current_height * 0.6,
 		"damage": damage, "heavy": a.heavy or a.is_special()})
@@ -736,6 +874,7 @@ func _update_knockdown() -> void:
 		knockdown_timer = 0
 		_set_state(FT.State.IDLE)
 		vel_x = 0.0
+		safe_frames = SAFE_FRAMES
 
 
 # ---------------------------------------------------------------------------
@@ -747,6 +886,9 @@ func _apply_physics() -> void:
 	pos_x += vel_x + pushback_vel
 	pos_y += vel_y
 	pushback_vel = 0.0 if absf(pushback_vel) < 0.1 else pushback_vel * PUSHBACK_DECAY
+	if pos_y < FT.GROUND_Y - FT.CEILING:
+		pos_y = FT.GROUND_Y - FT.CEILING
+		vel_y = maxf(vel_y, 0.0)
 	if pos_y > FT.GROUND_Y:
 		pos_y = FT.GROUND_Y
 		vel_y = 0.0
@@ -776,7 +918,8 @@ func _update_boxes() -> void:
 		var ww := int(ab.w * 0.8)
 		var wx := ab.x if facing == 1 else ab.x + ab.w - ww
 		hurtboxes.append(Box.new(wx, ab.y, ww, ab.h))
-	pushbox = Box.new(x - w / 2, int(pos_y) - h, w, h)
+	var ph := int(h * PUSHBOX_HEIGHT)
+	pushbox = Box.new(x - w / 2, int(pos_y) - ph, w, ph)
 
 
 func calculate_attack_hitbox() -> Box:
@@ -847,10 +990,17 @@ func reset(px: float, keep_meter := false) -> void:
 	pushback_vel = 0.0
 	step_in_left = 0.0
 	step_in_speed = 0.0
+	follow_left = 0.0
+	attack_route = 0
+	next_route = 0
 	chain_used.clear()
 	tap_dir = 0
 	tap_timer = 0
 	knockdown_timer = 0
+	jawab = 0.0
+	safe_frames = 0
+	hurt_height = FT.Height.MID
+	hurt_heavy = false
 	is_blocking = false
 	block_direction = 0
 	block_crouching = false

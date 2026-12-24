@@ -65,6 +65,7 @@ var sim: MatchSim:                    # the match on screen (tools read main.sim
 var fight: FightView
 var sound: SoundDirector
 var touch: TouchControls
+var touch2: TouchControls              # player 2's half when two people share one phone
 var skip_btn: Button = null           # over the first fight
 var ui_layer: CanvasLayer
 var current: UiScreen                 # the menu screen shown, if any
@@ -113,7 +114,10 @@ func _ready() -> void:
 	touch.set_meta("enabled", want_touch)
 	touch.button_scale = save.touch_scale()
 	touch.visible = false
-	fight = FightView.new(sound, touch)
+	touch2 = TouchControls.new()
+	touch2.visible = false
+	touch_layer.add_child(touch2)
+	fight = FightView.new(sound, touch, touch2)
 	add_child(fight)
 	touch_layer.add_child(GuideHand.new(fight, touch))
 	fight.pause_requested.connect(_pause)
@@ -422,7 +426,20 @@ func start_match() -> void:
 	var st := _stage()
 	fight.begin(m, st)
 	sound.play_fight_music(st.id if st else "", p1_id + p2_id)
-	touch.visible = touch.get_meta("enabled") and m.ai1 == null
+	_show_touch(m.ai1 == null)
+
+
+## The on-screen controls, on a touch screen. Two players: half of the bottom strip each, the fight above it.
+func _show_touch(on: bool) -> void:
+	on = on and bool(touch.get_meta("enabled"))
+	var phone := OS.has_feature("mobile") or args.has("touch")
+	var shared: bool = on and phone and not in_tutorial and MODES[sel["mode"]] == "2 PLAYERS" \
+		and Input.get_connected_joypads().size() < 2
+	touch.side = 1 if shared else 0
+	touch2.side = 2
+	touch.visible = on
+	touch2.visible = shared
+	fight.strip = TouchControls.SPLIT_STRIP if shared else 0.0
 
 
 ## Skill for the first CPU fight of a session: the CPU LEVEL, less a bit for somebody's first few fights ever.
@@ -443,7 +460,7 @@ func start_tutorial() -> void:
 	fight.begin(m, st)
 	fight.tutorial = Tutorial.new()
 	sound.play_fight_music(st.id if st else "", TUTORIAL_FIGHTER)
-	touch.visible = touch.get_meta("enabled")
+	_show_touch(true)
 	skip_btn = UiKit.skip_button(func(): to_menu())
 	skip_btn.offset_top += 74                    # below the health bars
 	skip_btn.offset_bottom += 74
@@ -452,8 +469,7 @@ func start_tutorial() -> void:
 
 func _on_tutorial_done() -> void:
 	_finish_tutorial()
-	touch.visible = false
-	touch.release_all()
+	_show_touch(false)
 	var om := OverlayMenu.new(sound, "YOU WON!", ["FIGHT", "STORY", "MAIN MENU"], "That's all you need. Now pick your fighter.")
 	_give_sticker(om, TUTORIAL_PARTNER)
 	_set_screen(Screen.RESULTS, om)
@@ -483,8 +499,7 @@ func _leave_fight() -> void:
 		fight.end()
 		sound.set_paused(false)
 		sound.play_menu_music()
-	touch.visible = false
-	touch.release_all()
+	_show_touch(false)
 
 
 func _pause() -> void:
@@ -493,8 +508,7 @@ func _pause() -> void:
 	fight.running = false
 	sound.set_paused(true)
 	sound.play("menu_back")
-	touch.visible = false
-	touch.release_all()
+	_show_touch(false)
 	_show_pause_menu()
 
 
@@ -528,7 +542,7 @@ func _resume() -> void:
 	fight.running = true
 	sound.set_paused(false)
 	sound.play("menu_select")
-	touch.visible = touch.get_meta("enabled") and sim.ai1 == null
+	_show_touch(sim.ai1 == null)
 	if skip_btn:
 		skip_btn.visible = true
 
@@ -536,8 +550,7 @@ func _resume() -> void:
 func _on_match_over() -> void:
 	_adapt_session()
 	_remember_fight()
-	touch.visible = false
-	touch.release_all()
+	_show_touch(false)
 	var w := sim.match_winner
 	var title := "DRAW"
 	if w > 0:

@@ -25,7 +25,7 @@ feels strong and wins.
 | Stores | Google Play + itch.io (Steam maybe later) |
 | Price | Free, no ads, no in-app purchases |
 | Online play | Not in 1.0 (the sim is rollback-ready; 1.1) |
-| Modes | Story (replaces arcade), Versus (CPU / 2 players), Practice + first-launch tutorial, Options |
+| Modes | Fight (CPU), Story, 2 Players (also on one phone), Practice, a guided first fight, Stickers, Options |
 | Input | Simple controls on every platform |
 | Language | English UI; praise and taunts in Roman Urdu |
 | Art | Cutout rigs, v2 designs, held weapons (see `docs/ART.md`) |
@@ -37,14 +37,21 @@ movesets), Phase V2 (the six redrawn, weapons apart, new art chosen 2026-12-15),
 public since 2026-12-17), menus, story mode, practice, tutorial, options, pause move list, save file, 7 stages,
 recorded music, app icon, release keystore.
 
+## Phase T: everybody gets a turn (0.3.0, from the 2026-12-24 play test)
+- [x] First minute: FIGHT button, guided first fight instead of the tutorial, saved stories, a sticker after every fight.
+- [x] Fight: JAWAB, knocked apart, safe get-up, a CPU that comes to you, 60-second rounds, a camera of one size.
+- [x] Every normal on a button (second combos, dash attack); own poses and hit reactions for all six.
+- [x] Two players on one phone (rough version).
+- [ ] **Checkpoint:** the user plays 0.3.0 on the phone. Keep, change or drop each part.
+
 ## Now: Phase A, smoother animation (before Google Play)
 All view-side: the sim, frame data and balance don't change. Run the tests, soak and `hitbox_check` after every
 step. Hamza first, then the others. Done: motion lab, far-arm fix, PoseBlender, 3D-skeleton pilot (stay 2D),
 1 curves through key poses, 2 overlap, 3 strikes accelerate into the hit (details: `docs/ART.md`, numbers: TESTING.md).
 - [ ] **Checkpoint:** the user watches Hamza on the phone. If steps 1–3 don't visibly help, stop and rethink.
-- [ ] 4. Foot locking with the two-bone IK; walk-cycle speed from `vel_x` (no skating).
+- [x] 4. Feet stay put while walking (computed steps, 2026-12-24): slide 3-5 -> 1-2 px a frame.
 - [ ] 5. Weight and lean: pelvis dip and chest lean into strikes, lean on dash and on hit, walk bob.
-- [ ] 6. Hit reactions by height, strength and side, decaying with hitstun (several variants).
+- [x] 6. Hit reactions by height and strength (2026-12-24).
 - [ ] Far hand in two-handed backswings (the IK spins the forearm when the arm folds; let the hand let go smoothly).
 - [ ] Visual review by the user: every move of every fighter, frame by frame, from review sheets; fix, repeat.
 - [ ] Roll out to Bashir, Ali, Sana, Palwasha, Mahnaz, Jalal and Pahar.
@@ -54,7 +61,7 @@ step. Hamza first, then the others. Done: motion lab, far-arm fix, PoseBlender, 
 ## Ideas from the v4 APK (a collaborator's patched 0.1.0, read 2026-12-18)
 Ported (view-side): closer camera (zoom 3.0, feet always on screen), impact glow with bolts, swing smears for fists
 and feet. Each of these is its own change:
-- [ ] Closer start positions (his 470/730 vs 300/900). Sim change: tests, soak, audit, `scripts/balance.sh`.
+- [x] Closer start positions (440/760, 2026-12-24).
 - [ ] Smaller textures: his APK was 52 MB, ours 85 MB with the same pictures. Check import compression before Phase 6.
 - [ ] Spinning heavy kick (sideways squash during startup). Try on one fighter, show the user.
 - [ ] Air kick pose (`air_kick_startup`/`air_kick_active`) for jump kicks.
@@ -93,6 +100,11 @@ Rollback online play (1.1) · Steam · the other 10 roster fighters as free upda
 bending meshes at the joints and mocap-based poses.
 
 ## Progress log (newest first; older entries in the archive)
+- 2026-12-24: **0.3.0, "everybody gets a turn"**, after the first real play test (people stuck in the tutorial; whoever
+  started a combo finished the fight; moves felt repetitive; the camera zoomed out on jumps). Phase T above lists what
+  was built; rules in `docs/GAME_RULES.md`. A mashing robot against MEDIUM: longest beating 60 % -> 37 % of a health
+  bar, the fight changes hands 9 times a round instead of 5, 8 different moves instead of 6. Rounds are still short
+  for a masher (about 14 s). **Next:** the owner plays it on the phone and says what to keep.
 - 2026-12-18: Docs made lean: CLAUDE.md rewritten short; game rules, art and audio notes moved to
   `docs/GAME_RULES.md` and `docs/ART.md`; finished phases and the old log archived; machine-specific notes moved to
   a git-ignored `CLAUDE.local.md`.

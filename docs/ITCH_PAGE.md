@@ -27,7 +27,7 @@ made from Gemini's group picture by `tools/ui/import_icon.py`.
 tournament.
 
 - **Story mode:** each fighter has their own story and ending, and there's a final scene once all six are done.
-- **Easy to play:** one button for combos, one for specials, one for the super. A one-minute tutorial teaches the rest.
+- **Easy to play:** one button for combos, one for specials, one for the super. Your first fight shows you the rest.
 - **Two players** on one keyboard or with gamepads, practice mode, seven stages with their own music.
 
 Free. No ads, no purchases, no data collected. This is an early version, so please tell us in the comments what

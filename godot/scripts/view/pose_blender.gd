@@ -53,6 +53,8 @@ static func key_of(f: FighterSim, ctx: Dictionary) -> String:
 		k += ":" + f.current_attack.id
 	if f.is_blocking:
 		k += ":block"
+	if f.state == FT.State.HITSTUN:
+		k += ":" + RigPoses.hurt_name(f)
 	if not f.is_grounded:
 		k += ":air"
 	if ctx.has("intro"):

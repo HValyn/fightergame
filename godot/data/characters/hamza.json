@@ -7,7 +7,7 @@
  "stats": {
   "max_health": 90,
   "walk_speed": 6.3,
-  "jump_force": -19.5,
+  "jump_force": -14.4,
   "gravity": 0.8,
   "forward_dash_speed": 14.0,
   "back_dash_speed": 8.0,
@@ -97,7 +97,7 @@
    "button": "punch",
    "height": "mid",
    "move_type": "normal",
-   "damage": 9,
+   "damage": 10,
    "chip": 1,
    "startup": 9,
    "active": 3,
@@ -277,6 +277,9 @@
   "hamza_hp_straight",
   "hamza_charkhi"
  ],
+ "auto_combo_2": ["hamza_lk_straight", "hamza_hk_straight", "hamza_uppercut"],
+ "auto_combo_low_2": ["hamza_lp_low", "hamza_lk_low", "hamza_hk_low"],
+ "dash_attack": "hamza_hp_high",
  "specials": [
   {
    "name": "Charkhi Toss",
@@ -291,7 +294,7 @@
     "button": "special",
     "height": "mid",
     "move_type": "special",
-    "damage": 8,
+    "damage": 9,
     "chip": 2,
     "startup": 12,
     "active": 2,
@@ -367,7 +370,7 @@
     "button": "special",
     "height": "mid",
     "move_type": "special",
-    "damage": 13,
+    "damage": 15,
     "chip": 2,
     "startup": 4,
     "active": 6,

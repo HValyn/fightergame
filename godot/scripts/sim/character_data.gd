@@ -43,6 +43,10 @@ var extras: Array[AttackData] = []    # moves no input performs (a parry's count
 # Simple controls: the moves repeated ATTACK presses run through (each step needs the previous to connect)
 var auto_combo: Array[String] = []
 var auto_combo_low: Array[String] = []
+## Every other combo from neutral runs a second route, so plain ATTACK shows more than three moves ([] = none).
+var auto_combo_2: Array[String] = []
+var auto_combo_low_2: Array[String] = []
+var dash_attack := ""                 # simple controls: the move ATTACK does during a forward dash ("" = none)
 
 const SIMPLE_DIRS := ["neutral", "forward", "down", "back"]
 ## Where a special lands without a "simple" key: by motion, else the first free direction.
@@ -92,7 +96,8 @@ static func from_dict(d: Dictionary) -> CharacterData:
 		sp.simple_dir = sd.get("simple", "")
 		c.specials.append(sp)
 	_assign_simple_dirs(c)
-	for k in ["auto_combo", "auto_combo_low"]:
+	c.dash_attack = str(d.get("dash_attack", ""))
+	for k: String in ["auto_combo", "auto_combo_low", "auto_combo_2", "auto_combo_low_2"]:
 		var ids: Array[String] = []
 		for m in d.get(k, []):
 			ids.append(str(m))
@@ -130,6 +135,13 @@ func _default_combo(steps: Array) -> Array[String]:
 				out.append(a.id)
 				break
 	return out
+
+## The ATTACK combo number `route` (they take turns), standing or crouching.
+func combo_route(low: bool, route: int) -> Array[String]:
+	var second := auto_combo_low_2 if low else auto_combo_2
+	if route % 2 == 1 and not second.is_empty():
+		return second
+	return auto_combo_low if low else auto_combo
 
 func color(key: String, fallback := Color.WHITE) -> Color:
 	return colors.get(key, fallback)

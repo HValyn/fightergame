@@ -86,7 +86,7 @@ func _face(ci: CanvasItem, who: String, center: Vector2, sz: float) -> void:
 		ci.draw_texture_rect(tex, r, false)
 	ci.draw_rect(r, UiKit.GOLD if full else Color(1, 1, 1, 0.6), false, 5.0 if full else 2.0)
 	var c := CharacterDB.get_character(who)
-	UiKit.text(ci, c.display_name.to_upper().split(" ")[0], Vector2(center.x - 75, r.end.y + 17), 15, Color.WHITE,
+	UiKit.text(ci, (c.display_name if who == "jalal" else c.display_name.split(" ")[0]).to_upper(), Vector2(center.x - 75, r.end.y + 17), 15, Color.WHITE,
 		HORIZONTAL_ALIGNMENT_CENTER, 150, 4)
 
 
