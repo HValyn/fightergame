@@ -1,16 +1,18 @@
 ## Game shell: which screen is up, and the flow between them.
-##   TITLE -> MENU -> SELECT -> VS -> FIGHT (-> PAUSED -> MOVES / options) -> RESULTS -> rematch / SELECT / MENU
-##   STORY:   SELECT -> intro DIALOGUE -> LADDER -> DIALOGUE -> VS -> FIGHT -> win: after DIALOGUE, LADDER (next) ...
+##   TITLE -> MENU -> SELECT -> VS -> FIGHT (-> PAUSED -> MOVES / options) -> RESULTS -> next fight / SELECT / MENU
+##   First launch: TITLE -> the guided first fight (Tutorial, GuideHand) -> RESULTS
+##   STORY:   SELECT -> intro DIALOGUE (a story under way goes on at the next fight instead) -> LADDER -> DIALOGUE -> VS -> FIGHT -> win: after DIALOGUE, LADDER (next) ...
 ##            -> ENDING (-> epilogue DIALOGUE once all six are done) -> MENU; loss: CONTINUE (free, no dialogue)
-##                 -> OPTIONS
-## Settings and seen endings persist in SaveData (user://save.json).
+##                 -> OPTIONS, ALBUM
+## Settings, stickers, story progress and seen endings persist in SaveData (user://save.json).
 ## The fight itself is FightView (scripts/view/fight/); the menus are Control screens (scripts/view/ui/).
 ## The simulation (scripts/sim) is stepped by FightView at 60 Hz.
 ##
 ## Command-line (after `--`):
 ##   --touch               show touch controls on desktop (mouse emulates touch)
 ##   --autoplay            skip the menus and start a match (CPU vs CPU unless --mode=0|1|3)
-##   --screen=NAME         open on title|menu|select|options|vs instead (screenshots of the menus)
+##   --screen=NAME         open on title|menu|select|options|vs|album|results|tutorial instead (screenshots);
+##                         --menu="STORY" picks the select screen's mode
 ##   --p1=ID --p2=ID       fighters for --autoplay / --screen=vs
 ##   --seed=N              fixed AI seed
 ##   --stage=ID            stage (default lahore_rooftop, or the one saved in the options)
@@ -28,10 +30,14 @@
 ##   --fps                 show the fps meter (always on in mobile debug builds; it also prints to the log)
 extends Node2D
 
-enum Screen { TITLE, MENU, OPTIONS, SELECT, LADDER, VS, FIGHT, PAUSED, MOVES, PAUSE_OPTIONS, RESULTS, ENDING, DIALOGUE }
+enum Screen { TITLE, MENU, OPTIONS, SELECT, LADDER, VS, FIGHT, PAUSED, MOVES, PAUSE_OPTIONS, RESULTS, ENDING, DIALOGUE,
+	ALBUM }
 ## sel["mode"] values. STORY = VS CPU with an ArcadeRun (the hero's story: 7 fights with dialogue, then the ending).
-const MODES := ["VS CPU", "2 PLAYERS", "CPU VS CPU", "PRACTICE"]
-const MENU_MODES := {"STORY": 0, "VERSUS": 1, "PRACTICE": 3}
+const MODES := ["VS CPU", "2 PLAYERS", "CPU VS CPU", "PRACTICE", "STORY"]
+const MENU_MODES := {"FIGHT": 0, "STORY": 4, "2 PLAYERS": 1, "PRACTICE": 3}
+## The first fights ever are easier than the CPU LEVEL: WARM_UP skill levels, shrinking to nothing over WARM_UP_FIGHTS.
+const WARM_UP := 1.0
+const WARM_UP_FIGHTS := 4
 const DEFAULT_STAGE := "lahore_rooftop"
 const MENU_OPTIONS: Array[String] = ["cpu", "stage", "music", "effects", "announcer", "touch"]
 const PAUSE_OPTIONS: Array[String] = ["music", "effects", "announcer", "touch"]
@@ -59,6 +65,7 @@ var sim: MatchSim:                    # the match on screen (tools read main.sim
 var fight: FightView
 var sound: SoundDirector
 var touch: TouchControls
+var skip_btn: Button = null           # over the first fight
 var ui_layer: CanvasLayer
 var current: UiScreen                 # the menu screen shown, if any
 var args := {}
@@ -108,6 +115,7 @@ func _ready() -> void:
 	touch.visible = false
 	fight = FightView.new(sound, touch)
 	add_child(fight)
+	touch_layer.add_child(GuideHand.new(fight, touch))
 	fight.pause_requested.connect(_pause)
 	fight.match_over.connect(_on_match_over)
 	fight.first_hit.connect(func(): _first_hit_tick = tick)
@@ -125,7 +133,14 @@ func _ready() -> void:
 	sound.play_menu_music()
 	match str(args.get("screen", "title")):
 		"menu": to_menu()
-		"select": to_select()
+		"select":
+			sel["mode"] = MENU_MODES.get(args.get("menu", "FIGHT"), 0)
+			to_select()
+		"album": _show_album()
+		"results":
+			start_match()
+			sim.match_winner = 1
+			_on_match_over()
 		"options": _show_options()
 		"vs": _show_vs(_p1_id(), _p2_id())
 		"ladder":
@@ -146,7 +161,7 @@ func _ready() -> void:
 				es.index = clampi(n - 1 if n > 0 else es.panels.size() - 1, 0, es.panels.size() - 1)
 		"tutorial": start_tutorial()
 		"moves":
-			sel["mode"] = MENU_MODES["VERSUS"]
+			sel["mode"] = MENU_MODES["2 PLAYERS"]
 			start_match()
 			_pause()
 			_show_move_list()
@@ -174,7 +189,7 @@ func to_title() -> void:
 	sound.say("nok_jhok")             # the title shout, once the clip exists (silently skipped until then)
 
 
-## First launch: the tutorial before the menu (once; leaving it any way counts as done).
+## First launch: the guided first fight before the menu (once; leaving it any way counts as done).
 func _on_title_start() -> void:
 	if save.tutorial_done:
 		to_menu()
@@ -182,18 +197,30 @@ func _on_title_start() -> void:
 		start_tutorial()
 
 
-func to_menu(focus := "STORY") -> void:
+func to_menu(focus := "FIGHT") -> void:
 	_leave_fight()
 	var mm := MainMenu.new(sound)
 	mm.focus_item = focus
+	mm.story_note = _story_note()
 	_set_screen(Screen.MENU, mm)
 	mm.chosen.connect(_on_menu)
+
+
+## "Go on: HAMZA 3 / 7, SANA 1 / 7" for the stories under way ("" = none).
+func _story_note() -> String:
+	var parts: Array[String] = []
+	for id: String in save.story_at:
+		var c := CharacterDB.get_character(id)
+		if c and Story.has_story(id):
+			parts.append("%s %d / %d" % [c.display_name.split(" ")[0].to_upper(), save.story_at[id], Story.fights(id).size()])
+	return "" if parts.is_empty() else "Go on with your story:  " + ",  ".join(parts)
 
 
 func _on_menu(item: String) -> void:
 	match item:
 		"OPTIONS": _show_options()
-		"TUTORIAL": start_tutorial()
+		"STICKERS": _show_album()
+		"HOW TO PLAY": start_tutorial()
 		"QUIT": get_tree().quit()
 		_:
 			sel["mode"] = MENU_MODES[item]
@@ -204,12 +231,19 @@ func _show_options() -> void:
 	_set_screen(Screen.OPTIONS, OptionsScreen.new(sound, _menu_options(), option_text, change_option))
 
 
+func _show_album() -> void:
+	_set_screen(Screen.ALBUM, AlbumScreen.new(sound, save.stickers))
+
+
 func to_select() -> void:
 	_leave_fight()
 	arcade = null
 	var cs := CharacterSelect.new(sound, char_ids, _menu_mode())
 	cs.start_index = sel["fighter"]
+	cs.story_at = save.story_at.duplicate()
+	cs.endings_seen = save.endings_seen
 	_set_screen(Screen.SELECT, cs)
+	cs.story_restarted.connect(_forget_story)
 	cs.confirmed.connect(_on_picked)
 
 
@@ -217,14 +251,34 @@ func _on_picked(p1: String, p2: String) -> void:
 	sel["fighter"] = char_ids.find(p1)
 	if _menu_mode() == "STORY":
 		if Story.has_story(p1):
-			arcade = ArcadeRun.for_story(p1, sel["cpu"])
-			_show_dialogue(Story.intro(p1), _show_ladder)
+			var won := int(save.story_at.get(p1, 0))
+			arcade = ArcadeRun.for_story(p1, sel["cpu"], won)
+			if won >= arcade.fights():        # stopped between the last fight and the ending
+				_show_ending(p1)
+			elif won > 0:                     # stopped half way: straight on to the next fight
+				_show_ladder()
+			else:
+				_show_dialogue(Story.intro(p1), _show_ladder)
 		else:                                 # a fighter without a story (--all-fighters): the plain ladder
 			arcade = ArcadeRun.new(p1, char_ids, _stage_ids(), sel["cpu"], int(args.get("seed", "-1")))
 			_show_ladder()
 		return
+	if p2 == "":
+		p2 = _surprise(p1)
 	sel["opponent"] = char_ids.find(p2)
 	_show_vs(p1, p2)
+
+
+## FIGHT: somebody other than you, and never the same opponent twice running.
+func _surprise(p1: String) -> String:
+	var last: String = char_ids[sel["opponent"]] if sel["opponent"] >= 0 else ""
+	var others := char_ids.filter(func(i: String) -> bool: return i != p1 and i != last)
+	return others.pick_random() if not others.is_empty() else p1
+
+
+func _forget_story(hero: String) -> void:
+	save.story_at.erase(hero)
+	save.save()
 
 
 func _show_ladder() -> void:
@@ -271,6 +325,7 @@ func _show_ending(fighter: String) -> void:
 func _on_ending_done(fighter: String) -> void:
 	var story := arcade != null and arcade.story
 	save.see_ending(fighter)
+	save.story_at.erase(fighter)
 	arcade = null
 	# every hero's story done: the epilogue, once
 	if story and not save.epilogue_seen and Story.heroes().all(func(h): return save.endings_seen.has(h)):
@@ -287,19 +342,20 @@ func _on_back() -> void:
 		Screen.TITLE: get_tree().quit()
 		Screen.MENU: to_title()
 		Screen.OPTIONS: to_menu("OPTIONS")
+		Screen.ALBUM: to_menu("STICKERS")
 		Screen.SELECT, Screen.VS, Screen.LADDER, Screen.DIALOGUE: to_menu(_menu_mode())
 		Screen.PAUSED: _resume()
 		Screen.MOVES, Screen.PAUSE_OPTIONS: _show_pause_menu()
-		Screen.RESULTS: to_menu(_menu_mode()) if arcade or fight.tutorial else to_select()
+		Screen.RESULTS: to_menu(_menu_mode() if arcade else "FIGHT") if arcade or fight.tutorial else to_select()
 		Screen.ENDING: to_menu()
 
 
-## The main-menu item for the current mode (STORY for CPU VS CPU, which the menu doesn't offer).
+## The main-menu item for the current mode (FIGHT for CPU VS CPU, which the menu doesn't offer).
 func _menu_mode() -> String:
 	for k: String in MENU_MODES:
 		if MENU_MODES[k] == sel["mode"]:
 			return k
-	return "STORY"
+	return "FIGHT"
 
 
 func _p1_id() -> String:
@@ -345,12 +401,12 @@ func start_match() -> void:
 	var diff: String = AIController.DIFFICULTY_ORDER[sel["cpu"]]
 	var seed_value := int(args.get("seed", "-1"))
 	match MODES[sel["mode"]]:
-		"VS CPU":
+		"VS CPU", "STORY":
 			m.ai2 = AIController.new(m.f2.character, diff, seed_value)
 			if arcade:
 				m.ai2.set_skill(arcade.skill())
-			elif not is_nan(session_skill):
-				m.ai2.set_skill(session_skill)
+			else:
+				m.ai2.set_skill(session_skill if not is_nan(session_skill) else warm_up_skill())
 			m.adaptive_cpu = true
 		"CPU VS CPU":
 			m.ai1 = AIController.new(m.f1.character, diff, seed_value)
@@ -369,32 +425,46 @@ func start_match() -> void:
 	touch.visible = touch.get_meta("enabled") and m.ai1 == null
 
 
-## The tutorial: Hamza and a sparring partner in a training fight; Tutorial (via FightView) runs the steps.
+## Skill for the first CPU fight of a session: the CPU LEVEL, less a bit for somebody's first few fights ever.
+func warm_up_skill() -> float:
+	return float(sel["cpu"]) - WARM_UP * maxf(0.0, 1.0 - save.fights / float(WARM_UP_FIGHTS))
+
+
+## The guided first fight: Hamza against Bashir, one round, with the pointing hand and a SKIP button.
 func start_tutorial() -> void:
 	_leave_fight()
 	arcade = null
 	in_tutorial = true
 	_set_screen(Screen.FIGHT, null)
 	sound.play("menu_select")
-	var m := MatchSim.new(CharacterDB.get_character(TUTORIAL_FIGHTER), CharacterDB.get_character(TUTORIAL_PARTNER))
-	m.training = true
-	m.f1.simple_controls = true
+	var m := Tutorial.make_match(CharacterDB.get_character(TUTORIAL_FIGHTER), CharacterDB.get_character(TUTORIAL_PARTNER))
 	fight.p2_idle = false
 	var st := _stage()
 	fight.begin(m, st)
-	fight.tutorial = Tutorial.new(touch.get_meta("enabled"))
+	fight.tutorial = Tutorial.new()
 	sound.play_fight_music(st.id if st else "", TUTORIAL_FIGHTER)
 	touch.visible = touch.get_meta("enabled")
+	skip_btn = UiKit.skip_button(func(): to_menu())
+	skip_btn.offset_top += 74                    # below the health bars
+	skip_btn.offset_bottom += 74
+	ui_layer.add_child(skip_btn)
 
 
 func _on_tutorial_done() -> void:
 	_finish_tutorial()
 	touch.visible = false
 	touch.release_all()
-	var om := OverlayMenu.new(sound, "YOU'RE READY!", ["PLAY STORY", "MAIN MENU"],
-		"Play the tutorial again any time from the main menu.")
+	var om := OverlayMenu.new(sound, "YOU WON!", ["FIGHT", "STORY", "MAIN MENU"], "That's all you need. Now pick your fighter.")
+	_give_sticker(om, TUTORIAL_PARTNER)
 	_set_screen(Screen.RESULTS, om)
 	om.chosen.connect(_on_overlay_item)
+
+
+## The opponent's present, shown on the results screen.
+func _give_sticker(om: OverlayMenu, from: String) -> void:
+	om.sticker = save.give_sticker(from)
+	om.sticker_new = int(save.stickers.get(om.sticker, 0)) == 1
+	save.save()
 
 
 func _finish_tutorial() -> void:
@@ -402,6 +472,9 @@ func _finish_tutorial() -> void:
 		save.tutorial_done = true
 		save.save()
 	in_tutorial = false
+	if skip_btn:
+		skip_btn.queue_free()
+		skip_btn = null
 
 
 func _leave_fight() -> void:
@@ -427,8 +500,10 @@ func _pause() -> void:
 
 func _show_pause_menu() -> void:
 	var items: Array[String] = ["RESUME", "MOVE LIST", "OPTIONS", "MAIN MENU"]
+	if skip_btn:
+		skip_btn.visible = false
 	if in_tutorial:
-		items = ["RESUME", "OPTIONS", "SKIP TUTORIAL"]
+		items = ["RESUME", "OPTIONS", "SKIP TO THE MENU"]
 	elif not arcade:
 		items.insert(3, "CHARACTER SELECT")
 	var om := OverlayMenu.new(sound, "PAUSED", items)
@@ -454,10 +529,13 @@ func _resume() -> void:
 	sound.set_paused(false)
 	sound.play("menu_select")
 	touch.visible = touch.get_meta("enabled") and sim.ai1 == null
+	if skip_btn:
+		skip_btn.visible = true
 
 
 func _on_match_over() -> void:
 	_adapt_session()
+	_remember_fight()
 	touch.visible = false
 	touch.release_all()
 	var w := sim.match_winner
@@ -467,6 +545,8 @@ func _on_match_over() -> void:
 		title = "%s WINS" % wf.character.display_name.to_upper()
 	var score := "%d - %d" % [sim.p1_score, sim.p2_score]
 	var items: Array[String] = ["REMATCH", "CHARACTER SELECT", "MAIN MENU"]
+	if _menu_mode() == "FIGHT":
+		items = ["NEXT FIGHT", "REMATCH", "CHARACTER SELECT", "MAIN MENU"]
 	if arcade:
 		if w == 1:
 			if arcade.is_last():
@@ -478,8 +558,20 @@ func _on_match_over() -> void:
 			score = "Continue? It's free, and the CPU goes easier."
 			items = ["CONTINUE", "MAIN MENU"]
 	var om := OverlayMenu.new(sound, title, items, score)
+	if sim.ai1 == null:
+		_give_sticker(om, sim.f2.character.id)
 	_set_screen(Screen.RESULTS, om)
 	om.chosen.connect(_on_overlay_item)
+
+
+## Counts a fight against the CPU and, in a story, remembers how far this hero got (so quitting loses nothing).
+func _remember_fight() -> void:
+	if sim.ai2 == null or sim.ai1 != null:
+		return
+	save.fights += 1
+	if arcade and arcade.story and sim.match_winner == 1:
+		save.story_at[arcade.fighter] = arcade.fight + 1
+	save.save()
 
 
 ## Pause menu and results screen buttons.
@@ -491,7 +583,9 @@ func _on_overlay_item(item: String) -> void:
 			_set_screen(Screen.PAUSE_OPTIONS, OptionsScreen.new(sound, PAUSE_OPTIONS, option_text, change_option, true))
 		"REMATCH": start_match()
 		"NEXT FIGHT":
-			if arcade.story:
+			if arcade == null:
+				_on_picked(_p1_id(), "")
+			elif arcade.story:
 				_show_dialogue(Story.after(arcade.fighter, arcade.fight), func():
 					arcade.win()
 					_show_ladder())
@@ -507,9 +601,9 @@ func _on_overlay_item(item: String) -> void:
 			arcade.continue_run()
 			_show_ladder()
 		"CHARACTER SELECT": to_select()
-		"MAIN MENU", "SKIP TUTORIAL": to_menu()
-		"PLAY STORY":
-			sel["mode"] = MENU_MODES["STORY"]
+		"MAIN MENU", "SKIP TO THE MENU": to_menu(_menu_mode())
+		"FIGHT", "STORY":
+			sel["mode"] = MENU_MODES[item]
 			to_select()
 
 

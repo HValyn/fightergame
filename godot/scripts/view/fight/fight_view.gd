@@ -37,7 +37,7 @@ var hype := Hype.new()               # praise words, taunt bubbles, super banner
 var adv_meter := AdvantageMeter.new()
 var debug_overlay := false
 var p2_idle := false                 # practice: the partner gets no input at all (it just stands there)
-var tutorial: Tutorial = null         # set for the tutorial: it drives the partner and watches the player
+var tutorial: Tutorial = null         # the guided first fight: it drives the partner and watches the player
 
 var sparks: Array[Dictionary] = []
 var shake := 0.0
@@ -168,14 +168,14 @@ func _step() -> void:
 		_slowmo_skip = maxi(_slowmo_skip, 1)      # the super's start plays at half speed
 	_tick_effects()
 	if tutorial:
-		if tutorial.observe(sim):
+		if tutorial.observe(sim, i1):
 			sound.play("menu_select")
-		if tutorial.finished():
-			running = false
-			tutorial_done.emit()
 	if sim.phase == MatchSim.Phase.MATCH_OVER:
 		running = false
-		match_over.emit()
+		if tutorial:
+			tutorial_done.emit()
+		else:
+			match_over.emit()
 
 
 ## Centres the 1200x700 design on the screen and moves the camera: it follows the two fighters and zooms in

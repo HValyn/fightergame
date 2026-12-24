@@ -85,14 +85,19 @@ func _size() -> Vector2:
 
 
 ## Buttons are laid out for 1200x700 and pinned to the bottom-right corner of the real screen.
-func _btn_pos(b: String) -> Vector2:
+func btn_pos(b: String) -> Vector2:
 	var corner := Vector2(FT.SCREEN_W, FT.SCREEN_H)
 	var p: Vector2 = corner + (buttons[b]["pos"] - corner) * button_scale
 	return p + _size() - corner
 
 
-func _btn_r(b: String) -> float:
+func btn_r(b: String) -> float:
 	return float(buttons[b]["r"]) * button_scale
+
+
+## Where the stick rests until a thumb lands (the first fight's hand points here).
+func stick_home() -> Vector2:
+	return _stick_origin
 
 
 func _pause_rect() -> Rect2:
@@ -116,7 +121,7 @@ func _release(index: int) -> void:
 
 func _button_at(pos: Vector2) -> String:
 	for b in buttons:
-		if pos.distance_to(_btn_pos(b)) <= _btn_r(b) * 1.15:
+		if pos.distance_to(btn_pos(b)) <= btn_r(b) * 1.15:
 			return b
 	return ""
 
@@ -157,7 +162,7 @@ func _draw() -> void:
 	# buttons
 	for b in buttons:
 		var spec: Dictionary = buttons[b]
-		var r := _btn_r(b)
+		var r := btn_r(b)
 		var c: Color = spec["color"]
 		c.a = 0.75 if _held.has(b) else 0.35
 		var ring := Color(1, 1, 1, 0.5)
@@ -166,16 +171,16 @@ func _draw() -> void:
 				var glow := 0.5 + 0.5 * sin(_pulse)
 				c.a = 0.6 + 0.35 * glow
 				ring = Color(1, 0.9, 0.4, 0.7 + 0.3 * glow)
-				draw_circle(_btn_pos(b), r + 6.0 + 8.0 * glow, Color(1, 0.85, 0.3, 0.25 * glow))
+				draw_circle(btn_pos(b), r + 6.0 + 8.0 * glow, Color(1, 0.85, 0.3, 0.25 * glow))
 			else:
 				c.a = 0.18
 				ring = Color(1, 1, 1, 0.25)
-		draw_circle(_btn_pos(b), r, c)
-		draw_arc(_btn_pos(b), r, 0, TAU, 40, ring, 2.0)
+		draw_circle(btn_pos(b), r, c)
+		draw_arc(btn_pos(b), r, 0, TAU, 40, ring, 2.0)
 		var fs := int(round((20.0 if float(spec["r"]) > 60.0 else 16.0) * button_scale))
-		draw_string_outline(font, _btn_pos(b) + Vector2(-r, fs * 0.35), spec["label"], HORIZONTAL_ALIGNMENT_CENTER,
+		draw_string_outline(font, btn_pos(b) + Vector2(-r, fs * 0.35), spec["label"], HORIZONTAL_ALIGNMENT_CENTER,
 			r * 2.0, fs, 4, Color(0, 0, 0, 0.6))
-		draw_string(font, _btn_pos(b) + Vector2(-r, fs * 0.35), spec["label"], HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, fs)
+		draw_string(font, btn_pos(b) + Vector2(-r, fs * 0.35), spec["label"], HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, fs)
 	# pause
 	var pr := _pause_rect()
 	draw_rect(pr, Color(0, 0, 0, 0.35))

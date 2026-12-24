@@ -19,6 +19,9 @@ var stage := ""                      # stage id for VERSUS / PRACTICE ("" = the 
 var endings_seen: Array[String] = [] # fighters whose arcade ending has been watched
 var epilogue_seen := false           # story mode's epilogue (after every hero's story) has been shown
 var tutorial_done := false           # the tutorial runs by itself on first launch, until finished or left
+var fights := 0                      # fights finished against the CPU (the first few go easier)
+var story_at := {}                   # fighter -> story fights won so far; no entry = not started (or finished)
+var stickers := {}                   # Stickers id -> how many
 var path := PATH                     # tests point this somewhere else
 
 
@@ -39,6 +42,9 @@ static func load_from(file := PATH) -> SaveData:
 	s.stage = str(d.get("stage", ""))
 	s.tutorial_done = bool(d.get("tutorial_done", false))
 	s.epilogue_seen = bool(d.get("epilogue_seen", false))
+	s.fights = maxi(0, int(d.get("fights", 0)))
+	s.story_at = _counts(d.get("story_at", {}))
+	s.stickers = _counts(d.get("stickers", {}))
 	for id in d.get("endings_seen", []):
 		if not s.endings_seen.has(str(id)):
 			s.endings_seen.append(str(id))
@@ -48,12 +54,31 @@ static func load_from(file := PATH) -> SaveData:
 func save() -> void:
 	var d := {"version": VERSION, "music": music, "effects": effects, "announcer": announcer,
 		"touch_size": touch_size, "cpu": cpu, "stage": stage, "endings_seen": endings_seen,
-		"tutorial_done": tutorial_done, "epilogue_seen": epilogue_seen}
+		"tutorial_done": tutorial_done, "epilogue_seen": epilogue_seen, "fights": fights, "story_at": story_at,
+		"stickers": stickers}
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		push_warning("SaveData: cannot write %s" % path)
 		return
 	f.store_string(JSON.stringify(d, " "))
+
+
+## JSON numbers come back as floats: keep only name -> whole number above zero.
+static func _counts(v: Variant) -> Dictionary:
+	var out := {}
+	if v is Dictionary:
+		for k in v:
+			if int(v[k]) > 0:
+				out[str(k)] = int(v[k])
+	return out
+
+
+## The opponent's present after a fight. Returns the sticker ("" when they have none to give).
+func give_sticker(from: String) -> String:
+	var id := Stickers.next_from(from, stickers)
+	if id != "":
+		stickers[id] = int(stickers.get(id, 0)) + 1
+	return id
 
 
 func touch_scale() -> float:

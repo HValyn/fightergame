@@ -5,13 +5,14 @@
 ##
 ## Difficulty: fight i starts the CPU at base + i * STEP (base = the CPU LEVEL option), capped one level above it.
 ## The adaptive CPU still moves it round by round inside a match. A continue retries the same fight, a bit easier
-## each time, so a casual player always gets through.
+## each time, so a casual player always gets through. A story's first fight is a warm-up (STORY_WARM_UP below base).
 class_name ArcadeRun
 extends RefCounted
 
 const FIGHTS := 5
 const STEP := 0.3                    # skill added per fight
 const CONTINUE_EASIER := 0.4         # skill taken off each continue
+const STORY_WARM_UP := 0.5           # a story starts this much easier than the CPU LEVEL
 
 var fighter := ""
 var opponents: Array[String] = []    # in fight order
@@ -51,8 +52,9 @@ func _init(player: String, roster: Array, stage_ids: Array, cpu_level: int, seed
 		stages.append(st[(first + i) % st.size()])
 
 
-## The hero's story: the five other heroes in round-robin order, then the champion and the boss.
-static func for_story(player: String, cpu_level: int) -> ArcadeRun:
+## The hero's story: the five other heroes in round-robin order, then the champion and the boss. `won` = fights
+## already won in an earlier sitting (SaveData.story_at).
+static func for_story(player: String, cpu_level: int, won := 0) -> ArcadeRun:
 	var run := ArcadeRun.new(player, [], [], cpu_level, 0)
 	run.story = true
 	run.opponents.clear()
@@ -60,6 +62,8 @@ static func for_story(player: String, cpu_level: int) -> ArcadeRun:
 	for f: Dictionary in Story.fights(player):
 		run.opponents.append(str(f["opponent"]))
 		run.stages.append(str(f["stage"]))
+	run.base_skill -= STORY_WARM_UP
+	run.fight = clampi(won, 0, run.fights() - 1)
 	return run
 
 
@@ -86,7 +90,7 @@ func stage() -> String:
 ## The CPU's starting skill for the current fight.
 func skill() -> float:
 	var s := base_skill + fight * STEP - continues * CONTINUE_EASIER
-	return clampf(s, AIController.SKILL_MIN, base_skill + 1.0)
+	return clampf(s, AIController.SKILL_MIN, base_skill + 1.0 + (STORY_WARM_UP if story else 0.0))
 
 
 func is_last() -> bool:

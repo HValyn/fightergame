@@ -33,7 +33,7 @@ var match_winner := 0                 # 0 = drawn match (only meaningful once ma
 var match_over := false
 var round_end_reason := ""            # "ko" / "time" / "draw"
 var timer_enabled := true
-## Training (practice mode and the tutorial): no clock, nobody is KO'd (health stops at 1), and a fighter back in
+## Training (practice mode): no clock, nobody is KO'd (health stops at 1), and a fighter back in
 ## neutral for TRAINING_REFILL_FRAMES gets full health and a full super meter again.
 var training := false
 const TRAINING_REFILL_FRAMES := 60
