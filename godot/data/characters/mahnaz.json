@@ -5,7 +5,7 @@
  "body_style": "slim",
  "notes": "Gwadar. Counter-fighter: Tide Turn is a parry stance (SPECIAL with no direction): a hit that lands on it does nothing and she answers with Tide Turn Strike. Crashing Wave is a wave that rolls along the ground, Waterspout a rising anti-air kick. Flowing chained kicks. Frame data started from Ali's (measured), then tuned; targets: docs/RELEASE_PLAN.md.",
  "stats": {
-  "max_health": 100,
+  "max_health": 94,
   "walk_speed": 5.4,
   "jump_force": -14.1,
   "gravity": 0.8,

@@ -14,6 +14,7 @@ var praise: Dictionary = {}
 var taunts: Dictionary = {}
 var popups: Array[Dictionary] = []     # {kind: word|bubble|banner, text, sub, t, life, color, size, side, fighter, delay}
 var rng := RandomNumberGenerator.new()
+var right_room := 8.0                  # px kept free of bubbles at the right edge (the SKIP button)
 var _peak: Array[int] = [0, 0]
 var _first_hit := false
 var _phase := -1
@@ -201,7 +202,7 @@ func draw(ci: CanvasItem, font: Font, origin: Vector2, world_xf: Transform2D) ->
 				var bw := tw + 28.0
 				var rect := Rect2(head.x - bw / 2.0, head.y - 54.0 - k * 6.0, bw, 40.0)
 				rect.position.x = clampf(rect.position.x, -origin.x + 8.0,
-					ci.get_viewport_rect().size.x - origin.x - bw - 8.0)
+					ci.get_viewport_rect().size.x - origin.x - bw - right_room)
 				rect.position.y = maxf(rect.position.y, clampf(hair - 58.0, 84.0, 150.0)) + low
 				var a := minf(1.0, t / 5.0) * fade
 				var tip := Vector2(clampf(head.x, rect.position.x + 16.0, rect.end.x - 16.0), rect.end.y)

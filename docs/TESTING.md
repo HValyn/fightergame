@@ -141,9 +141,9 @@ two: see above.)
 4. Fighters with an odd width (Titan, 75 px) are clamped at a whole-number half width by `fighter_sim.gd` and a
    fractional one by the pushbox code: half a pixel, harmless, noted so nobody chases it.
 
-5. *(Fixed 2026-12-11, D4.)* **CPU balance** was Ali 77 % … Hamza 29 %. Now (48 seeds): Ali 58 %, Palwasha 54 %,
-   Mahnaz 54 %, Hamza 53 %, Bashir 40 %, Sana 40 %. What was wrong and what changed is in `docs/RELEASE_PLAN.md`
-   (D4). Bashir and Sana sit at the bottom edge; Ali still beats Bashir and Sana ~75 %.
+5. **CPU balance** (HARD, 16 seeds = 480 matches, 2026-12-24, after 0.3.0's second combos): Mahnaz 58 %, Sana 57 %,
+   Palwasha 50 %, Hamza 46 %, Bashir 45 %, Ali 44 %. The widest pair is Sana beating Ali 72 %. With 6 seeds the table
+   swings by about 10 points, so use at least 16 before changing a number.
 
 `frame_audit.gd --allow-infinites` still exists for experiments, but CI no longer uses it: any infinite fails.
 

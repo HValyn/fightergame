@@ -21,6 +21,7 @@ func _draw() -> void:
 		draw_rect(Rect2(-view.position, get_viewport_rect().size), Color(1, 1, 1, view.flash))
 	_draw_bars(sim)
 	_draw_round_calls(sim)
+	view.hype.right_room = 176.0 if view.tutorial else 8.0
 	view.hype.draw(self, UiKit.font("ui"), view.position, view.world.transform)
 	if not view.touch.visible and view.running and view.tutorial == null:
 		_text("Arrows move  ·  A attack (hold it)  S special (+ direction)  D super  ·  Esc pause  F1 hitboxes",
