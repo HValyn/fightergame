@@ -46,6 +46,10 @@ makes `hitbox_check` measure along the prop. Check poses by eye with `godot/tool
   against the body; off on active frames and fading over the strike frames.
 - Measure animation with `godot/tools/motion_lab_run.gd` before and after a change (baseline in TESTING.md).
 
+- Two arms: the chests are painted turned a little toward us, so a free far arm hangs from the chest's front
+  (`FighterRig.FAR_FRONT`), and the shoulders turn with the arms (`TWIST_*`). Keep the far hand visible in new poses.
+- Proportions: the sheets draw arms 20-30 % short and heads big; `FighterRig.FIT` stretches short parts at load time.
+
 ## Audio
 - `tools/audio/make_audio.py` synthesizes the sound effects. All music is recorded (`tools/audio/import_music.py`,
   `--find` suggests loop points); `make_audio.py music` would overwrite it with old synthesized stand-ins.

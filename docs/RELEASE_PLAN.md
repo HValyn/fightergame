@@ -100,6 +100,10 @@ Rollback online play (1.1) · Steam · the other 10 roster fighters as free upda
 bending meshes at the joints and mocap-based poses.
 
 ## Progress log (newest first; older entries in the archive)
+- 2026-12-26: 0.3.1, **two real arms** (user: Ali looks one-armed, proportions off). Both arms hung from the same spot
+  behind the chest; the paintings show the far one at the chest's front. Moved it there, the shoulders turn with the
+  arms, short arms and big heads corrected at load time (`FighterRig.FIT`), Ali has a two-fisted guard. View only.
+  **Next:** the owner's verdict; if a real body turn is still missed, new chest pictures from two more angles.
 - 2026-12-24: **0.3.0, "everybody gets a turn"**, after the first real play test (people stuck in the tutorial; whoever
   started a combo finished the fight; moves felt repetitive; the camera zoomed out on jumps). Phase T above lists what
   was built; rules in `docs/GAME_RULES.md`. A mashing robot against MEDIUM: longest beating 60 % -> 38 % of a health

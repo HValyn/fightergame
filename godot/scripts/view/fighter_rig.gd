@@ -24,7 +24,7 @@ const CLOTH_WORDS := ["hem", "skirt", "panel", "kameez", "ghagra", "chadar", "sh
 	"sash", "dupatta", "drape", "shalwar"]
 
 ## Far limbs are lit as if in shadow: a cool multiply instead of a plain darkening (which read as a brown glove).
-const FAR_SHADE := Color(0.56, 0.6, 0.74)
+const FAR_SHADE := Color(0.76, 0.78, 0.86)
 ## One ink line around the whole assembled fighter, so the seams between parts don't each get an edge.
 const OUTLINE_COLOR := Color(0.08, 0.06, 0.07)
 const OUTLINE_PX := 1.6                # world px at zoom 1
@@ -56,6 +56,13 @@ var weapon_back := 0.0                 # texture px of weapon behind the grip
 ## cross the whole torso and its forearm came out of the belly (user, 2026-12-16).
 static var far_shoulder_forward := 0.6
 var far_shoulder_shift := 0.0
+## A free far arm hangs from here too (share of the way from the drawn shoulder to the chest's front edge): the chests
+## are painted turned a little toward us, so the far shoulder shows at the front. From the near shoulder's own spot
+## the arm hid behind the near one and the fighter looked one-armed (user, 2026-12-26).
+const FAR_FRONT := 0.55
+## The shoulders turn with the arms, in the same shares: the punching side comes forward, the other one goes back.
+const TWIST_NEAR := 0.2
+const TWIST_FAR := 0.5
 var depth_rest := PackedFloat32Array()  # Rig3D: each joint's depth off its parent (computed once)
 var depth := PackedFloat32Array()       # Rig3D: depth of each part in the last pose_transforms() (+ = toward camera)
 
@@ -166,9 +173,44 @@ static func from_dict(rig_id: String, d: Dictionary, held := {}, root := ROOT) -
 	var zs: Array = bones.map(func(b: Dictionary) -> int: return int(b.get("z", 0)))
 	order.sort_custom(func(a: int, b: int) -> bool: return zs[a] < zs[b] or (zs[a] == zs[b] and a < b))
 	r.draw_order = PackedInt32Array(order)
+	if root == root_new:
+		r._fit(float(d.get("height", 0.0)) / r.scale)
 	r.rest_ankle_y = r.pose_transforms({"plant": "none"})[r.index.get("near_foot", 0)].origin.y
 	r.far_shoulder_shift = r._chest_front_gap() * far_shoulder_forward
 	return r
+
+
+## Body proportions, as shares of standing height. The parts sheets draw the arms 20-30 % shorter than a real body's and
+## the heads big; shorter parts are stretched to these (never by more than FIT_MAX), longer ones stay as drawn. The leg
+## keeps its length, split evenly between thigh and shin at most. View only.
+const FIT := {"upper_arm": 0.168, "forearm": 0.132, "hand": 0.1, "thigh": 0.225}
+const FIT_MAX := 1.24
+const HEAD_FIT := 0.94
+
+func _fit(tall: float) -> void:
+	if tall <= 0.0 or not index.has("near_shin"):
+		return
+	var legs := length[index["near_thigh"]] + length[index["near_shin"]]
+	for side: String in ["near_", "far_"]:
+		var ks := {}
+		for part: String in FIT:
+			ks[part] = clampf(float(FIT[part]) * tall / length[index[side + part]], 1.0, FIT_MAX)
+		ks["thigh"] = clampf(minf(float(FIT["thigh"]) * tall, legs * 0.5) / length[index[side + "thigh"]], 1.0, FIT_MAX)
+		ks["shin"] = (legs - length[index[side + "thigh"]] * ks["thigh"]) / length[index[side + "shin"]]
+		for part: String in ks:
+			var k: float = ks[part]
+			var wide := k if part == "hand" else lerpf(1.0, k, 0.35)
+			_stretch(index[side + part], Vector2(wide, k))
+	_stretch(index["head"], Vector2(HEAD_FIT, HEAD_FIT))
+
+
+func _stretch(i: int, k: Vector2) -> void:
+	tex_size[i] *= k
+	offset[i] *= k
+	length[i] *= k.y
+	for c in names.size():
+		if parent[c] == i:
+			rest_pos[c] *= k
 
 
 ## Texture px from the far shoulder's drawn position to the chest picture's front edge at that height (0 if unknown).
@@ -245,8 +287,6 @@ func pose_transforms(pose: Dictionary) -> Array[Transform2D]:
 	abs_rot.resize(n)
 	var aim := weapon >= 0 and pose.has("pole_aim")
 	var hand_i := parent[weapon] if weapon >= 0 else -1
-	var grip := weapon >= 0 and pose.has("far_grip")
-	var far_ua: int = index.get("far_upper_arm", -1)
 	for i in n:
 		var rot := deg_to_rad(float(pose.get(names[i], 0.0))) * sense[i] + rest_angle[i]
 		if i == 0:
@@ -259,11 +299,22 @@ func pose_transforms(pose: Dictionary) -> Array[Transform2D]:
 			rot = aim_rotation(float(pose["pole_aim"])) - rest_angle[weapon] - abs_rot[parent[i]]
 		abs_rot[i] = rot + (abs_rot[parent[i]] if parent[i] >= 0 else 0.0)
 		var at := rest_pos[i]
-		if grip and i == far_ua:
-			at.x += far_shoulder_shift
+		at.x += shoulder_shift(pose, i)
 		var local := Transform2D(rot, at)
 		xf[i] = xf[parent[i]] * local if parent[i] >= 0 else local
 	return _finish(xf, pose)
+
+
+## How far (texture px, along the chest) bone `i` moves from its drawn joint in this pose: only shoulders do.
+func shoulder_shift(pose: Dictionary, i: int) -> float:
+	var far := names[i] == "far_upper_arm"
+	if not far and names[i] != "near_upper_arm":
+		return 0.0
+	if weapon >= 0 and pose.has("far_grip"):
+		return far_shoulder_shift if far else 0.0
+	var swing := sin(deg_to_rad(float(pose.get("near_upper_arm", 0.0)))) - sin(deg_to_rad(float(pose.get("far_upper_arm", 0.0))))
+	var turn := clampf(swing * 0.6 - 0.5, -1.0, 1.0)            # 0 = turned as painted, 1 = near side forward
+	return far_shoulder_shift / far_shoulder_forward * ((FAR_FRONT - TWIST_FAR * turn) if far else TWIST_NEAR * turn)
 
 
 ## The parts of pose_transforms() shared by the 2D rig and Rig3D: the two-hand grip, then the ground plant.
