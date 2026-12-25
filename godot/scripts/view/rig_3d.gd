@@ -74,6 +74,8 @@ static func transforms(rig: FighterRig, pose: Dictionary) -> Array[Transform2D]:
 		tw[i] = -deg_to_rad(float(pose.get(name + "@twist", 0.0)))           # + opens toward the camera
 		var at := Vector3(rig.rest_pos[i].x, rig.rest_pos[i].y, d0[i])
 		var par := rig.parent[i]
+		if par >= 0 and tw[par] == 0.0 and not pose.has("far_grip"):
+			at.x += rig.shoulder_shift(pose, i)
 		if par >= 0 and tw[par] != 0.0:
 			# the parent's twist carries this joint round a vertical line through the parent's near-side joint
 			# (near shoulder on the chest, near hip on the pelvis): a side-view picture can't turn, so its drawn

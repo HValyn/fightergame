@@ -154,3 +154,14 @@ func test_rig3d_without_depth_draws_the_flat_rig() -> void:
 				var tip := Vector2(0, rig.length[i])
 				check((a[i].origin - b[i].origin).length() < 0.01 and (a[i] * tip - b[i] * tip).length() < 0.01,
 					"%s %s %s" % [id, pname, rig.names[i]])
+
+
+## Two arms, not one: in the guard the far shoulder shows in front of the near one and the hands are apart (2026-12-26).
+func test_guard_shows_both_arms() -> void:
+	for id: String in ["hamza", "ali", "bashir", "sana", "palwasha", "mahnaz"]:
+		var rig := FighterRig.load_id(id, "", true)
+		var xf := rig.pose_transforms(RigPoses.named("guard", id))
+		var ahead := (xf[rig.index["far_upper_arm"]].origin.x - xf[rig.index["near_upper_arm"]].origin.x) * rig.scale
+		var apart := xf[rig.index["far_hand"]].origin.distance_to(xf[rig.index["near_hand"]].origin) * rig.scale
+		check(ahead > 5.0, "%s: far shoulder only %.1f px ahead" % [id, ahead])
+		check(apart > 8.0, "%s: hands only %.1f px apart" % [id, apart])
