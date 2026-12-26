@@ -48,6 +48,10 @@ makes `hitbox_check` measure along the prop. Check poses by eye with `godot/tool
 
 - Two arms: the chests are painted turned a little toward us, so a free far arm hangs from the chest's front
   (`FighterRig.FAR_FRONT`), and the shoulders turn with the arms (`TWIST_*`). Keep the far hand visible in new poses.
+- Turning chest (Ali so far): `tools/rig_art/turn_chest.py` wraps the one chest painting around a rounded torso and
+  writes 15 turned pictures (`chest_turns.png`, -36 to +48 degrees; no new art). Switched on by `"turn"` on the chest
+  in `rigs_v2/<id>/pivots.json`. The arms set the turn (`FighterRig._arm_turn`), a pose's `"turn"` adds degrees:
+  plus = punching shoulder forward, back showing. Keep the guard near -22 so wind-ups can still open further.
 - Proportions: the sheets draw arms 20-30 % short and heads big; `FighterRig.FIT` stretches short parts at load time.
 
 ## Audio

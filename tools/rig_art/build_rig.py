@@ -335,6 +335,9 @@ def build_fighter(roster: dict, f: R.Fighter, out_root: Path = OUT_ROOT) -> bool
         "bones": [{k_: v for k_, v in b.items() if k_ != "part"} | {"texture": f"parts/{b['part']}.png" if b["part"] else None}
                   for b in bones],
     }
+    if "turn" in pivots["chest"]:
+        import turn_chest                               # imports this file, so not at the top
+        turn_chest.add_turns(rig, pivots, piece_dir, k, out)
     (out / "rig.json").write_text(json.dumps(rig, indent=1))
     side_by_side(render_rest(bones, parts), R.raw_file(f, "reference")).save(rig_dir / "_assembled.png")
     print(f"{f.id}: {len(bones)} bones, sheet scale {k:.3f}, height {height:.0f} -> {C._rel(out)}/rig.json, "

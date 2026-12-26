@@ -100,6 +100,10 @@ Rollback online play (1.1) · Steam · the other 10 roster fighters as free upda
 bending meshes at the joints and mocap-based poses.
 
 ## Progress log (newest first; older entries in the archive)
+- 2026-12-26: 0.3.2, **Ali's body turns** (owner: "Yes, try Ali"). No new paintings needed: his chest painting is wrapped
+  around a rounded torso and turned in 15 steps (`tools/rig_art/turn_chest.py`, ART.md). Chest open in guard, coils
+  on the wind-up, back showing in the punch; punches reach their hitboxes better. View only.
+  **Next:** the owner's verdict on Ali; if yes, the other five the same way.
 - 2026-12-26: 0.3.1, **two real arms** (user: Ali looks one-armed, proportions off). Both arms hung from the same spot
   behind the chest; the paintings show the far one at the chest's front. Moved it there, the shoulders turn with the
   arms, short arms and big heads corrected at load time (`FighterRig.FIT`), Ali has a two-fisted guard. View only.

@@ -63,6 +63,14 @@ const FAR_FRONT := 0.55
 ## The shoulders turn with the arms, in the same shares: the punching side comes forward, the other one goes back.
 const TWIST_NEAR := 0.2
 const TWIST_FAR := 0.5
+## A chest that turns (tools/rig_art/turn_chest.py): one strip of pictures from "open toward us" to "back showing", with
+## the shoulder joints of each. Empty = this fighter's chest is a single picture.
+var turns := {}
+var turn_tex: Texture2D = null
+var turn_near := PackedFloat32Array()
+var turn_far := PackedFloat32Array()
+## Degrees of body turn when the arms swing fully against each other; a pose's "turn" (degrees) is added on top.
+const TURN_DEG := 45.0
 var depth_rest := PackedFloat32Array()  # Rig3D: each joint's depth off its parent (computed once)
 var depth := PackedFloat32Array()       # Rig3D: depth of each part in the last pose_transforms() (+ = toward camera)
 
@@ -165,6 +173,8 @@ static func from_dict(rig_id: String, d: Dictionary, held := {}, root := ROOT) -
 			t = FighterRig.load_tex(file if file.begins_with("res://") else "%s/%s/%s" % [root, rig_id, file])
 		r.tex.append(t)
 		r.tex_size.append(t.get_size() * float(b.get("tex_scale", 1.0)) if t else Vector2.ZERO)
+		if b.has("turns"):
+			r._load_turns(b["turns"], "%s/%s" % [root, rig_id])
 		for w: String in CLOTH_WORDS:
 			if name.contains(w):
 				r.cloth.append(i)
@@ -178,6 +188,15 @@ static func from_dict(rig_id: String, d: Dictionary, held := {}, root := ROOT) -
 	r.rest_ankle_y = r.pose_transforms({"plant": "none"})[r.index.get("near_foot", 0)].origin.y
 	r.far_shoulder_shift = r._chest_front_gap() * far_shoulder_forward
 	return r
+
+
+func _load_turns(d: Dictionary, dir: String) -> void:
+	turn_tex = FighterRig.load_tex("%s/%s" % [dir, d["texture"]])
+	if turn_tex == null:
+		return
+	turns = d
+	turn_near = PackedFloat32Array(d["near"])
+	turn_far = PackedFloat32Array(d["far"])
 
 
 ## Body proportions, as shares of standing height. The parts sheets draw the arms 20-30 % shorter than a real body's and
@@ -312,9 +331,33 @@ func shoulder_shift(pose: Dictionary, i: int) -> float:
 		return 0.0
 	if weapon >= 0 and pose.has("far_grip"):
 		return far_shoulder_shift if far else 0.0
-	var swing := sin(deg_to_rad(float(pose.get("near_upper_arm", 0.0)))) - sin(deg_to_rad(float(pose.get("far_upper_arm", 0.0))))
-	var turn := clampf(swing * 0.6 - 0.5, -1.0, 1.0)            # 0 = turned as painted, 1 = near side forward
+	if not turns.is_empty():
+		var at := _turn_cell(pose)
+		var xs := turn_far if far else turn_near
+		return lerpf(xs[int(at)], xs[mini(int(at) + 1, xs.size() - 1)], at - int(at)) - rest_pos[i].x
+	var turn := _arm_turn(pose)
 	return far_shoulder_shift / far_shoulder_forward * ((FAR_FRONT - TWIST_FAR * turn) if far else TWIST_NEAR * turn)
+
+
+## How far the arms turn the shoulders: 0 = as painted, 1 = near side forward, -1 = far side forward.
+static func _arm_turn(pose: Dictionary) -> float:
+	var swing := sin(deg_to_rad(float(pose.get("near_upper_arm", 0.0)))) - sin(deg_to_rad(float(pose.get("far_upper_arm", 0.0))))
+	return clampf(swing * 0.6 - 0.5, -1.0, 1.0)
+
+
+## Which picture of the strip this pose shows (a fraction: the shoulders move smoothly between pictures).
+func _turn_cell(pose: Dictionary) -> float:
+	var deg := _arm_turn(pose) * TURN_DEG + float(pose.get("turn", 0.0))
+	return clampf((deg - float(turns["from"])) / float(turns["step"]), 0.0, float(turns["count"]) - 1.0)
+
+
+func _draw_bone(ci: CanvasItem, i: int, cell: int, color: Color) -> void:
+	if cell >= 0 and names[i] == "chest":
+		var s := Vector2(float(turns["cell"][0]), float(turns["cell"][1]))
+		var at := Vector2(float(turns["offset"][0]), float(turns["offset"][1]))
+		ci.draw_texture_rect_region(turn_tex, Rect2(at, s), Rect2(Vector2(s.x * cell, 0), s), color)
+	else:
+		ci.draw_texture_rect(tex[i], Rect2(offset[i], tex_size[i]), false, color)
 
 
 ## The parts of pose_transforms() shared by the 2D rig and Rig3D: the two-hand grip, then the ground plant.
@@ -453,6 +496,7 @@ func draw_pose(ci: CanvasItem, pose: Dictionary, at: Vector2, facing: int, body 
 	var s := scale * zoom
 	var base := Transform2D(0.0, Vector2(s * facing, s), 0.0, at)
 	var order := _order_for(pose)
+	var cell := -1 if turns.is_empty() else roundi(_turn_cell(pose))
 	if outline:
 		# the silhouette in ink, nudged in 8 directions under the parts (modulate black keeps each part's alpha)
 		var ink := Color(OUTLINE_COLOR, OUTLINE_COLOR.a * body.a)
@@ -464,14 +508,14 @@ func draw_pose(ci: CanvasItem, pose: Dictionary, at: Vector2, facing: int, body 
 				if tex[i] == null or (not hide.is_empty() and names[i] in hide):
 					continue
 				ci.draw_set_transform_matrix(b2 * xf[i])
-				ci.draw_texture_rect(tex[i], Rect2(offset[i], tex_size[i]), false, ink)
+				_draw_bone(ci, i, cell, ink)
 	for i in order:
 		if tex[i] == null or (not hide.is_empty() and names[i] in hide):
 			continue
 		var shade := Color.WHITE if tint[i] >= 1.0 else Color.WHITE.lerp(FAR_SHADE, clampf((1.0 - tint[i]) / 0.3, 0.0, 1.0))
 		var m := Color(body.r * shade.r, body.g * shade.g, body.b * shade.b, body.a)
 		ci.draw_set_transform_matrix(base * xf[i])
-		ci.draw_texture_rect(tex[i], Rect2(offset[i], tex_size[i]), false, m)
+		_draw_bone(ci, i, cell, m)
 	ci.draw_set_transform(Vector2.ZERO)
 
 

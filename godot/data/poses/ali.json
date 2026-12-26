@@ -2,6 +2,7 @@
  "_doc": "Ali's own poses: Quetta karate. Low stance with the rear fist at the hip; every move ends in it. Keys as in poses.json; 'follow' = a pose the recovery passes through. Hitboxes are matched with tools/hitbox_check.gd.",
  "poses": {
   "guard": {
+   "turn": 14,
    "chest": 3,
    "head": -3,
    "near_upper_arm": 14,
@@ -16,6 +17,7 @@
    "far_shin": -14
   },
   "guard_breath": {
+   "turn": 17,
    "chest": 5,
    "head": -4,
    "near_upper_arm": 12,
@@ -30,6 +32,7 @@
    "far_shin": -17
   },
   "walk_1": {
+   "turn": 14,
    "chest": 4,
    "near_upper_arm": 14,
    "near_forearm": 92,
@@ -41,6 +44,7 @@
    "far_shin": -6
   },
   "walk_2": {
+   "turn": 10,
    "chest": 4,
    "near_upper_arm": 12,
    "near_forearm": 94,
@@ -52,6 +56,7 @@
    "far_shin": -52
   },
   "walk_3": {
+   "turn": 14,
    "chest": 4,
    "near_upper_arm": 14,
    "near_forearm": 92,
@@ -63,6 +68,7 @@
    "far_shin": -26
   },
   "walk_4": {
+   "turn": 18,
    "chest": 4,
    "near_upper_arm": 16,
    "near_forearm": 90,
@@ -74,12 +80,14 @@
    "far_shin": -10
   },
   "crouch": {
+   "turn": 14,
    "near_upper_arm": 20,
    "near_forearm": 92,
    "far_upper_arm": 54,
    "far_forearm": 66
   },
   "block_stand": {
+   "turn": 8,
    "chest": -5,
    "head": 2,
    "near_upper_arm": 70,
@@ -93,6 +101,7 @@
    "far_shin": -8
   },
   "block_crouch": {
+   "turn": 8,
    "near_upper_arm": 66,
    "near_forearm": 80,
    "near_hand": 8,
@@ -100,6 +109,7 @@
    "far_forearm": 96
   },
   "jump_up": {
+   "turn": 12,
    "plant": "none",
    "chest": 8,
    "near_upper_arm": 20,
@@ -112,6 +122,7 @@
    "far_shin": -86
   },
   "jump_fall": {
+   "turn": 12,
    "plant": "none",
    "chest": 10,
    "near_upper_arm": 60,
@@ -124,6 +135,7 @@
    "far_shin": -34
   },
   "dash_forward": {
+   "turn": 14,
    "root_angle": 12,
    "chest": 16,
    "head": -16,
@@ -137,6 +149,7 @@
    "far_shin": -10
   },
   "dash_backward": {
+   "turn": 8,
    "root_angle": -8,
    "chest": -4,
    "head": 6,
@@ -150,6 +163,7 @@
    "far_shin": -42
   },
   "jab_startup": {
+   "turn": -6,
    "chest": -6,
    "head": 2,
    "near_upper_arm": 16,
@@ -162,6 +176,7 @@
    "far_shin": -16
   },
   "jab_active": {
+   "turn": 28,
    "chest": 16,
    "head": -12,
    "near_upper_arm": 94,
@@ -175,6 +190,7 @@
    "far_shin": -4
   },
   "gyaku_startup": {
+   "turn": -10,
    "chest": -20,
    "head": 12,
    "near_upper_arm": -46,
@@ -187,6 +203,7 @@
    "far_shin": -26
   },
   "gyaku_active": {
+   "turn": 45,
    "root_angle": 4,
    "chest": 24,
    "head": -22,
@@ -201,6 +218,7 @@
    "far_shin": 2
   },
   "gyaku_follow": {
+   "turn": 48,
    "root_angle": 5,
    "chest": 28,
    "head": -24,
@@ -227,6 +245,7 @@
    "far_shin": -8
   },
   "tettsui_active": {
+   "turn": 38,
    "root_angle": 6,
    "chest": 28,
    "head": -22,
@@ -241,6 +260,7 @@
    "far_shin": -4
   },
   "tettsui_follow": {
+   "turn": 45,
    "root_angle": 8,
    "chest": 42,
    "head": -26,
@@ -266,6 +286,7 @@
    "far_shin": -10
   },
   "mae_active": {
+   "turn": 10,
    "root_angle": -6,
    "chest": -10,
    "head": 10,
@@ -294,6 +315,7 @@
    "far_shin": -14
   },
   "mawashi_active": {
+   "turn": -8,
    "root_angle": -18,
    "chest": -26,
    "head": 28,
@@ -349,6 +371,7 @@
    "far_shin": -74
   },
   "barai_startup": {
+   "turn": 12,
    "chest": 34,
    "head": -20,
    "near_upper_arm": 66,
@@ -389,6 +412,7 @@
    "far_shin": -138
   },
   "punch_low_active": {
+   "turn": 34,
    "chest": 50,
    "head": -32,
    "near_upper_arm": 92,
@@ -410,6 +434,7 @@
    "far_shin": -16
   },
   "palm_active": {
+   "turn": 22,
    "root_angle": 5,
    "chest": 18,
    "head": -16,
@@ -525,6 +550,7 @@
    "far_shin": -34
   },
   "lessons_active": {
+   "turn": 20,
    "root_angle": 8,
    "chest": 26,
    "head": -28,
@@ -539,6 +565,7 @@
    "far_shin": 2
   },
   "lessons_follow": {
+   "turn": 22,
    "root_angle": 10,
    "chest": 30,
    "head": -32,
@@ -589,6 +616,7 @@
    "far_shin": 0
   },
   "victory_1": {
+   "turn": 6,
    "chest": -2,
    "head": -2,
    "near_upper_arm": 40,

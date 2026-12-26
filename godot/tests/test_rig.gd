@@ -165,3 +165,18 @@ func test_guard_shows_both_arms() -> void:
 		var apart := xf[rig.index["far_hand"]].origin.distance_to(xf[rig.index["near_hand"]].origin) * rig.scale
 		check(ahead > 5.0, "%s: far shoulder only %.1f px ahead" % [id, ahead])
 		check(apart > 8.0, "%s: hands only %.1f px apart" % [id, apart])
+
+
+func test_turning_chest() -> void:
+	# tools/rig_art/turn_chest.py: guard opens the chest toward us, the straight punch turns it away
+	var r := FighterRig.load_id("ali", "", true)
+	check(not r.turns.is_empty(), "Ali's chest turns")
+	eq(r.turn_near.size(), int(r.turns["count"]))
+	eq(r.turn_far.size(), int(r.turns["count"]))
+	eq(r.turn_tex.get_width(), int(r.turns["count"]) * int(r.turns["cell"][0]))
+	var guard := r._turn_cell(RigPoses.named("guard", "ali"))
+	var punch := r._turn_cell(RigPoses.named("gyaku_active", "ali"))
+	check(punch - guard >= 6.0, "turn from guard %f to punch %f" % [guard, punch])
+	for i in range(1, r.turn_near.size()):
+		check(r.turn_near[i] > r.turn_near[i - 1] and r.turn_far[i] < r.turn_far[i - 1], "shoulders turn one way, cell %d" % i)
+	check(FighterRig.load_id("bashir", "", true).turns.is_empty(), "the others keep one chest picture")

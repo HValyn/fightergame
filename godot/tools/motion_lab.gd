@@ -180,7 +180,14 @@ func analyze() -> Dictionary:
 	var total_speed := 0.0
 	for s in speed:
 		total_speed += s
-	return {"frames": vel.size(), "speed": total_speed / maxf(1, speed.size()), "speed_curve": speed,
+	# a turning chest (FighterRig.turns): the biggest step in one frame, hit frames left out (they snap by design)
+	var turn := 0.0
+	if not rig.turns.is_empty():
+		for j in range(1, mv.size()):
+			if int(frames[mv[j]]["state"]) != FT.State.ATTACK_ACTIVE:
+				turn = maxf(turn, absf(rig._turn_cell(frames[mv[j]]["pose"]) - rig._turn_cell(frames[mv[j - 1]]["pose"]))
+					* float(rig.turns["step"]))
+	return {"turn": turn, "frames": vel.size(), "speed": total_speed / maxf(1, speed.size()), "speed_curve": speed,
 		"vel": vel, "pops": pops, "stops": stops, "jerk": sqrt(jerk_sum / maxf(1, jerk_n)), "slide": slide,
 		"by_state": by_state}
 
@@ -191,8 +198,8 @@ static func _is_local_min(s: PackedFloat32Array, j: int) -> bool:
 
 ## One line of numbers, for tables.
 static func summary_line(r: Dictionary) -> String:
-	return "frames %4d  speed %5.2f  pops %3d  stops %3d  jerk %6.2f  slide %6.1f px" % [
-		r["frames"], r["speed"], r["pops"].size(), r["stops"].size(), r["jerk"], r["slide"]]
+	return "frames %4d  speed %5.2f  pops %3d  stops %3d  jerk %6.2f  slide %6.1f px  turn %5.1f" % [
+		r["frames"], r["speed"], r["pops"].size(), r["stops"].size(), r["jerk"], r["slide"], r["turn"]]
 
 
 ## Multi-line report: totals, per state, and every pop.
