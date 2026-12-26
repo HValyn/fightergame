@@ -5,7 +5,12 @@ Turn a fighter's chest without new art: the one painting, wrapped around a round
 
 Switched on per fighter with "turn" on the chest in rigs_v2/<id>/pivots.json:
     "turn": {"cloth": [r, g, b],              the plain cloth colour, painted over the shoulder patch
-             "cover": [[x0, y0, x1, y1], ...]}   optional: leftover ink to paint over, in the piece's px
+             "cover": [[x0, y0, x1, y1], ...],   optional: leftover ink to paint over, in the piece's px
+             "skin": [x0, y0, x1, y1, r, g, b],  optional: skin in this box becomes this cloth (a closed neckline stays
+                                                 closed when the front opens toward us)
+             "far_in": 0.6,                      optional: far shoulder's distance from the middle (default FAR_IN)
+             "patch": [x, y, rx, ry],            optional: a drawn armhole to paint over with cloth
+             "front": [[x, y], ...]}             optional: the middle of the front (buttons, zip) from top to bottom
 build_rig.py calls add_turns() too, so a rebuild keeps the turn.
 
 Writes godot/assets/rigs_v2/<id>/parts/chest_turns.png (one row of equal cells) and "turns" on the chest bone:
@@ -14,7 +19,8 @@ Writes godot/assets/rigs_v2/<id>/parts/chest_turns.png (one row of equal cells) 
 Degrees: 0 = as painted, + = the near shoulder comes forward (more of the back shows), - = the chest opens toward us.
 
 How: each row of the painting is read as the visible half of an ellipse-shaped body. Turning it by t moves the point
-at angle a to a + t. Cloth from the side the painting doesn't show is mirrored in, with its ink lines removed; the
+at angle a to a + t. With "front", everything past the middle of the front is the near half mirrored, as on a real
+shirt. Other cloth the painting doesn't show is mirrored at the body's edge, with its ink lines removed. The
 outline is taken off first and drawn again around the new silhouette.
 """
 from __future__ import annotations
@@ -38,7 +44,7 @@ import rig_prompts as R  # noqa: E402
 
 FROM, STEP, COUNT = -36, 6, 15           # -36 .. +48 degrees
 INK = np.array([22.0, 16.0, 18.0])
-PAINTED = 35.0                           # the paintings show the body turned about this far toward us
+PAINTED = 35.0                           # how far toward us a painting without "front" shows the body turned
 RATIO = 1.15                             # shoulder width / chest depth
 FAR_IN = 0.85                            # the far shoulder sits a little inside the body's edge
 NECK_TURN, WAIST_TURN = 0.6, 0.35        # the head and the hips don't turn: how much of the turn gets there
@@ -63,16 +69,27 @@ class Torso:
         for fix in entry.get("fixes", []):
             if "fill" in fix:
                 ImageDraw.Draw(patch).polygon([tuple(p) for p in fix["fill"]], fill=255, outline=255, width=9)
+        look = entry["turn"]
+        if "patch" in look:
+            x, y, rx, ry = look["patch"]
+            ImageDraw.Draw(patch).ellipse((x - rx, y - ry, x + rx, y + ry), fill=255)
+        if "skin" in look:
+            x0, y0, x1, y1 = look["skin"][:4]
+            box = src[y0:y1, x0:x1]
+            shade = box[..., 0] / 225.0
+            skin = (box[..., 0] > 90) & (box[..., 0] - box[..., 2] > 40) & (box[..., 1] > 0.45 * box[..., 0])
+            box[skin, :3] = np.array(look["skin"][4:]) * shade[skin, None]
         solid = src[..., 3] > 128
-        src[(np.asarray(patch) > 0) & solid, :3] = entry["turn"]["cloth"]
+        src[~solid, :3] = _nearest(src, ~solid, solid)[~solid, :3]     # no key colour bleeding in at the edges
+        src[(np.asarray(patch) > 0) & solid, :3] = look["cloth"]
         self.edge = max(3, round(self.w * 0.019))                      # the painted outline's thickness
         run = np.cumsum(solid, 1), np.cumsum(solid[:, ::-1], 1)[:, ::-1]
         side = np.minimum(*[np.where(solid, v, 9999) for v in run])   # px from the left/right edge
-        dark = N.minimum_filter(src[..., :3].mean(-1), 5) < 95
+        dark = N.minimum_filter(src[..., :3].mean(-1), 5) < min(95.0, 0.55 * float(np.mean(look["cloth"])))
         self.src = _nearest(src, solid & dark & (side < 2 * self.edge), solid)
-        for x0, y0, x1, y1 in entry["turn"].get("cover", []):
-            self.src[y0:y1, x0:x1, :3] = np.where(solid[y0:y1, x0:x1, None], entry["turn"]["cloth"], 0)
-        dark = N.minimum_filter(self.src[..., :3].mean(-1), 9) < 135
+        for x0, y0, x1, y1 in look.get("cover", []):
+            self.src[y0:y1, x0:x1, :3] = np.where(solid[y0:y1, x0:x1, None], look["cloth"], 0)
+        dark = N.minimum_filter(self.src[..., :3].mean(-1), 9) < min(135.0, 0.7 * float(np.mean(look["cloth"])))
         y = np.arange(self.h)[:, None]
         collar = self.neck[1] + 0.12 * self.h
         self.clean = _nearest(self.src, solid & dark & (y > collar) & (y < self.waist[1] + 0.03 * self.h), solid)
@@ -82,7 +99,15 @@ class Torso:
         left, right = N.gaussian_filter1d(left, 2), N.gaussian_filter1d(right, 2)
         self.mid, self.half = (left + right) / 2, (right - left) / 2
         self.axis = float(np.median(self.mid))
-        self.pad = round(self.w * 0.2)
+        self.pad = round(self.w * 0.25)
+        self.far_in = float(look.get("far_in", FAR_IN))
+        self.front = None                                              # angle of the front's middle, per row
+        self.painted = PAINTED
+        if "front" in look:
+            fx = np.interp(self.rows, [p[1] for p in look["front"]], [p[0] for p in look["front"]])
+            self.front = np.degrees(np.arcsin(np.clip((fx - self.mid) / np.maximum(self.half, 1), -0.99, 0.99)))
+            self.front = N.gaussian_filter1d(self.front, 6)
+            self.painted = 90 - float(np.median(self.front))
 
     def turn_at(self, y: float, deg: float) -> float:
         """The twist: all of it at the shoulders, less at the neck and the waist."""
@@ -94,7 +119,7 @@ class Torso:
         def wide(a: float) -> float:
             return math.hypot(RATIO * math.sin(math.radians(a)), math.cos(math.radians(a)))
         mid = self.axis + (self.mid[i] - self.axis) * math.cos(math.radians(deg))
-        return mid, self.half[i] * wide(PAINTED - deg) / wide(PAINTED)
+        return mid, self.half[i] * wide(self.painted - deg) / wide(self.painted)
 
     def image(self, deg: float) -> Image.Image:
         x = np.arange(self.w + 2 * self.pad) - self.pad
@@ -105,14 +130,18 @@ class Torso:
             mid, half = self.row(i, t)
             u = (x - mid) / max(half, 1.0)
             a = np.degrees(np.arcsin(np.clip(u, -1, 1))) - t
+            if self.front is not None:
+                a = np.where(a > self.front[i], 2 * self.front[i] - a, a)
             hidden = np.abs(a) > 90
             a = np.where(a < -90, -180 - a, np.where(a > 90, 180 - a, a))
             sx = self.mid[i] + np.sin(np.radians(a)) * max(self.half[i] - self.edge - 2, 1)
             for c in range(3):
                 out[y, :, c] = np.where(hidden, np.interp(sx, cols, self.clean[y, :, c]),
                                         np.interp(sx, cols, self.src[y, :, c]))
-            out[y, :, 3] = np.where(np.abs(u) <= 1, 255, 0)
-        ink = np.clip((self.edge - N.distance_transform_edt(out[..., 3] > 0)) / 2, 0, 1)[..., None]
+            out[y, :, 3] = np.where(np.abs(u) <= 1, np.interp(sx, cols, self.src[y, :, 3]), 0)
+        body = out[..., 3] > 128
+        body[self.rows[-1] - self.edge:] |= body[self.rows[-1] - self.edge]     # no new line along the waist: a hem hangs there
+        ink = np.clip((self.edge - N.distance_transform_edt(np.pad(body, ((0, 99), (0, 0)), "edge"))) / 2, 0, 1)[:self.h, :, None]
         out[..., :3] = out[..., :3] * (1 - ink) + INK * ink
         out[..., 3] = N.gaussian_filter(out[..., 3], 1)
         return Image.fromarray(out.clip(0, 255).astype(np.uint8), "RGBA")
@@ -123,7 +152,7 @@ class Torso:
         mid, half = self.row(i, deg)
         a = math.asin(max(-1.0, min(1.0, (self.shoulder[0] - self.mid[i]) / self.half[i])))
         u = math.sin(a + math.radians(deg))
-        return mid + half * u, mid - half * u * FAR_IN
+        return mid + half * u, mid - half * u * self.far_in
 
 
 def make_turns(entry: dict, piece_dir: Path, k: float) -> tuple[Image.Image, dict]:

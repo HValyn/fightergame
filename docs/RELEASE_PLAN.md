@@ -100,6 +100,8 @@ Rollback online play (1.1) · Steam · the other 10 roster fighters as free upda
 bending meshes at the joints and mocap-based poses.
 
 ## Progress log (newest first; older entries in the archive)
+- 2026-12-26: 0.3.3, **all six turn** (owner: "Yes, all five"). Same tool; shirt fronts are mirrored across their buttons
+  or zip, two-handed grips turn with the near arm. View only. **Next:** the owner's verdict from the phone.
 - 2026-12-26: 0.3.2, **Ali's body turns** (owner: "Yes, try Ali"). No new paintings needed: his chest painting is wrapped
   around a rounded torso and turned in 15 steps (`tools/rig_art/turn_chest.py`, ART.md). Chest open in guard, coils
   on the wind-up, back showing in the punch; punches reach their hitboxes better. View only.

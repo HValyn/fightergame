@@ -329,7 +329,8 @@ func shoulder_shift(pose: Dictionary, i: int) -> float:
 	var far := names[i] == "far_upper_arm"
 	if not far and names[i] != "near_upper_arm":
 		return 0.0
-	if weapon >= 0 and pose.has("far_grip"):
+	if weapon >= 0 and pose.has("far_grip") and (far or turns.is_empty()):
+		# the far arm is reached by IK: a shoulder that swings with the turn made its elbow jerk 40 % more (Hamza)
 		return far_shoulder_shift if far else 0.0
 	if not turns.is_empty():
 		var at := _turn_cell(pose)
@@ -340,7 +341,10 @@ func shoulder_shift(pose: Dictionary, i: int) -> float:
 
 
 ## How far the arms turn the shoulders: 0 = as painted, 1 = near side forward, -1 = far side forward.
+## With both hands on a weapon the far arm isn't posed (it's reached by IK), so the near arm alone decides.
 static func _arm_turn(pose: Dictionary) -> float:
+	if pose.has("far_grip"):
+		return clampf(sin(deg_to_rad(float(pose.get("near_upper_arm", 0.0)))) * 0.6 - 0.65, -1.0, 1.0)
 	var swing := sin(deg_to_rad(float(pose.get("near_upper_arm", 0.0)))) - sin(deg_to_rad(float(pose.get("far_upper_arm", 0.0))))
 	return clampf(swing * 0.6 - 0.5, -1.0, 1.0)
 
