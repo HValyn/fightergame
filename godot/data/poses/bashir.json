@@ -39,6 +39,7 @@
    "far_shin": -15
   },
   "pound_active": {
+   "turn": 18,
    "chest": 55,
    "head": -30,
    "near_upper_arm": 70,
@@ -98,6 +99,7 @@
    "far_shin": -14
   },
   "club_active": {
+   "turn": 18,
    "chest": 24,
    "head": -10,
    "near_upper_arm": 90,
@@ -126,6 +128,7 @@
    "far_shin": -20
   },
   "swing_active": {
+   "turn": 18,
    "root_angle": 10,
    "chest": 34,
    "head": -16,
@@ -140,6 +143,7 @@
    "far_shin": -8
   },
   "swing_follow": {
+   "turn": 18,
    "root_angle": 4,
    "chest": 22,
    "head": -12,
@@ -167,6 +171,7 @@
    "far_shin": -16
   },
   "smash_active": {
+   "turn": 18,
    "root_angle": 8,
    "chest": 32,
    "head": -18,
@@ -504,6 +509,7 @@
    "far_shin": -20
   },
   "pachhar_active": {
+   "turn": 18,
    "root_angle": 10,
    "chest": 30,
    "head": -24,
@@ -546,6 +552,7 @@
    "far_shin": -24
   },
   "slam_active": {
+   "turn": 18,
    "root_angle": 12,
    "chest": 34,
    "head": -28,

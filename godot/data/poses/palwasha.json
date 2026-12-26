@@ -52,6 +52,7 @@
    "far_shin": -4
   },
   "guard": {
+   "turn": 10,
    "chest": 14,
    "head": -14,
    "near_thigh": 40,
@@ -65,6 +66,7 @@
    "far_forearm": 44
   },
   "guard_breath": {
+   "turn": 10,
    "chest": 17,
    "head": -16,
    "near_upper_arm": 46,
@@ -78,6 +80,7 @@
    "far_shin": -46
   },
   "walk_1": {
+   "turn": 10,
    "chest": 12,
    "head": -12,
    "near_thigh": 36,
@@ -91,6 +94,7 @@
    "far_forearm": 44
   },
   "walk_2": {
+   "turn": 10,
    "chest": 12,
    "head": -12,
    "near_upper_arm": 46,
@@ -104,6 +108,7 @@
    "far_shin": -64
   },
   "walk_3": {
+   "turn": 10,
    "chest": 12,
    "head": -12,
    "near_thigh": -28,
@@ -117,6 +122,7 @@
    "far_forearm": 44
   },
   "walk_4": {
+   "turn": 10,
    "chest": 12,
    "head": -12,
    "near_upper_arm": 46,
@@ -250,6 +256,7 @@
    "far_shin": -34
   },
   "volley_active": {
+   "turn": 18,
    "chest": 20,
    "head": -16,
    "near_upper_arm": 86,
@@ -276,6 +283,7 @@
    "far_shin": -126
   },
   "drop_active": {
+   "turn": 18,
    "root_angle": 4,
    "chest": 44,
    "head": -32,
@@ -304,6 +312,7 @@
    "far_shin": -46
   },
   "drive_active": {
+   "turn": 18,
    "root_angle": 6,
    "chest": 26,
    "head": -22,
@@ -346,6 +355,7 @@
    "far_shin": -18
   },
   "smash_active": {
+   "turn": 18,
    "root_angle": 8,
    "chest": 30,
    "head": -26,
@@ -360,6 +370,7 @@
    "far_shin": -10
   },
   "smash_follow": {
+   "turn": 18,
    "root_angle": 10,
    "chest": 44,
    "head": -32,
@@ -414,6 +425,7 @@
    "far_shin": -50
   },
   "lunge_active": {
+   "turn": 18,
    "root_angle": -8,
    "chest": 16,
    "head": -4,
@@ -501,6 +513,7 @@
    "far_shin": -36
   },
   "boast_active": {
+   "turn": 18,
    "root_angle": 6,
    "chest": 30,
    "head": -24,
@@ -558,6 +571,7 @@
    "far_shin": -52
   },
   "match_active": {
+   "turn": 18,
    "root_angle": 10,
    "chest": 28,
    "head": -26,

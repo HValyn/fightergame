@@ -111,6 +111,7 @@
    "far_shin": -18
   },
   "poke_active": {
+   "turn": 14,
    "chest": 16,
    "head": -8,
    "near_upper_arm": 62,
@@ -136,6 +137,7 @@
    "far_shin": -24
   },
   "thrust_active": {
+   "turn": 14,
    "root_angle": 6,
    "chest": 26,
    "head": -14,
@@ -149,6 +151,7 @@
    "far_shin": -6
   },
   "thrust_follow": {
+   "turn": 14,
    "root_angle": 4,
    "chest": 20,
    "head": -12,
@@ -174,6 +177,7 @@
    "far_shin": -16
   },
   "slam_active": {
+   "turn": 14,
    "chest": 26,
    "head": -14,
    "near_upper_arm": 92,
@@ -272,6 +276,7 @@
    "far_shin": -15
   },
   "toss_active": {
+   "turn": 14,
    "chest": 20,
    "head": -8,
    "near_upper_arm": 70,
@@ -329,6 +334,7 @@
    "far_grip": 46
   },
   "super_active": {
+   "turn": 14,
    "root_angle": 8,
    "chest": 26,
    "head": -12,
@@ -347,6 +353,7 @@
    "near_forearm": 40
   },
   "spin_active": {
+   "turn": 18,
    "pole_aim": -40,
    "near_upper_arm": 70,
    "near_forearm": 10
@@ -527,6 +534,7 @@
    "far_shin": -52
   },
   "storm_active": {
+   "turn": 14,
    "root_angle": 10,
    "chest": 24,
    "head": -26,
