@@ -52,7 +52,7 @@ makes `hitbox_check` measure along the prop. Check poses by eye with `godot/tool
   writes 15 turned pictures (`chest_turns.png`, -36 to +48 degrees; no new art). Switched on by `"turn"` on the chest
   in `rigs_v2/<id>/pivots.json`; `"front"` (the line of the buttons or zip) mirrors the near half of the shirt onto
   the side the painting hides. `build_rig.py` rebuilds the strip. The arms set the turn (`FighterRig._arm_turn`), a pose's `"turn"` adds degrees:
-  plus = punching shoulder forward, back showing. Keep the guard near -22 so wind-ups can still open further.
+  plus = punching shoulder forward, back showing. In a two-handed grip the far shoulder stays put (IK). Keep the guard near -22 so wind-ups can still open further.
 - Proportions: the sheets draw arms 20-30 % short and heads big; `FighterRig.FIT` stretches short parts at load time.
 
 ## Audio

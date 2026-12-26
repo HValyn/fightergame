@@ -329,12 +329,13 @@ func shoulder_shift(pose: Dictionary, i: int) -> float:
 	var far := names[i] == "far_upper_arm"
 	if not far and names[i] != "near_upper_arm":
 		return 0.0
+	if weapon >= 0 and pose.has("far_grip") and (far or turns.is_empty()):
+		# the far arm is reached by IK: a shoulder that swings with the turn made its elbow jerk 40 % more (Hamza)
+		return far_shoulder_shift if far else 0.0
 	if not turns.is_empty():
 		var at := _turn_cell(pose)
 		var xs := turn_far if far else turn_near
 		return lerpf(xs[int(at)], xs[mini(int(at) + 1, xs.size() - 1)], at - int(at)) - rest_pos[i].x
-	if weapon >= 0 and pose.has("far_grip"):
-		return far_shoulder_shift if far else 0.0
 	var turn := _arm_turn(pose)
 	return far_shoulder_shift / far_shoulder_forward * ((FAR_FRONT - TWIST_FAR * turn) if far else TWIST_NEAR * turn)
 
