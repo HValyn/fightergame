@@ -28,7 +28,9 @@ tournament.
 
 - **Story mode:** each fighter has their own story and ending, and there's a final scene once all six are done.
 - **Easy to play:** one button for combos, one for specials, one for the super. Your first fight shows you the rest.
-- **Two players** on one keyboard or with gamepads, practice mode, seven stages with their own music.
+- **Never hopeless:** getting beaten up fills your JAWAB; press attack to break out and throw them off.
+- **Two players** on one keyboard, with gamepads or on one phone; practice mode, seven stages with their own music.
+- **Sticker album:** every fight wins you a sticker of your opponent.
 
 Free. No ads, no purchases, no data collected. This is an early version, so please tell us in the comments what
 you liked and what you didn't.
@@ -56,6 +58,26 @@ Made in Godot. The art and music were made with the help of generative AI.
 - **Windows:** download, unzip, run `nokjhok.exe`. Windows may warn about an unknown publisher: "More info", then
   "Run anyway".
 - **Linux:** download, unzip, run `nokjhok.sh`.
+
+## Devlog: 0.3.3 (2026-12-29)
+Post as a devlog ("Write devlog" on the project page) when the new builds are up. Attach `store/itch/fight.gif`.
+
+> **Nok Jhok 0.3.3: everybody gets a turn**
+>
+> Thanks to everyone who played the first demo. When we watched people play, three things stood out: whoever
+> started a combo won the fight, the tutorial got in the way, and the moves felt the same. This update fixes those.
+>
+> - **JAWAB:** take a beating and your JAWAB fills up. Press attack and you break out and throw them off.
+>   Combos also knock the other fighter away after three hits, so the fight keeps changing hands.
+> - **A real first fight** instead of the tutorial, with a big FIGHT button on the main menu.
+> - **Fighters that move better:** they turn their bodies into punches, both arms show, feet stay on the floor,
+>   hits look different high and low, and the camera stays close.
+> - **More moves:** a second combo and a dash attack for everyone.
+> - **Sticker album:** win a sticker of your opponent after every fight.
+> - **Two players on one phone** (first version, tell us how it feels).
+> - Stories remember where you stopped, and every story scene can be skipped.
+>
+> Android: this installs over 0.1.0. Tell us what you think in the comments!
 
 ## Before publishing (checklist)
 - [ ] Release key made (`scripts/make_release_keystore.sh`), builds made with `scripts/build_all.sh --release`

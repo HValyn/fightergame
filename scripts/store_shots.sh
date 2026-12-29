@@ -8,6 +8,7 @@ OUT=$PWD/store/itch
 mkdir -p "$OUT"
 shot() {   # shot <name> <frame> <game args...>
   local name=$1 frame=$2; shift 2
+  rm -f "$OUT/$name.png"   # so a failed run can't pass with the old picture
   "$GODOT" --disable-vsync --resolution 1920x1080 --path godot -- "$@" \
     --screenshot="$OUT/$name.png" --shot-frame="$frame" >/dev/null 2>&1 || true
   [ -f "$OUT/$name.png" ] && echo "  $name.png" || echo "  $name.png FAILED"
@@ -22,13 +23,13 @@ shot 6_vs             90  --screen=vs --p1=ali --p2=mahnaz
 shot 7_ladder         60  --screen=ladder --p1=sana --fight=4
 shot 8_story_boss     200 --screen=story --p1=bashir --fight=7
 
-# GIF: 5 s of CPU vs CPU, recorded frame-exactly with Godot's movie writer, then palette-optimised by ffmpeg
+# GIF: 5 s of CPU vs CPU (seed and start picked 2026-12-29 as the busiest 5 s of four recorded fights), recorded frame-exactly with Godot's movie writer, then palette-optimised by ffmpeg
 echo "gif -> store/itch/fight.gif"
 TMP=$(mktemp -d)
 "$GODOT" --resolution 960x540 --write-movie "$TMP/fight.avi" --fixed-fps 30 --path godot -- \
-  --autoplay --seed=4 --p1=hamza --p2=bashir --stage=lahore_rooftop --quit-after=840 >/dev/null 2>&1 || true
-ffmpeg -v error -y -ss 8 -t 5 -i "$TMP/fight.avi" \
-  -vf "fps=15,scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer" \
+  --autoplay --seed=11 --p1=mahnaz --p2=ali --stage=lahore_rooftop --quit-after=1200 >/dev/null 2>&1 || true
+ffmpeg -v error -y -ss 13.6 -t 5 -i "$TMP/fight.avi" \
+  -vf "fps=12,scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" \
   "$OUT/fight.gif"
 rm -rf "$TMP"
 ls -la "$OUT"
