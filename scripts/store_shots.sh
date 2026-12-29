@@ -23,13 +23,13 @@ shot 6_vs             90  --screen=vs --p1=ali --p2=mahnaz
 shot 7_ladder         60  --screen=ladder --p1=sana --fight=4
 shot 8_story_boss     200 --screen=story --p1=bashir --fight=7
 
-# GIF: 5 s of CPU vs CPU (seed and start picked 2026-12-29 as the busiest 5 s of four recorded fights), recorded frame-exactly with Godot's movie writer, then palette-optimised by ffmpeg
+# GIF: 4.5 s of CPU vs CPU (seed and start picked 2026-12-29 as the busiest stretch of four recorded fights; 4.5 s and 64 colours keep it under the 3 MB itch.io limit), recorded frame-exactly with Godot's movie writer, then palette-optimised by ffmpeg
 echo "gif -> store/itch/fight.gif"
 TMP=$(mktemp -d)
 "$GODOT" --resolution 960x540 --write-movie "$TMP/fight.avi" --fixed-fps 30 --path godot -- \
   --autoplay --seed=11 --p1=mahnaz --p2=ali --stage=lahore_rooftop --quit-after=1200 >/dev/null 2>&1 || true
-ffmpeg -v error -y -ss 13.6 -t 5 -i "$TMP/fight.avi" \
-  -vf "fps=12,scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" \
+ffmpeg -v error -y -ss 13.6 -t 4.5 -i "$TMP/fight.avi" \
+  -vf "fps=12,scale=480:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=64:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" \
   "$OUT/fight.gif"
 rm -rf "$TMP"
 ls -la "$OUT"
